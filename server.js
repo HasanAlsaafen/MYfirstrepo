@@ -74,10 +74,11 @@ function removeJob(id) {
 const sha256 = (text) => createHash('sha256').update(text).digest();
 
 const app = express();
-app.get('/healthz', (req, res) => res.send('ok'));
+app.get('/healthz', (req, res) => res.json({ ok: true, minutesUp: Math.floor(process.uptime() / 60) }));
 
 app.use((req, res, next) => {
-  res.set('X-Robots-Tag', 'noindex, nofollow');
+  // X-App lets sw.js tell our pages from the host's "loading" page.
+  res.set({ 'X-Robots-Tag': 'noindex, nofollow', 'X-App': 'video-downloader' });
   next();
 });
 
@@ -94,6 +95,20 @@ if (PASSWORD) {
 
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(import.meta.dirname, 'public')));
+
+// Title of a YouTube video, from YouTube's public oEmbed address.
+app.get('/api/title/:id', async (req, res) => {
+  if (!/^[\w-]{11}$/.test(req.params.id)) return res.status(400).json({ error: 'الرابط غير صالح.' });
+  try {
+    const link = encodeURIComponent(`https://www.youtube.com/watch?v=${req.params.id}`);
+    const reply = await fetch(`https://www.youtube.com/oembed?format=json&url=${link}`, { signal: AbortSignal.timeout(6000) });
+    if (!reply.ok) throw new Error(`oEmbed ${reply.status}`);
+    const { title, author_name: author } = await reply.json();
+    res.json({ title, author });
+  } catch {
+    res.status(502).json({ error: 'تعذر جلب العنوان.' });
+  }
+});
 
 let lookups = 0;
 app.post('/api/info', (req, res) => {
@@ -252,6 +267,22 @@ app.listen(PORT, HOST, (error) => {
     }
   }
 });
+
+// Render stops a free instance after 15 minutes without requests, so call our own public
+// address every minute. The workspace shares 750 free hours a month with other services
+// (raff-push uses about 170), so this rests at night: 17 hours a day is about 530 a month.
+const SELF = process.env.RENDER_EXTERNAL_URL;
+const AWAKE_FROM = 7;
+const AWAKE_ZONE = 'Asia/Hebron';
+if (PUBLIC && SELF) {
+  const hour = new Intl.DateTimeFormat('en-GB', { timeZone: AWAKE_ZONE, hour: '2-digit', hourCycle: 'h23' });
+  setInterval(() => {
+    if (Number(hour.format(new Date())) < AWAKE_FROM) return;
+    fetch(`${SELF}/healthz`, { signal: AbortSignal.timeout(20_000) })
+      .then((reply) => reply.arrayBuffer())
+      .catch((e) => console.error('keep-awake', e.message));
+  }, 60_000).unref();
+}
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
