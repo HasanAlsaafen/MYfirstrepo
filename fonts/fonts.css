@@ -1,0 +1,11 @@
+@font-face{font-family:'Alexandria';font-weight:400;font-display:swap;src:url(alexandria-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Alexandria';font-weight:400;font-display:swap;src:url(alexandria-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Alexandria';font-weight:500;font-display:swap;src:url(alexandria-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Alexandria';font-weight:500;font-display:swap;src:url(alexandria-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Alexandria';font-weight:700;font-display:swap;src:url(alexandria-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Alexandria';font-weight:700;font-display:swap;src:url(alexandria-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Noto Naskh Arabic';font-weight:400;font-display:swap;src:url(noto-naskh-arabic-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Literata';font-weight:400;font-display:swap;src:url(literata-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Noto Naskh Arabic';font-weight:600;font-display:swap;src:url(noto-naskh-arabic-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08FF,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:'Literata';font-weight:600;font-display:swap;src:url(literata-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Amiri Quran';font-weight:400;font-display:swap;src:url(amiri-quran-arabic-400-normal.woff2) format('woff2')}

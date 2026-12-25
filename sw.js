@@ -1,0 +1,41 @@
+// Raise V whenever vendor/, fonts/, icons/ or quran.json change.
+const V = 'raff-1';
+const FILES = [
+  "./",
+  "index.html",
+  "app.js",
+  "texts.js",
+  "manifest.webmanifest",
+  "quran.json",
+  "vendor/jszip.min.js",
+  "vendor/pdf.min.js",
+  "vendor/pdf.worker.min.js",
+  "fonts/alexandria-arabic-400-normal.woff2",
+  "fonts/alexandria-arabic-500-normal.woff2",
+  "fonts/alexandria-arabic-700-normal.woff2",
+  "fonts/alexandria-latin-400-normal.woff2",
+  "fonts/alexandria-latin-500-normal.woff2",
+  "fonts/alexandria-latin-700-normal.woff2",
+  "fonts/amiri-quran-arabic-400-normal.woff2",
+  "fonts/fonts.css",
+  "fonts/literata-latin-400-normal.woff2",
+  "fonts/literata-latin-600-normal.woff2",
+  "fonts/noto-naskh-arabic-arabic-400-normal.woff2",
+  "fonts/noto-naskh-arabic-arabic-600-normal.woff2",
+  "icons/180.png",
+  "icons/192.png",
+  "icons/512.png"
+];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('raff-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const fixed = /\/(vendor|fonts|icons)\/|quran\.json$/.test(u.pathname);
+  const net = () => fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(V).then(c => c.put(e.request, k)); } return r; });
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = await c.match(e.request, { ignoreSearch: true });
+    if (fixed && hit) return hit;
+    return net().catch(() => hit || c.match('index.html'));
+  }));
+});

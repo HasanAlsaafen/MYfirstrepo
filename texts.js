@@ -1,0 +1,59 @@
+// Built-in English texts. a = index of the right option, g = glossary (word -> Arabic).
+const TEXTS = [
+{ id: 'b1', title: 'The quiet cost of convenience', level: 'B2+', topic: 'Society',
+  body: [
+    'Ask anyone what technology has given them and the answer is usually time. Groceries arrive at the door, bills pay themselves, and a map tells us which corner to turn. Each of these services removes a small effort, and few of us would willingly go back to living without them.',
+    'Yet the efforts we have shed were not always worthless. The walk to the shop was also a chance to greet a neighbour. Asking a stranger for directions, however awkward, reminded us that strangers are mostly kind. When such moments disappear one at a time, nobody notices the loss, because no single moment seemed important.',
+    'Sociologists sometimes describe these brief exchanges as weak ties. They are not friendships, but they give people a sense of belonging to a place. A street where everyone recognises the baker feels safer than one where every parcel is left by an unseen driver.',
+    'None of this is an argument for abandoning convenience. It is an argument for being deliberate about it. We might let an app handle the tedious errands and still choose, once or twice a week, to do something the slow way. The aim is not to save every possible minute, but to notice what the saved minutes are replacing.'
+  ],
+  g: { willingly: 'عن طيب خاطر، بإرادته', shed: 'تخلّص من، نزع عن نفسه', worthless: 'عديم القيمة', awkward: 'محرج، غير مريح', belonging: 'الانتماء', abandoning: 'التخلي عن', deliberate: 'متعمَّد، مدروس', tedious: 'ممل ومُضجر', errands: 'مشاوير، مهام صغيرة', parcel: 'طرد بريدي', unseen: 'غير مرئي', ties: 'روابط' },
+  q: [
+    { q: 'What is the writer\'s main point?', o: ['Convenience should be chosen with awareness of what it replaces.', 'Modern services save far less time than their users believe.', 'Technology has made neighbourhoods more dangerous than before.', 'People ought to stop using delivery services altogether.'], a: 0, why: 'الفقرة الأخيرة تنفي الدعوة إلى التخلي عن الراحة، وتدعو إلى التعمّد في استخدامها.' },
+    { q: 'Why does the loss of small encounters go unnoticed?', o: ['Because people are too busy to remember them.', 'Because each one seemed unimportant by itself.', 'Because apps now offer similar kinds of contact.', 'Because most of them were unpleasant anyway.'], a: 1, why: 'النص يقول إن أحداً لا يلاحظ الخسارة لأن كل لحظة بمفردها لم تبدُ مهمة.' },
+    { q: 'In the text, "weak ties" are best described as', o: ['friendships that have slowly faded.', 'contacts made through social networks.', 'brief exchanges that create a sense of belonging.', 'family links that are rarely maintained.'], a: 2, why: 'الروابط الضعيفة هنا ليست صداقات، لكنها تمنح شعوراً بالانتماء إلى المكان.' },
+    { q: 'The word "shed" in paragraph two is closest in meaning to', o: ['hidden', 'shared', 'measured', 'got rid of'], a: 3, why: 'shed بمعنى تخلّص من الشيء، كما تتخلص الشجرة من أوراقها.' }
+  ] },
+{ id: 'b2', title: 'Why we forget what we read', level: 'B2+', topic: 'Learning',
+  body: [
+    'Many readers know the frustration of finishing a book, recommending it warmly, and then failing to explain a single argument from it a month later. It is tempting to blame a poor memory. More often, the fault lies in how we read.',
+    'Reading smoothly creates an illusion of mastery. Because each sentence makes sense as it passes, we assume that it has been stored. Recognition, however, is much easier than recall. We may nod at a familiar idea on the page and still be unable to produce it once the page is closed.',
+    'The remedy is uncomfortable but simple: close the book and try to say what you have just learned. The attempt feels clumsy, and it exposes gaps that rereading would have concealed. That very difficulty is what strengthens memory. Psychologists have repeatedly found that testing yourself is more effective than going over the same passage again.',
+    'Spacing matters too. A short review tomorrow, another next week, and a third next month will outperform a single long evening of study. Forgetting a little between sessions is not a sign of failure. It is precisely what makes the next act of remembering worthwhile.'
+  ],
+  g: { frustration: 'إحباط', tempting: 'مُغرٍ', illusion: 'وهم', mastery: 'إتقان', recognition: 'التعرّف (على شيء مألوف)', recall: 'الاستحضار من الذاكرة', remedy: 'علاج، حل', clumsy: 'أخرق، غير متقن', exposes: 'يكشف', concealed: 'أخفى', outperform: 'يتفوق على', precisely: 'بالضبط', worthwhile: 'جدير بالعناء' },
+  q: [
+    { q: 'According to the writer, why do we usually forget what we read?', o: ['Our memory weakens as we grow older.', 'We read in a way that does not build recall.', 'Most books contain too many arguments.', 'We choose books that do not interest us.'], a: 1, why: 'النص ينفي أن السبب ضعف الذاكرة ويرده إلى طريقة القراءة.' },
+    { q: 'What does the writer say about recognition?', o: ['It is easier than producing an idea from memory.', 'It is the most reliable sign of learning.', 'It only develops after several reviews.', 'It matters more than recall in the long run.'], a: 0, why: 'التعرّف أسهل بكثير من الاستحضار، ولذلك يخدعنا.' },
+    { q: 'Why is the difficulty of testing yourself useful?', o: ['It makes reading feel more entertaining.', 'It shortens the time needed for study.', 'It proves that the book was hard.', 'It is what makes the memory stronger.'], a: 3, why: 'الجملة صريحة: الصعوبة نفسها هي ما يقوّي الذاكرة.' },
+    { q: 'What is the writer\'s attitude to forgetting between sessions?', o: ['It should be avoided at any cost.', 'It shows that the method has failed.', 'It is a natural part of effective review.', 'It happens only to careless readers.'], a: 2, why: 'النسيان القليل بين الجلسات هو ما يجعل الاستذكار التالي مجدياً.' }
+  ] },
+{ id: 'b3', title: 'When systems fail politely', level: 'C1', topic: 'Technology',
+  body: [
+    'Engineers are fond of saying that everything fails eventually. What distinguishes a resilient system from a fragile one is not the absence of faults but the manner in which they are absorbed. A well-designed service loses a server and carries on, slightly slower, while its users remain oblivious.',
+    'This principle, often called graceful degradation, requires an unusual kind of imagination. Designers must picture their own work broken in dozens of ways and decide in advance what may be sacrificed. An online shop, for instance, can survive without personalised suggestions, but not without a working payment page. Ranking such priorities forces a team to articulate what the product is really for.',
+    'The most troublesome failures are seldom dramatic. A machine that stops completely is easy to detect and replace. One that responds slowly, or returns plausible but incorrect results, may go unnoticed for weeks while the damage spreads. Partial failure is therefore more insidious than total collapse.',
+    'For that reason, some companies deliberately introduce faults into their own systems during working hours. The practice sounds reckless, yet its logic is sound. A weakness discovered on a calm afternoon, with the whole team present, is far cheaper than the same weakness revealed at midnight by an angry customer.'
+  ],
+  g: { resilient: 'مرن، قادر على الصمود', fragile: 'هش', absorbed: 'امتُصّ، استُوعب', oblivious: 'غافل، غير مدرك', graceful: 'سلس، رشيق', degradation: 'تراجع تدريجي في الأداء', sacrificed: 'ضُحّي به', articulate: 'يعبّر بوضوح عن', seldom: 'نادراً', plausible: 'معقول في ظاهره', insidious: 'خبيث، يضر خفية', reckless: 'متهور', sound: 'سليم، منطقي (صفة)' },
+  q: [
+    { q: 'What makes a system resilient, according to the text?', o: ['It is built from parts that never fail.', 'It is monitored by a large team.', 'It handles faults without disrupting its users.', 'It is replaced before faults appear.'], a: 2, why: 'الفارق ليس غياب الأعطال، بل الطريقة التي يستوعبها بها النظام.' },
+    { q: 'Why does the writer mention an online shop?', o: ['To show that some features matter more than others.', 'To prove that personalised suggestions are useless.', 'To criticise shops that rely on one server.', 'To explain how payments are processed.'], a: 0, why: 'المثال يوضح ترتيب الأولويات: ما الذي يمكن التضحية به وما الذي لا يمكن.' },
+    { q: 'Partial failure is called "insidious" because it', o: ['destroys the system immediately.', 'can cause harm for a long time before it is noticed.', 'affects only the oldest machines.', 'is usually caused by careless users.'], a: 1, why: 'insidious تصف الضرر الذي ينتشر خفية دون أن يُلاحظ.' },
+    { q: 'What justifies introducing faults on purpose?', o: ['It trains customers to expect problems.', 'It reduces the number of engineers needed.', 'It satisfies legal requirements for testing.', 'It reveals weaknesses when fixing them is cheaper.'], a: 3, why: 'اكتشاف الضعف في وقت هادئ وبحضور الفريق أقل كلفة بكثير.' }
+  ] },
+{ id: 'b4', title: 'The olive tree\'s long memory', level: 'C1', topic: 'Environment',
+  body: [
+    'Few crops ask for as much patience as the olive. A young tree may take several years to bear a meaningful harvest, and decades to reach its full yield. Whoever plants one is, in effect, making a promise to people not yet born.',
+    'Around the Mediterranean, this long horizon has shaped far more than agriculture. Families date events by good and poor harvests, and the autumn picking draws together relatives who may hardly meet during the rest of the year. The work is repetitive and often exhausting, but it is remembered with an affection seldom granted to easier tasks.',
+    'The tree itself is remarkably frugal. Its narrow, silvery leaves limit the water it loses, and its roots exploit thin, stony soil that would defeat more demanding plants. Even when the trunk is cut or burned, fresh shoots frequently emerge from the base, which is why some living trees are thought to be many centuries old.',
+    'Such endurance should not be mistaken for invulnerability. Warmer winters can disrupt flowering, and prolonged drought reduces both the quantity and the quality of the oil. The olive has outlived many of the societies that cultivated it. Whether it continues to thrive will depend, to a considerable extent, on choices made within a single human lifetime.'
+  ],
+  g: { bear: 'يثمر، يحمل', yield: 'إنتاج، غلّة', horizon: 'أفق (زمني)', affection: 'مودة، حنين', granted: 'مُنح', frugal: 'مقتصد، قليل الاستهلاك', exploit: 'يستفيد من، يستغل', shoots: 'براعم، فروع جديدة', endurance: 'قدرة على التحمل', invulnerability: 'مناعة من الأذى', prolonged: 'طويل الأمد', drought: 'جفاف', cultivated: 'زرع واعتنى بـ', thrive: 'يزدهر' },
+  q: [
+    { q: 'Why is planting an olive tree compared to a promise?', o: ['Farmers sign agreements before planting.', 'Its full benefit reaches later generations.', 'The tree must be watered every day.', 'Its fruit is traditionally given away.'], a: 1, why: 'الشجرة تحتاج عقوداً لتبلغ ذروة إنتاجها، فينتفع بها من لم يولد بعد.' },
+    { q: 'What does the text suggest about the harvest?', o: ['It is valued despite being hard work.', 'It is disappearing from family life.', 'It is easier than other farm work.', 'It is mostly done by hired workers.'], a: 0, why: 'العمل مرهق ومتكرر، لكنه يُذكر بمودة.' },
+    { q: 'The tree is described as "frugal" because it', o: ['produces very little fruit.', 'grows only a few leaves.', 'survives with limited resources.', 'costs little to buy.'], a: 2, why: 'أوراقها تقلل فقد الماء وجذورها تكتفي بتربة فقيرة.' },
+    { q: 'What is the purpose of the final paragraph?', o: ['To celebrate the age of the oldest trees.', 'To compare olive oil from different regions.', 'To argue that societies should plant other crops.', 'To warn that even a hardy tree is at risk.'], a: 3, why: 'القدرة على التحمل لا تعني المناعة، ومستقبل الشجرة مرتبط بقراراتنا.' }
+  ] }
+];
