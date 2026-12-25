@@ -1,0 +1,242 @@
+import express from 'express';
+import { spawn } from 'node:child_process';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const PORT = Number(process.env.PORT) || 3000;
+const LAN = process.argv.includes('--lan');
+const PUBLIC = process.argv.includes('--public');
+const PASSWORD = process.env.APP_PASSWORD || '';
+const HOST = LAN || PUBLIC ? '0.0.0.0' : '127.0.0.1';
+
+if (PUBLIC && PASSWORD.length < 12) {
+  console.error('Set APP_PASSWORD (12 characters or more) before running in public mode.');
+  process.exit(1);
+}
+const YTDLP = process.env.YTDLP_PATH || 'yt-dlp';
+const MAX_ACTIVE = 3;
+const JOB_TTL_MS = 60 * 60 * 1000;
+
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'video-downloader-'));
+const jobs = new Map();
+
+const BASE_ARGS = [
+  '--ignore-config',
+  '--no-playlist',
+  '--encoding', 'utf-8',
+  '--js-runtimes', `node:${process.execPath}`,
+];
+
+function parseUrl(value) {
+  try {
+    const url = new URL(String(value).trim());
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
+function explain(stderr) {
+  if (/ffmpeg.*(not found|not installed)|ffprobe and ffmpeg not found/i.test(stderr)) return 'برنامج ffmpeg غير مثبت على الجهاز.';
+  if (/DRM/i.test(stderr)) return 'هذا الفيديو محمي بنظام DRM ولا يمكن تحميله.';
+  if (/private|log ?in|sign in|cookies|members-only/i.test(stderr)) return 'هذا الفيديو خاص أو يتطلب تسجيل الدخول.';
+  if (/Unsupported URL|no video/i.test(stderr)) return 'لم يُعثر على فيديو في هذا الرابط.';
+  if (/unavailable|404|removed/i.test(stderr)) return 'الفيديو غير متاح أو تم حذفه.';
+  return 'تعذرت معالجة الرابط. جرّب تحديث yt-dlp ثم أعد المحاولة.';
+}
+
+// Arguments go in as an array (no shell), and "--" keeps the URL from being read as an option.
+function runYtDlp(args, url) {
+  return spawn(YTDLP, [...BASE_ARGS, ...args, '--', url], { windowsHide: true });
+}
+
+function spawnError(err) {
+  return err.code === 'ENOENT' ? 'برنامج yt-dlp غير مثبت على الجهاز.' : 'تعذر تشغيل yt-dlp.';
+}
+
+function removeJob(id) {
+  const job = jobs.get(id);
+  if (!job) return;
+  job.child?.kill();
+  jobs.delete(id);
+  fs.rm(job.dir, { recursive: true, force: true }, () => {});
+}
+
+const sha256 = (text) => createHash('sha256').update(text).digest();
+
+const app = express();
+app.get('/healthz', (req, res) => res.send('ok'));
+
+// Basic Auth: any username, password from APP_PASSWORD.
+if (PASSWORD) {
+  app.use((req, res, next) => {
+    const [scheme, token = ''] = (req.headers.authorization ?? '').split(' ');
+    const decoded = Buffer.from(token, 'base64').toString('utf8');
+    const given = decoded.slice(decoded.indexOf(':') + 1);
+    if (scheme.toLowerCase() === 'basic' && timingSafeEqual(sha256(given), sha256(PASSWORD))) return next();
+    res.set('WWW-Authenticate', 'Basic realm="Video Downloader", charset="UTF-8"').status(401).json({ error: 'كلمة المرور مطلوبة.' });
+  });
+}
+
+app.use(express.json({ limit: '10kb' }));
+app.use(express.static(path.join(import.meta.dirname, 'public')));
+
+app.post('/api/info', (req, res) => {
+  const url = parseUrl(req.body?.url);
+  if (!url) return res.status(400).json({ error: 'الرابط غير صالح.' });
+
+  const child = runYtDlp(['--dump-single-json', '--playlist-items', '1'], url);
+  const timer = setTimeout(() => child.kill(), 60_000);
+  let out = '';
+  let err = '';
+  child.stdout.setEncoding('utf8').on('data', (d) => (out += d));
+  child.stderr.setEncoding('utf8').on('data', (d) => (err += d));
+
+  child.on('error', (e) => {
+    clearTimeout(timer);
+    if (!res.headersSent) res.status(500).json({ error: spawnError(e) });
+  });
+  child.on('close', (code) => {
+    clearTimeout(timer);
+    if (res.headersSent) return;
+    if (code !== 0) {
+      console.error(err.trim());
+      return res.status(422).json({ error: explain(err) });
+    }
+    try {
+      const data = JSON.parse(out);
+      const info = data.entries?.[0] ?? data;
+      const heights = [...new Set(
+        (info.formats ?? [])
+          .filter((f) => f.vcodec !== 'none' && f.height >= 144)
+          .map((f) => f.height),
+      )].sort((a, b) => b - a);
+      res.json({
+        title: info.title ?? 'فيديو',
+        thumbnail: info.thumbnail ?? null,
+        duration: info.duration ?? null,
+        source: info.extractor_key ?? null,
+        heights,
+      });
+    } catch {
+      res.status(422).json({ error: 'لم يُعثر على فيديو في هذا الرابط.' });
+    }
+  });
+});
+
+app.post('/api/jobs', (req, res) => {
+  const url = parseUrl(req.body?.url);
+  const quality = String(req.body?.quality ?? 'best');
+  if (!url) return res.status(400).json({ error: 'الرابط غير صالح.' });
+  if (!/^(best|audio|\d{3,4})$/.test(quality)) {
+    return res.status(400).json({ error: 'الجودة غير صالحة.' });
+  }
+  const active = [...jobs.values()].filter((j) => j.status === 'running').length;
+  if (active >= MAX_ACTIVE) {
+    return res.status(429).json({ error: 'توجد تحميلات كثيرة قيد التنفيذ. انتظر انتهاء أحدها.' });
+  }
+
+  const id = randomUUID();
+  const dir = path.join(ROOT, id);
+  fs.mkdirSync(dir);
+
+  const format = quality === 'audio'
+    ? ['-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '0']
+    : [
+        '-f', 'bv*+ba/b',
+        // H.264 + AAC in MP4 plays on every phone, so prefer it at the chosen resolution.
+        '-S', `${quality === 'best' ? 'res' : `res:${quality}`},vcodec:h264,acodec:aac`,
+        '--merge-output-format', 'mp4',
+        '--remux-video', 'mp4',
+      ];
+
+  const child = runYtDlp([
+    ...format,
+    '--playlist-items', '1',
+    '--newline',
+    '--progress-template', 'download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s',
+    '-P', dir,
+    '-o', '%(title).120B.%(ext)s',
+  ], url);
+
+  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'download', file: null, error: null };
+  jobs.set(id, job);
+
+  let err = '';
+  let buffer = '';
+  child.stdout.setEncoding('utf8').on('data', (chunk) => {
+    buffer += chunk;
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (line.startsWith('PROGRESS|')) {
+        const [, percent, speed] = line.split('|');
+        job.phase = 'download';
+        job.percent = Number.parseFloat(percent) || 0;
+        job.speed = /^\s*[\d.]+/.test(speed) ? speed.trim() : '';
+      } else if (/^\[(Merger|ExtractAudio|VideoRemuxer)\]/.test(line)) {
+        job.phase = 'process';
+      }
+    }
+  });
+  child.stderr.setEncoding('utf8').on('data', (d) => (err += d));
+
+  child.on('error', (e) => {
+    job.status = 'error';
+    job.error = spawnError(e);
+  });
+  child.on('close', (code) => {
+    job.child = null;
+    setTimeout(() => removeJob(id), JOB_TTL_MS).unref();
+    if (job.status === 'error' || !jobs.has(id)) return;
+    const file = code === 0
+      ? fs.readdirSync(dir).find((name) => !/\.(part|ytdl)$/.test(name))
+      : null;
+    if (file) {
+      Object.assign(job, { status: 'done', percent: 100, file });
+    } else {
+      console.error(err.trim());
+      Object.assign(job, { status: 'error', error: explain(err) });
+    }
+  });
+
+  res.status(201).json({ id });
+});
+
+app.get('/api/jobs/:id', (req, res) => {
+  const job = jobs.get(req.params.id);
+  if (!job) return res.status(404).json({ error: 'انتهت صلاحية هذا التحميل.' });
+  const { status, percent, speed, phase, file, error } = job;
+  res.json({ status, percent, speed, phase, file, error });
+});
+
+app.delete('/api/jobs/:id', (req, res) => {
+  removeJob(req.params.id);
+  res.sendStatus(204);
+});
+
+app.get('/api/jobs/:id/file', (req, res) => {
+  const job = jobs.get(req.params.id);
+  if (job?.status !== 'done') return res.status(404).send('الملف غير متاح.');
+  res.download(job.file, job.file, { root: job.dir });
+});
+
+app.listen(PORT, HOST, (error) => {
+  if (error) throw error;
+  console.log(`Open: http://localhost:${PORT}`);
+  if (LAN) {
+    for (const addr of Object.values(os.networkInterfaces()).flat()) {
+      if (addr.family === 'IPv4' && !addr.internal) console.log(`Phone: http://${addr.address}:${PORT}`);
+    }
+  }
+});
+
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.on(signal, () => {
+    for (const job of jobs.values()) job.child?.kill();
+    fs.rmSync(ROOT, { recursive: true, force: true });
+    process.exit(0);
+  });
+}

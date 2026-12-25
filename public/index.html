@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحميل الفيديو</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f3f5f4; --card:#fff; --text:#15211d; --muted:#5b6964; --line:#d5dcd9; --accent:#0b6b50; --on:#fff; --bad:#a92a20; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101614; --card:#19211e; --text:#e8eeeb; --muted:#9daaa5; --line:#303b37; --accent:#58c9a2; --on:#08251b; --bad:#ff9a8f; } }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif; }
+  main { max-width:560px; margin:auto; padding:40px 16px; }
+  h1 { font-size:1.7rem; margin:0 0 20px; }
+  form { display:flex; gap:8px; }
+  input[type=url] { flex:1; min-width:0; direction:ltr; padding:12px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  button, .save { padding:12px 20px; font:inherit; font-weight:600; border:0; border-radius:8px; background:var(--accent); color:var(--on); cursor:pointer; text-align:center; text-decoration:none; }
+  button:disabled { opacity:.55; cursor:default; }
+  button.plain { background:none; color:var(--muted); border:1px solid var(--line); }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  #error { color:var(--bad); margin:14px 0 0; }
+  #card { margin-top:24px; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  #thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--line); }
+  .body { padding:16px; }
+  h2 { font-size:1.1rem; margin:0; overflow-wrap:anywhere; }
+  .meta { color:var(--muted); font-size:.9rem; margin:4px 0 16px; }
+  fieldset { border:0; padding:0; margin:0 0 16px; display:flex; flex-wrap:wrap; gap:8px; }
+  legend { font-weight:600; margin-bottom:8px; }
+  fieldset label { position:relative; cursor:pointer; }
+  fieldset input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+  fieldset span { display:block; padding:8px 14px; border:1px solid var(--line); border-radius:8px; }
+  fieldset input:checked + span { background:var(--accent); border-color:var(--accent); color:var(--on); }
+  fieldset input:focus-visible + span { outline:3px solid var(--accent); outline-offset:2px; }
+  .full { display:block; width:100%; }
+  progress { width:100%; height:10px; accent-color:var(--accent); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<main>
+  <h1>تحميل الفيديو</h1>
+  <form id="form">
+    <input id="url" type="url" required placeholder="https://" aria-label="رابط الفيديو" autocomplete="off">
+    <button id="find">بحث</button>
+  </form>
+  <p id="error" role="alert" hidden></p>
+
+  <section id="card" hidden>
+    <img id="thumb" alt="" referrerpolicy="no-referrer">
+    <div class="body">
+      <h2 id="title" dir="auto"></h2>
+      <p class="meta" id="meta"></p>
+      <div id="choose">
+        <fieldset id="quality"></fieldset>
+        <button class="full" id="start" type="button">تحميل</button>
+      </div>
+      <div id="working" hidden>
+        <progress id="bar" max="100" value="0" aria-label="تقدم التحميل"></progress>
+        <div class="row"><span id="status"></span><button class="plain" id="cancel" type="button">إلغاء</button></div>
+      </div>
+      <a class="save full" id="save" hidden>حفظ الملف</a>
+    </div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let currentUrl = '';
+let jobId = null;
+
+async function api(path, options) {
+  let res;
+  try { res = await fetch(path, options); }
+  catch { throw new Error('تعذر الاتصال بالتطبيق. تحقق من الاتصال ثم أعد المحاولة.'); }
+  const data = res.status === 204 ? null : await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+const post = (path, body) => api(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+
+function showError(message) { $('error').textContent = message || ''; $('error').hidden = !message; }
+function view(name) {
+  $('choose').hidden = name !== 'choose';
+  $('working').hidden = name !== 'working';
+  $('save').hidden = name !== 'save';
+}
+function clock(s) {
+  s = Math.round(s);
+  const p = (n) => String(n).padStart(2, '0');
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+  return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`;
+}
+function addQuality(value, text, checked) {
+  const label = document.createElement('label'), input = document.createElement('input'), span = document.createElement('span');
+  Object.assign(input, { type:'radio', name:'quality', value, checked });
+  span.textContent = text;
+  label.append(input, span);
+  $('quality').append(label);
+}
+function dropJob() {
+  if (jobId) api(`/api/jobs/${jobId}`, { method:'DELETE' }).catch(() => {});
+  jobId = null;
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  dropJob();
+  showError();
+  $('card').hidden = true;
+  $('find').disabled = true;
+  $('find').textContent = 'جارٍ البحث';
+  try {
+    const url = $('url').value.trim();
+    const info = await post('/api/info', { url });
+    currentUrl = url;
+    $('title').textContent = info.title;
+    $('meta').textContent = [info.source, info.duration && clock(info.duration)].filter(Boolean).join(' · ');
+    $('thumb').hidden = !info.thumbnail;
+    if (info.thumbnail) $('thumb').src = info.thumbnail;
+    $('quality').innerHTML = '<legend>الجودة</legend>';
+    addQuality('best', 'الأفضل', true);
+    info.heights.forEach((h) => addQuality(String(h), `${h}p`, false));
+    addQuality('audio', 'صوت MP3', false);
+    view('choose');
+    $('card').hidden = false;
+  } catch (err) { showError(err.message); }
+  $('find').disabled = false;
+  $('find').textContent = 'بحث';
+});
+
+$('thumb').addEventListener('error', () => { $('thumb').hidden = true; });
+
+$('start').addEventListener('click', async () => {
+  showError();
+  $('start').disabled = true;
+  try {
+    const quality = document.querySelector('[name=quality]:checked').value;
+    const { id } = await post('/api/jobs', { url: currentUrl, quality });
+    jobId = id;
+    $('bar').value = 0;
+    $('status').textContent = 'جارٍ البدء';
+    view('working');
+    poll(id);
+  } catch (err) { showError(err.message); }
+  $('start').disabled = false;
+});
+
+async function poll(id) {
+  if (id !== jobId) return;
+  try {
+    const job = await api(`/api/jobs/${id}`);
+    if (id !== jobId) return;
+    if (job.status === 'error') throw new Error(job.error);
+    if (job.status === 'done') {
+      $('save').href = `/api/jobs/${id}/file`;
+      view('save');
+      $('save').click();
+      return;
+    }
+    $('bar').value = job.percent;
+    $('status').textContent = job.phase === 'process' ? 'جارٍ تجهيز الملف' : `${Math.round(job.percent)}% ${job.speed}`;
+    setTimeout(poll, 700, id);
+  } catch (err) {
+    if (id !== jobId) return;
+    jobId = null;
+    view('choose');
+    showError(err.message);
+  }
+}
+
+$('cancel').addEventListener('click', () => { dropJob(); view('choose'); });
+</script>
+</body>
+</html>
