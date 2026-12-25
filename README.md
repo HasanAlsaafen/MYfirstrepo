@@ -2,7 +2,7 @@
 
 تطبيق قراءة شخصي (PWA) يعمل دون إنترنت: قارئ PDF وEPUB وTXT، وورد القرآن ومتابعة الختمة، ونصوص إنجليزية مع حفظ الكلمات ومراجعتها.
 
-HTML وCSS وJavaScript دون build step. تُحفظ البيانات في المتصفح (`localStorage` و`IndexedDB`) ولا تُرسل إلى أي خادم.
+HTML وCSS وJavaScript دون build step. تُحفظ البيانات في المتصفح (`localStorage` و`IndexedDB`) ولا تُرسل إلى أي خادم. عند تفعيل التذكيرات فقط، يُرسل عنوان الإشعارات والمواعيد وطول السلسلة إلى خادم `push`.
 
 ## التشغيل محلياً
 
@@ -16,6 +16,8 @@ python3 -m http.server 8000
 - `texts.js`: النصوص الإنجليزية وأسئلتها
 - `quran.json`: نص المصحف مقسّماً على 604 صفحات
 - `sw.js`: العمل دون إنترنت. ارفع قيمة `V` عند تغيير `vendor` أو `fonts` أو `icons` أو `quran.json`
+
+- `push/`: خادم التذكيرات (Web Push) على Render، ويوقظه workflow باسم `raff-reminders` في الفرع `main`
 
 ## المصادر
 

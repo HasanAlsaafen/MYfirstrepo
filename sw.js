@@ -1,5 +1,5 @@
 // Raise V whenever vendor/, fonts/, icons/ or quran.json change.
-const V = 'raff-1';
+const V = 'raff-2';
 const FILES = [
   "./",
   "index.html",
@@ -38,4 +38,12 @@ self.addEventListener('fetch', e => {
     if (fixed && hit) return hit;
     return net().catch(() => hit || c.match('index.html'));
   }));
+});
+self.addEventListener('push', e => {
+  let m = {}; try { m = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(m.title || 'حان وقت القراءة', { body: m.body || '', icon: 'icons/192.png', badge: 'icons/192.png', lang: 'ar', dir: 'rtl', tag: 'raff' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(w => w[0] ? w[0].focus() : self.clients.openWindow('./')));
 });
