@@ -41,7 +41,11 @@ function parseUrl(value) {
 function explain(stderr) {
   if (/ffmpeg.*(not found|not installed)|ffprobe and ffmpeg not found/i.test(stderr)) return 'برنامج ffmpeg غير مثبت على الجهاز.';
   if (/DRM/i.test(stderr)) return 'هذا الفيديو محمي بنظام DRM ولا يمكن تحميله.';
-  if (/not a bot|HTTP Error 429|IP address is blocked/i.test(stderr)) return 'هذا الموقع يحظر الطلبات القادمة من الخادم. شغّل التطبيق على حاسوبك لتحميل هذا الرابط.';
+  if (/not a bot|HTTP Error 429|IP address is blocked/i.test(stderr)) {
+    return PUBLIC
+      ? 'هذا الموقع يحظر الطلبات القادمة من الخادم. شغّل التطبيق على حاسوبك لتحميل هذا الرابط.'
+      : 'الموقع رفض الطلب مؤقتًا. أوقف VPN إن كان مفعّلًا، ثم حاول بعد قليل.';
+  }
   if (/private|log ?in|sign in|cookies|members-only/i.test(stderr)) return 'هذا الفيديو خاص أو يتطلب تسجيل الدخول.';
   if (/Unsupported URL|no video/i.test(stderr)) return 'لم يُعثر على فيديو في هذا الرابط.';
   if (/unavailable|404|removed/i.test(stderr)) return 'الفيديو غير متاح أو تم حذفه.';
