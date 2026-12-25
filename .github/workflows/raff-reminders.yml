@@ -1,0 +1,13 @@
+name: raff-reminders
+# Wakes the reading reminder server (branch raff-reader, folder push) before each hour.
+on:
+  schedule:
+    - cron: '48 1-21 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: curl -fsS --retry 4 --retry-all-errors --retry-delay 15 -m 60 https://raff-push.onrender.com/tick
