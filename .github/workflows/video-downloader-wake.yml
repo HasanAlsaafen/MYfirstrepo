@@ -1,0 +1,18 @@
+name: video-downloader-wake
+# Wakes the video downloader (branch video-downloader) each morning at about 7:00 Hebron time.
+# From then until midnight the site keeps itself awake. Two times cover summer and winter time.
+on:
+  schedule:
+    - cron: '52 3 * * *'
+    - cron: '52 4 * * *'
+    - cron: '22 5 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: |
+          if [ "$(TZ=Asia/Hebron date +%-H)" -lt 6 ]; then echo "Too early"; exit 0; fi
+          curl -fsS --retry 4 --retry-all-errors --retry-delay 15 -m 60 https://hasan-video-downloader.onrender.com/healthz
