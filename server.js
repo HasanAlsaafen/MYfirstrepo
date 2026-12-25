@@ -38,10 +38,12 @@ function parseUrl(value) {
   }
 }
 
+const BLOCKED = /not a bot|HTTP Error 429|IP address is blocked/i;
+
 function explain(stderr) {
   if (/ffmpeg.*(not found|not installed)|ffprobe and ffmpeg not found/i.test(stderr)) return 'برنامج ffmpeg غير مثبت على الجهاز.';
   if (/DRM/i.test(stderr)) return 'هذا الفيديو محمي بنظام DRM ولا يمكن تحميله.';
-  if (/not a bot|HTTP Error 429|IP address is blocked/i.test(stderr)) {
+  if (BLOCKED.test(stderr)) {
     return PUBLIC
       ? 'هذا الموقع يحظر الطلبات القادمة من الخادم. لا يمكن تحميل هذا الرابط من هنا.'
       : 'الموقع رفض الطلب مؤقتًا. أوقف VPN إن كان مفعّلًا، ثم حاول بعد قليل.';
@@ -118,7 +120,7 @@ app.post('/api/info', (req, res) => {
     if (res.headersSent) return;
     if (code !== 0) {
       console.error(err.trim());
-      return res.status(422).json({ error: explain(err) });
+      return res.status(422).json({ error: explain(err), blocked: PUBLIC && BLOCKED.test(err) });
     }
     try {
       const data = JSON.parse(out);

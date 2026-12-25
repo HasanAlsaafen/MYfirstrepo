@@ -30,7 +30,7 @@
   #url { width:100%; height:56px; direction:ltr; padding:0 14px 0 52px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:12px; }
   #url:placeholder-shown { direction:rtl; padding:0 14px; }
   #url::placeholder { color:var(--muted); }
-  main:has(#card:not([hidden])) .pair { display:none; }
+  main:has(#card:not([hidden])) .pair, main:has(#phone:not([hidden])) .pair { display:none; }
   #clear { position:absolute; left:4px; top:4px; width:48px; min-height:48px; padding:0; background:none; color:var(--muted); font-size:1.5rem; font-weight:400; }
   .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .pair > :only-child, .pair > [hidden] + * { grid-column:1 / -1; }
@@ -55,6 +55,14 @@
   .options span { display:flex; align-items:center; justify-content:center; min-height:48px; padding:4px 6px; border:1px solid var(--line); border-radius:12px; background:var(--card); text-align:center; }
   .options input:checked + span { background:var(--soft); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); font-weight:600; }
   .options input:focus-visible + span { outline:3px solid var(--accent); outline-offset:2px; }
+
+  #phone { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:grid; gap:12px; }
+  #phone p { margin:0; color:var(--muted); }
+  #phone a:not(.btn) { color:var(--accent); font-weight:600; }
+  summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; }
+  summary::after { content:"+"; margin-inline-start:auto; font-size:1.3rem; color:var(--muted); }
+  details[open] summary::after { content:"−"; }
+  ol { margin:0; padding-inline-start:22px; display:grid; gap:10px; }
 
   .action { position:sticky; bottom:0; margin:auto -16px 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--bg); display:grid; gap:10px; }
   progress { appearance:none; width:100%; height:12px; border:0; border-radius:6px; overflow:hidden; background:var(--line); }
@@ -87,6 +95,25 @@
     <div class="ghost"></div>
     <span id="loadingText">جارٍ البحث عن الفيديو</span>
   </div>
+
+  <section id="phone" hidden>
+    <h2>حمّله عبر هاتفك</h2>
+    <p>هذا الموقع يحظر خادمنا، لذلك يتم تحميل الفيديو على هاتفك مباشرة.</p>
+    <a id="iosRun" class="btn wide" hidden>تحميل على iPhone</a>
+    <button id="androidRun" class="wide" type="button" hidden>إرسال إلى YTDLnis</button>
+    <details id="setup">
+      <summary>أول مرة؟ جهّز هاتفك</summary>
+      <ol id="iosSteps" hidden>
+        <li>ثبّت <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener">a-Shell mini</a> من App Store.</li>
+        <li>أضف <a href="https://www.icloud.com/shortcuts/695f53b649c947d998ae058d03efcc43" target="_blank" rel="noopener">SW-DLT</a> إلى تطبيق Shortcuts.</li>
+        <li>ارجع إلى هنا واضغط "تحميل على iPhone"، ووافق على الأذونات. التجهيز الأول يستغرق وقتًا أطول.</li>
+      </ol>
+      <ol id="androidSteps" hidden>
+        <li>ثبّت تطبيق <a href="https://ytdlnis.org/download" target="_blank" rel="noopener">YTDLnis</a> من موقعه الرسمي.</li>
+        <li>ارجع إلى هنا واضغط "إرسال إلى YTDLnis"، ثم اختره من القائمة.</li>
+      </ol>
+    </details>
+  </section>
 
   <section id="card" hidden>
     <div class="video">
@@ -125,10 +152,31 @@ async function api(path, options) {
     res = await fetch(path, options);
     if (res.status !== 204) data = await res.json();
   } catch { throw new NetworkError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.'); }
-  if (!res.ok) throw new Error(data?.error || 'حدث خطأ. أعد المحاولة.');
+  if (!res.ok) throw Object.assign(new Error(data?.error || 'حدث خطأ. أعد المحاولة.'), { blocked: data?.blocked });
   return data;
 }
 const post = (path, body) => api(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+
+const ANDROID = /Android/i.test(navigator.userAgent);
+const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const SETUP = 'phone-setup-seen';
+
+// Some sites refuse requests from hosting servers. Hand those links to an app on the phone.
+function offerPhone(url) {
+  $('iosRun').hidden = $('iosSteps').hidden = !IOS;
+  $('androidRun').hidden = $('androidSteps').hidden = !ANDROID;
+  $('iosRun').href = `shortcuts://run-shortcut?name=SW-DLT&input=text&text=${encodeURIComponent(url)}`;
+  $('androidRun').onclick = async () => {
+    remember();
+    try { await navigator.share({ url }); }
+    catch (err) { if (err.name !== 'AbortError') showError('انسخ الرابط والصقه داخل تطبيق YTDLnis.'); }
+  };
+  let seen = false;
+  try { seen = localStorage.getItem(SETUP); } catch {}
+  $('setup').open = !seen;
+  $('phone').hidden = false;
+}
+function remember() { try { localStorage.setItem(SETUP, '1'); } catch {} }
 
 // Share sheets often send a sentence with the link inside it.
 const findLink = (text) => (text || '').match(/https?:\/\/[^\s<>"']+/i)?.[0] ?? null;
@@ -176,7 +224,7 @@ function reset() {
   video = null;
   setUrl('');
   showError();
-  $('card').hidden = $('loading').hidden = true;
+  $('card').hidden = $('loading').hidden = $('phone').hidden = true;
   $('form').hidden = false;
   $('find').disabled = $('paste').disabled = false;
 }
@@ -190,7 +238,7 @@ async function lookup(text) {
   $('url').blur();
   showError();
   $('tip').hidden = true;
-  $('card').hidden = true;
+  $('card').hidden = $('phone').hidden = true;
   $('loading').hidden = false;
   $('loadingText').textContent = 'جارٍ البحث عن الفيديو';
   $('find').disabled = $('paste').disabled = true;
@@ -200,8 +248,10 @@ async function lookup(text) {
     if (mine !== search) return;
     showVideo({ ...info, url });
     view('choose');
-  } catch (err) { if (mine === search) showError(err.message); }
-  finally {
+  } catch (err) {
+    if (mine !== search) return;
+    if (err.blocked && (IOS || ANDROID)) offerPhone(url); else showError(err.message);
+  } finally {
     clearTimeout(slow);
     if (mine === search) {
       $('loading').hidden = true;
@@ -272,6 +322,7 @@ $('start').addEventListener('click', async () => {
   } catch (err) { showError(err.message); }
   $('start').disabled = false;
 });
+$('iosRun').addEventListener('click', remember);
 $('cancel').addEventListener('click', () => { forgetJob(); $('form').hidden = false; view('choose'); });
 $('again').addEventListener('click', () => { reset(); scrollTo(0, 0); });
 
@@ -295,10 +346,9 @@ else if (saved?.id && saved.video) {
 }
 
 if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && !shared && !saved) {
-  const android = /Android/i.test(navigator.userAgent), ios = /iPhone|iPad/i.test(navigator.userAgent);
-  if (android) $('tip').textContent = 'من قائمة Chrome اختر "التثبيت" أو "إضافة إلى الشاشة الرئيسية"، ثم شارك أي فيديو مباشرة إلى هذا التطبيق.';
-  if (ios) $('tip').textContent = 'من زر المشاركة في Safari اختر "إضافة إلى الشاشة الرئيسية" ليفتح كتطبيق.';
-  $('tip').hidden = !(android || ios);
+  if (ANDROID) $('tip').textContent = 'من قائمة Chrome اختر "التثبيت" أو "إضافة إلى الشاشة الرئيسية"، ثم شارك أي فيديو مباشرة إلى هذا التطبيق.';
+  if (IOS) $('tip').textContent = 'من زر المشاركة في Safari اختر "إضافة إلى الشاشة الرئيسية" ليفتح كتطبيق.';
+  $('tip').hidden = !(ANDROID || IOS);
 }
 </script>
 </body>
