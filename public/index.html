@@ -30,7 +30,7 @@
   #url { width:100%; height:56px; direction:ltr; padding:0 14px 0 52px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:12px; }
   #url:placeholder-shown { direction:rtl; padding:0 14px; }
   #url::placeholder { color:var(--muted); }
-  main:has(#card:not([hidden])) .pair, main:has(#phone:not([hidden])) .pair { display:none; }
+  main:has(#card:not([hidden])) form .pair, main:has(#phone:not([hidden])) form .pair { display:none; }
   #clear { position:absolute; left:4px; top:4px; width:48px; min-height:48px; padding:0; background:none; color:var(--muted); font-size:1.5rem; font-weight:400; }
   .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .pair > :only-child, .pair > [hidden] + * { grid-column:1 / -1; }
@@ -58,11 +58,11 @@
 
   #phone { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; display:grid; gap:12px; }
   #phone p { margin:0; color:var(--muted); }
+  #iosRun .quiet { color:var(--text); }
   #phone a:not(.btn) { color:var(--accent); font-weight:600; }
   summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; }
   summary::after { content:"+"; margin-inline-start:auto; font-size:1.3rem; color:var(--muted); }
   details[open] summary::after { content:"−"; }
-  #copyFix { margin-top:8px; font-size:.9rem; font-family:ui-monospace, Menlo, monospace; }
   ol { margin:0; padding-inline-start:22px; display:grid; gap:10px; }
 
   .action { position:sticky; bottom:0; margin:auto -16px 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--bg); display:grid; gap:10px; }
@@ -100,29 +100,24 @@
   <section id="phone" hidden>
     <h2>حمّله عبر هاتفك</h2>
     <p>هذا الموقع يحظر خادمنا، لذلك يتم تحميل الفيديو على هاتفك مباشرة.</p>
-    <a id="iosRun" class="btn wide" hidden>تحميل على iPhone</a>
+    <div id="iosRun" class="pair" hidden>
+      <a id="iosVideo" class="btn">فيديو</a>
+      <a id="iosAudio" class="btn quiet">صوت فقط</a>
+    </div>
     <button id="androidRun" class="wide" type="button" hidden>إرسال إلى YTDLnis</button>
     <details id="setup">
       <summary>أول مرة؟ جهّز هاتفك</summary>
       <ol id="iosSteps" hidden>
         <li>ثبّت <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener">a-Shell mini</a> من App Store.</li>
-        <li>أضف <a href="https://www.icloud.com/shortcuts/52e8d30a42214062992a27c43276cd1d" target="_blank" rel="noopener">SW-DLT</a> إلى تطبيق Shortcuts.</li>
-        <li>ارجع إلى هنا واضغط "تحميل على iPhone"، ووافق على الأذونات. ابقَ داخل a-Shell mini حتى تختفي عبارة Please wait.</li>
+        <li>ارجع إلى هنا واختر فيديو أو صوت، ثم وافق على فتح التطبيق.</li>
+        <li>ابقَ داخل a-Shell mini حتى تظهر كلمة DONE. أول مرة تستغرق نحو دقيقة إضافية.</li>
       </ol>
       <ol id="androidSteps" hidden>
         <li>ثبّت تطبيق <a href="https://ytdlnis.org/download" target="_blank" rel="noopener">YTDLnis</a> من موقعه الرسمي.</li>
         <li>ارجع إلى هنا واضغط "إرسال إلى YTDLnis"، ثم اختره من القائمة.</li>
       </ol>
     </details>
-    <details id="iosFix" hidden>
-      <summary>ظهر خطأ yt_dlp؟</summary>
-      <ol>
-        <li>احذف SW-DLT من تطبيق Shortcuts.</li>
-        <li>افتح a-Shell mini، والصق هذا الأمر، ثم اضغط return:
-          <button id="copyFix" class="quiet wide" type="button" dir="ltr">rm -rf $HOME/Documents/SW-DLT</button></li>
-        <li>أضف <a href="https://www.icloud.com/shortcuts/52e8d30a42214062992a27c43276cd1d" target="_blank" rel="noopener">SW-DLT المحدّث</a>، ثم أعد المحاولة من هنا.</li>
-      </ol>
-    </details>
+    <p id="iosWhere" class="hint" hidden>تجد الملف محفوظًا في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.</p>
   </section>
 
   <section id="card" hidden>
@@ -173,9 +168,10 @@ const SETUP = 'phone-setup-seen';
 
 // Some sites refuse requests from hosting servers. Hand those links to an app on the phone.
 function offerPhone(url) {
-  $('iosRun').hidden = $('iosSteps').hidden = $('iosFix').hidden = !IOS;
+  $('iosRun').hidden = $('iosSteps').hidden = $('iosWhere').hidden = !IOS;
   $('androidRun').hidden = $('androidSteps').hidden = !ANDROID;
-  $('iosRun').href = `shortcuts://run-shortcut?name=SW-DLT&input=text&text=${encodeURIComponent(url)}`;
+  $('iosVideo').href = phoneCommand('video', url);
+  $('iosAudio').href = phoneCommand('audio', url);
   $('androidRun').onclick = async () => {
     remember();
     try { await navigator.share({ url }); }
@@ -185,6 +181,12 @@ function offerPhone(url) {
   try { seen = localStorage.getItem(SETUP); } catch {}
   $('setup').open = !seen;
   $('phone').hidden = false;
+}
+// Opens a-Shell mini and runs phone.py there. The link travels as base64, so nothing in it can act as a command.
+function phoneCommand(mode, url) {
+  const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(url))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+  const script = '$HOME/Documents/.video-downloader.py';
+  return 'ashellmini:' + encodeURIComponent(`curl -fsSL ${location.origin}/phone.py -o ${script}\npython3 ${script} ${mode} ${encoded}`);
 }
 function remember() { try { localStorage.setItem(SETUP, '1'); } catch {} }
 
@@ -333,11 +335,6 @@ $('start').addEventListener('click', async () => {
   $('start').disabled = false;
 });
 $('iosRun').addEventListener('click', remember);
-$('copyFix').addEventListener('click', async () => {
-  const command = 'rm -rf $HOME/Documents/SW-DLT';
-  try { await navigator.clipboard.writeText(command); $('copyFix').textContent = 'تم النسخ'; } catch { return; }
-  setTimeout(() => { $('copyFix').textContent = command; }, 1500);
-});
 $('cancel').addEventListener('click', () => { forgetJob(); $('form').hidden = false; view('choose'); });
 $('again').addEventListener('click', () => { reset(); scrollTo(0, 0); });
 
