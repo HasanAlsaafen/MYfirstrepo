@@ -43,7 +43,7 @@ function explain(stderr) {
   if (/DRM/i.test(stderr)) return 'هذا الفيديو محمي بنظام DRM ولا يمكن تحميله.';
   if (/not a bot|HTTP Error 429|IP address is blocked/i.test(stderr)) {
     return PUBLIC
-      ? 'هذا الموقع يحظر الطلبات القادمة من الخادم. شغّل التطبيق على حاسوبك لتحميل هذا الرابط.'
+      ? 'هذا الموقع يحظر الطلبات القادمة من الخادم. لا يمكن تحميل هذا الرابط من هنا.'
       : 'الموقع رفض الطلب مؤقتًا. أوقف VPN إن كان مفعّلًا، ثم حاول بعد قليل.';
   }
   if (/private|log ?in|sign in|cookies|members-only/i.test(stderr)) return 'هذا الفيديو خاص أو يتطلب تسجيل الدخول.';

@@ -2,86 +2,143 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تحميل الفيديو</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="تحميل">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f4">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101614">
 <style>
-  :root { color-scheme: light dark; --bg:#f3f5f4; --card:#fff; --text:#15211d; --muted:#5b6964; --line:#d5dcd9; --accent:#0b6b50; --on:#fff; --bad:#a92a20; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#101614; --card:#19211e; --text:#e8eeeb; --muted:#9daaa5; --line:#303b37; --accent:#58c9a2; --on:#08251b; --bad:#ff9a8f; } }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif; }
-  main { max-width:560px; margin:auto; padding:40px 16px; }
-  h1 { font-size:1.7rem; margin:0 0 20px; }
-  form { display:flex; gap:8px; }
-  input[type=url] { flex:1; min-width:0; direction:ltr; padding:12px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; }
-  button, .save { padding:12px 20px; font:inherit; font-weight:600; border:0; border-radius:8px; background:var(--accent); color:var(--on); cursor:pointer; text-align:center; text-decoration:none; }
+  :root { color-scheme: light dark; --bg:#f3f5f4; --card:#fff; --text:#15211d; --muted:#5b6964; --line:#d5dcd9; --accent:#0b6b50; --soft:#dfeee8; --on:#fff; --bad:#a92a20; --badbg:#fbeae8; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#101614; --card:#19211e; --text:#e8eeeb; --muted:#9daaa5; --line:#303b37; --accent:#58c9a2; --soft:#1d352c; --on:#08251b; --bad:#ffaaa0; --badbg:#3a1f1c; } }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.6 "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif; }
+  main { max-width:520px; min-height:100dvh; margin:auto; padding:calc(20px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:16px; }
+  h1 { font-size:1.5rem; line-height:1.3; margin:0; }
+  button, .btn { min-height:52px; padding:10px 18px; font:inherit; font-weight:600; border:0; border-radius:12px; background:var(--accent); color:var(--on); cursor:pointer; display:flex; align-items:center; justify-content:center; text-decoration:none; touch-action:manipulation; }
+  button:active, .btn:active { opacity:.8; }
   button:disabled { opacity:.55; cursor:default; }
-  button.plain { background:none; color:var(--muted); border:1px solid var(--line); }
+  .quiet { background:var(--soft); color:var(--text); }
+  .wide { width:100%; }
   :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
-  #error { color:var(--bad); margin:14px 0 0; }
-  #card { margin-top:24px; background:var(--card); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  #thumb { display:block; width:100%; aspect-ratio:16/9; object-fit:cover; background:var(--line); }
-  .body { padding:16px; }
-  h2 { font-size:1.1rem; margin:0; overflow-wrap:anywhere; }
-  .meta { color:var(--muted); font-size:.9rem; margin:4px 0 16px; }
-  fieldset { border:0; padding:0; margin:0 0 16px; display:flex; flex-wrap:wrap; gap:8px; }
-  legend { font-weight:600; margin-bottom:8px; }
-  fieldset label { position:relative; cursor:pointer; }
-  fieldset input { position:absolute; inset:0; opacity:0; cursor:pointer; }
-  fieldset span { display:block; padding:8px 14px; border:1px solid var(--line); border-radius:8px; }
-  fieldset input:checked + span { background:var(--accent); border-color:var(--accent); color:var(--on); }
-  fieldset input:focus-visible + span { outline:3px solid var(--accent); outline-offset:2px; }
-  .full { display:block; width:100%; }
-  progress { width:100%; height:10px; accent-color:var(--accent); }
-  .row { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; font-variant-numeric:tabular-nums; }
+
+  form { display:grid; gap:10px; }
+  .field { position:relative; }
+  #url { width:100%; height:56px; direction:ltr; padding:0 14px 0 52px; font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  #url:placeholder-shown { direction:rtl; padding:0 14px; }
+  #url::placeholder { color:var(--muted); }
+  main:has(#card:not([hidden])) .pair { display:none; }
+  #clear { position:absolute; left:4px; top:4px; width:48px; min-height:48px; padding:0; background:none; color:var(--muted); font-size:1.5rem; font-weight:400; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pair > :only-child, .pair > [hidden] + * { grid-column:1 / -1; }
+
+  #error { margin:0; padding:12px 14px; border-radius:12px; background:var(--badbg); color:var(--bad); }
+  #loading { color:var(--muted); display:grid; gap:12px; }
+  .ghost { aspect-ratio:16/9; border-radius:14px; background:var(--line); animation:pulse 1.2s ease-in-out infinite alternate; }
+  @keyframes pulse { to { opacity:.45; } }
+  @media (prefers-reduced-motion: reduce) { .ghost { animation:none; } }
+
+  #card { display:flex; flex-direction:column; gap:14px; flex:1; }
+  .video { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  #thumb { display:block; width:100%; aspect-ratio:16/9; max-height:34dvh; object-fit:cover; background:var(--line); }
+  .about { padding:12px 14px; }
+  h2 { font-size:1.05rem; line-height:1.5; margin:0; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .meta { color:var(--muted); font-size:.9rem; margin:2px 0 0; }
+  fieldset { border:0; padding:0; margin:0; min-width:0; }
+  legend { font-weight:600; padding:0; margin-bottom:8px; }
+  .options { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .options label { position:relative; cursor:pointer; }
+  .options input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+  .options span { display:flex; align-items:center; justify-content:center; min-height:48px; padding:4px 6px; border:1px solid var(--line); border-radius:12px; background:var(--card); text-align:center; }
+  .options input:checked + span { background:var(--soft); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); font-weight:600; }
+  .options input:focus-visible + span { outline:3px solid var(--accent); outline-offset:2px; }
+
+  .action { position:sticky; bottom:0; margin:auto -16px 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--bg); display:grid; gap:10px; }
+  progress { appearance:none; width:100%; height:12px; border:0; border-radius:6px; overflow:hidden; background:var(--line); }
+  progress::-webkit-progress-bar { background:var(--line); }
+  progress::-webkit-progress-value { background:var(--accent); transition:width .4s; }
+  progress::-moz-progress-bar { background:var(--accent); }
+  .status { display:flex; justify-content:space-between; gap:12px; font-variant-numeric:tabular-nums; }
+  .hint { margin:0; color:var(--muted); font-size:.92rem; }
 </style>
 </head>
 <body>
 <main>
   <h1>تحميل الفيديو</h1>
-  <form id="form">
-    <input id="url" type="url" required placeholder="https://" aria-label="رابط الفيديو" autocomplete="off">
-    <button id="find">بحث</button>
+
+  <form id="form" novalidate>
+    <div class="field">
+      <input id="url" type="text" inputmode="url" enterkeyhint="search" placeholder="رابط الفيديو" aria-label="رابط الفيديو" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="clear" type="button" aria-label="مسح الرابط" hidden>×</button>
+    </div>
+    <div class="pair">
+      <button id="paste" type="button">لصق الرابط</button>
+      <button id="find" class="quiet">بحث</button>
+    </div>
   </form>
+
   <p id="error" role="alert" hidden></p>
+  <p id="tip" class="hint" hidden></p>
+
+  <div id="loading" role="status" hidden>
+    <div class="ghost"></div>
+    <span id="loadingText">جارٍ البحث عن الفيديو</span>
+  </div>
 
   <section id="card" hidden>
-    <img id="thumb" alt="" referrerpolicy="no-referrer">
-    <div class="body">
-      <h2 id="title" dir="auto"></h2>
-      <p class="meta" id="meta"></p>
-      <div id="choose">
-        <fieldset id="quality"></fieldset>
-        <button class="full" id="start" type="button">تحميل</button>
-      </div>
+    <div class="video">
+      <img id="thumb" alt="" referrerpolicy="no-referrer">
+      <div class="about"><h2 id="title" dir="auto"></h2><p class="meta" id="meta"></p></div>
+    </div>
+    <fieldset id="quality"><legend>الجودة</legend><div class="options" id="options"></div></fieldset>
+    <div class="action">
+      <button id="start" class="wide" type="button">تحميل</button>
       <div id="working" hidden>
         <progress id="bar" max="100" value="0" aria-label="تقدم التحميل"></progress>
-        <div class="row"><span id="status"></span><button class="plain" id="cancel" type="button">إلغاء</button></div>
+        <div class="status"><span id="status"></span><span id="speed" dir="ltr"></span></div>
       </div>
-      <a class="save full" id="save" hidden>حفظ الملف</a>
+      <button id="cancel" class="quiet wide" type="button" hidden>إلغاء</button>
+      <a id="save" class="btn wide" hidden>حفظ على الهاتف</a>
+      <button id="again" class="quiet wide" type="button" hidden>تحميل فيديو آخر</button>
     </div>
   </section>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
-let currentUrl = '';
+const STORE = 'current-download';
+let video = null;
 let jobId = null;
+let search = 0;
 
+const memory = {
+  get() { try { return JSON.parse(localStorage.getItem(STORE)); } catch { return null; } },
+  set(value) { try { value ? localStorage.setItem(STORE, JSON.stringify(value)) : localStorage.removeItem(STORE); } catch {} },
+};
+
+class NetworkError extends Error {}
 async function api(path, options) {
-  let res;
-  try { res = await fetch(path, options); }
-  catch { throw new Error('تعذر الاتصال بالتطبيق. تحقق من الاتصال ثم أعد المحاولة.'); }
-  const data = res.status === 204 ? null : await res.json();
-  if (!res.ok) throw new Error(data.error);
+  let res, data = null;
+  try {
+    res = await fetch(path, options);
+    if (res.status !== 204) data = await res.json();
+  } catch { throw new NetworkError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.'); }
+  if (!res.ok) throw new Error(data?.error || 'حدث خطأ. أعد المحاولة.');
   return data;
 }
 const post = (path, body) => api(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
 
+// Share sheets often send a sentence with the link inside it.
+const findLink = (text) => (text || '').match(/https?:\/\/[^\s<>"']+/i)?.[0] ?? null;
+
 function showError(message) { $('error').textContent = message || ''; $('error').hidden = !message; }
+function setUrl(value) { $('url').value = value; $('clear').hidden = !value; }
 function view(name) {
-  $('choose').hidden = name !== 'choose';
-  $('working').hidden = name !== 'working';
-  $('save').hidden = name !== 'save';
+  $('quality').hidden = $('start').hidden = name !== 'choose';
+  $('working').hidden = $('cancel').hidden = name !== 'working';
+  $('save').hidden = $('again').hidden = name !== 'done';
 }
 function clock(s) {
   s = Math.round(s);
@@ -89,62 +146,80 @@ function clock(s) {
   const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
   return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`;
 }
-function addQuality(value, text, checked) {
+function addOption(value, text, checked) {
   const label = document.createElement('label'), input = document.createElement('input'), span = document.createElement('span');
   Object.assign(input, { type:'radio', name:'quality', value, checked });
   span.textContent = text;
   label.append(input, span);
-  $('quality').append(label);
+  $('options').append(label);
 }
-function dropJob() {
+function showVideo(info) {
+  video = info;
+  $('title').textContent = info.title;
+  $('meta').textContent = [info.source, info.duration && clock(info.duration)].filter(Boolean).join(' · ');
+  $('thumb').hidden = !info.thumbnail;
+  if (info.thumbnail) $('thumb').src = info.thumbnail; else $('thumb').removeAttribute('src');
+  $('options').replaceChildren();
+  addOption('best', 'الأفضل', true);
+  info.heights.forEach((h) => addOption(String(h), `${h}p`, false));
+  addOption('audio', 'صوت MP3', false);
+  $('card').hidden = false;
+}
+function forgetJob() {
   if (jobId) api(`/api/jobs/${jobId}`, { method:'DELETE' }).catch(() => {});
   jobId = null;
+  memory.set(null);
+}
+function reset() {
+  search += 1;
+  forgetJob();
+  video = null;
+  setUrl('');
+  showError();
+  $('card').hidden = $('loading').hidden = true;
+  $('form').hidden = false;
+  $('find').disabled = $('paste').disabled = false;
 }
 
-$('form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  dropJob();
+async function lookup(text) {
+  const url = findLink(text);
+  if (!url) return showError('الصق رابطًا يبدأ بـ https://');
+  const mine = ++search;
+  forgetJob();
+  setUrl(url);
+  $('url').blur();
   showError();
+  $('tip').hidden = true;
   $('card').hidden = true;
-  $('find').disabled = true;
-  $('find').textContent = 'جارٍ البحث';
+  $('loading').hidden = false;
+  $('loadingText').textContent = 'جارٍ البحث عن الفيديو';
+  $('find').disabled = $('paste').disabled = true;
+  const slow = setTimeout(() => { $('loadingText').textContent = 'قد يستغرق الأمر دقيقة إذا كان الخادم متوقفًا'; }, 8000);
   try {
-    const url = $('url').value.trim();
     const info = await post('/api/info', { url });
-    currentUrl = url;
-    $('title').textContent = info.title;
-    $('meta').textContent = [info.source, info.duration && clock(info.duration)].filter(Boolean).join(' · ');
-    $('thumb').hidden = !info.thumbnail;
-    if (info.thumbnail) $('thumb').src = info.thumbnail;
-    $('quality').innerHTML = '<legend>الجودة</legend>';
-    addQuality('best', 'الأفضل', true);
-    info.heights.forEach((h) => addQuality(String(h), `${h}p`, false));
-    addQuality('audio', 'صوت MP3', false);
+    if (mine !== search) return;
+    showVideo({ ...info, url });
     view('choose');
-    $('card').hidden = false;
-  } catch (err) { showError(err.message); }
-  $('find').disabled = false;
-  $('find').textContent = 'بحث';
-});
+  } catch (err) { if (mine === search) showError(err.message); }
+  finally {
+    clearTimeout(slow);
+    if (mine === search) {
+      $('loading').hidden = true;
+      $('find').disabled = $('paste').disabled = false;
+    }
+  }
+}
 
-$('thumb').addEventListener('error', () => { $('thumb').hidden = true; });
-
-$('start').addEventListener('click', async () => {
-  showError();
-  $('start').disabled = true;
-  try {
-    const quality = document.querySelector('[name=quality]:checked').value;
-    const { id } = await post('/api/jobs', { url: currentUrl, quality });
-    jobId = id;
-    $('bar').value = 0;
-    $('status').textContent = 'جارٍ البدء';
-    view('working');
-    poll(id);
-  } catch (err) { showError(err.message); }
-  $('start').disabled = false;
-});
-
-async function poll(id) {
+function track(id) {
+  jobId = id;
+  $('form').hidden = true;
+  $('bar').value = 0;
+  $('status').textContent = 'جارٍ البدء';
+  $('speed').textContent = '';
+  view('working');
+  poll(id, true);
+}
+async function poll(id, automatic) {
   if (id !== jobId) return;
   try {
     const job = await api(`/api/jobs/${id}`);
@@ -152,22 +227,79 @@ async function poll(id) {
     if (job.status === 'error') throw new Error(job.error);
     if (job.status === 'done') {
       $('save').href = `/api/jobs/${id}/file`;
-      view('save');
-      $('save').click();
+      view('done');
+      if (automatic && !document.hidden) $('save').click();
       return;
     }
     $('bar').value = job.percent;
-    $('status').textContent = job.phase === 'process' ? 'جارٍ تجهيز الملف' : `${Math.round(job.percent)}% ${job.speed}`;
-    setTimeout(poll, 700, id);
+    const preparing = job.phase === 'process';
+    $('status').textContent = preparing ? 'جارٍ تجهيز الملف' : `جارٍ التحميل ${Math.round(job.percent)}%`;
+    $('speed').textContent = preparing ? '' : job.speed;
   } catch (err) {
     if (id !== jobId) return;
-    jobId = null;
-    view('choose');
-    showError(err.message);
+    // Phones drop the connection when the screen locks: keep trying.
+    if (err instanceof NetworkError) {
+      $('status').textContent = 'انقطع الاتصال، جارٍ إعادة المحاولة';
+      $('speed').textContent = '';
+    } else {
+      jobId = null;
+      memory.set(null);
+      $('form').hidden = false;
+      view('choose');
+      return showError(err.message);
+    }
   }
+  setTimeout(poll, 1000, id, automatic);
 }
 
-$('cancel').addEventListener('click', () => { dropJob(); view('choose'); });
+$('form').addEventListener('submit', (e) => { e.preventDefault(); lookup($('url').value); });
+$('url').addEventListener('input', () => { $('clear').hidden = !$('url').value; });
+$('clear').addEventListener('click', () => { reset(); $('url').focus(); });
+$('paste').hidden = !navigator.clipboard?.readText;
+$('paste').addEventListener('click', async () => {
+  try { lookup(await navigator.clipboard.readText()); }
+  catch { $('url').focus(); showError('اضغط مطولًا داخل الخانة ثم اختر لصق.'); }
+});
+$('thumb').addEventListener('error', () => { $('thumb').hidden = true; });
+$('start').addEventListener('click', async () => {
+  showError();
+  $('start').disabled = true;
+  try {
+    const quality = document.querySelector('[name=quality]:checked').value;
+    const { id } = await post('/api/jobs', { url: video.url, quality });
+    memory.set({ id, video });
+    track(id);
+  } catch (err) { showError(err.message); }
+  $('start').disabled = false;
+});
+$('cancel').addEventListener('click', () => { forgetJob(); $('form').hidden = false; view('choose'); });
+$('again').addEventListener('click', () => { reset(); scrollTo(0, 0); });
+
+// Opened from the phone's share sheet, or reopened while a download was running.
+const params = new URLSearchParams(location.search);
+const shared = findLink(params.get('url')) || findLink(params.get('text')) || findLink(params.get('title'));
+if (location.search) history.replaceState(null, '', '/');
+const saved = memory.get();
+if (shared) lookup(shared);
+else if (saved?.id && saved.video) {
+  api(`/api/jobs/${saved.id}`).then((job) => {
+    if (search || jobId) return;
+    showVideo(saved.video);
+    if (job.status === 'done') {
+      jobId = saved.id;
+      $('form').hidden = true;
+      $('save').href = `/api/jobs/${saved.id}/file`;
+      view('done');
+    } else track(saved.id);
+  }).catch((err) => { if (!(err instanceof NetworkError)) memory.set(null); });
+}
+
+if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && !shared && !saved) {
+  const android = /Android/i.test(navigator.userAgent), ios = /iPhone|iPad/i.test(navigator.userAgent);
+  if (android) $('tip').textContent = 'من قائمة Chrome اختر "التثبيت" أو "إضافة إلى الشاشة الرئيسية"، ثم شارك أي فيديو مباشرة إلى هذا التطبيق.';
+  if (ios) $('tip').textContent = 'من زر المشاركة في Safari اختر "إضافة إلى الشاشة الرئيسية" ليفتح كتطبيق.';
+  $('tip').hidden = !(android || ios);
+}
 </script>
 </body>
 </html>
