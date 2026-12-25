@@ -4,6 +4,7 @@ import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { startGuardProxy } from './guard-proxy.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const LAN = process.argv.includes('--lan');
@@ -11,13 +12,10 @@ const PUBLIC = process.argv.includes('--public');
 const PASSWORD = process.env.APP_PASSWORD || '';
 const HOST = LAN || PUBLIC ? '0.0.0.0' : '127.0.0.1';
 
-if (PUBLIC && PASSWORD.length < 12) {
-  console.error('Set APP_PASSWORD (12 characters or more) before running in public mode.');
-  process.exit(1);
-}
 const YTDLP = process.env.YTDLP_PATH || 'yt-dlp';
 const MAX_ACTIVE = 3;
-const JOB_TTL_MS = 60 * 60 * 1000;
+const MAX_LOOKUPS = 4;
+const JOB_TTL_MS = (PUBLIC ? 15 : 60) * 60 * 1000;
 
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'video-downloader-'));
 const jobs = new Map();
@@ -28,6 +26,8 @@ const BASE_ARGS = [
   '--encoding', 'utf-8',
   '--js-runtimes', `node:${process.execPath}`,
 ];
+// On a public server, block internal addresses and cap the file size.
+if (PUBLIC) BASE_ARGS.push('--proxy', await startGuardProxy(), '--max-filesize', '1G');
 
 function parseUrl(value) {
   try {
@@ -69,7 +69,12 @@ const sha256 = (text) => createHash('sha256').update(text).digest();
 const app = express();
 app.get('/healthz', (req, res) => res.send('ok'));
 
-// Basic Auth: any username, password from APP_PASSWORD.
+app.use((req, res, next) => {
+  res.set('X-Robots-Tag', 'noindex, nofollow');
+  next();
+});
+
+// Optional Basic Auth: set APP_PASSWORD to turn it on (any username).
 if (PASSWORD) {
   app.use((req, res, next) => {
     const [scheme, token = ''] = (req.headers.authorization ?? '').split(' ');
@@ -83,11 +88,16 @@ if (PASSWORD) {
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(import.meta.dirname, 'public')));
 
+let lookups = 0;
 app.post('/api/info', (req, res) => {
   const url = parseUrl(req.body?.url);
   if (!url) return res.status(400).json({ error: 'الرابط غير صالح.' });
 
+  if (lookups >= MAX_LOOKUPS) return res.status(429).json({ error: 'الموقع مشغول الآن. حاول بعد قليل.' });
+
+  lookups += 1;
   const child = runYtDlp(['--dump-single-json', '--playlist-items', '1'], url);
+  child.once('close', () => { lookups -= 1; });
   const timer = setTimeout(() => child.kill(), 60_000);
   let out = '';
   let err = '';
@@ -198,7 +208,10 @@ app.post('/api/jobs', (req, res) => {
       Object.assign(job, { status: 'done', percent: 100, file });
     } else {
       console.error(err.trim());
-      Object.assign(job, { status: 'error', error: explain(err) });
+      Object.assign(job, {
+        status: 'error',
+        error: code === 0 ? 'حجم الملف أكبر من الحد المسموح. جرّب جودة أقل.' : explain(err),
+      });
     }
   });
 
