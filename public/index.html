@@ -62,6 +62,7 @@
   summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; }
   summary::after { content:"+"; margin-inline-start:auto; font-size:1.3rem; color:var(--muted); }
   details[open] summary::after { content:"−"; }
+  #copyFix { margin-top:8px; font-size:.9rem; font-family:ui-monospace, Menlo, monospace; }
   ol { margin:0; padding-inline-start:22px; display:grid; gap:10px; }
 
   .action { position:sticky; bottom:0; margin:auto -16px 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--bg); display:grid; gap:10px; }
@@ -105,12 +106,21 @@
       <summary>أول مرة؟ جهّز هاتفك</summary>
       <ol id="iosSteps" hidden>
         <li>ثبّت <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener">a-Shell mini</a> من App Store.</li>
-        <li>أضف <a href="https://www.icloud.com/shortcuts/695f53b649c947d998ae058d03efcc43" target="_blank" rel="noopener">SW-DLT</a> إلى تطبيق Shortcuts.</li>
-        <li>ارجع إلى هنا واضغط "تحميل على iPhone"، ووافق على الأذونات. التجهيز الأول يستغرق وقتًا أطول.</li>
+        <li>أضف <a href="https://www.icloud.com/shortcuts/52e8d30a42214062992a27c43276cd1d" target="_blank" rel="noopener">SW-DLT</a> إلى تطبيق Shortcuts.</li>
+        <li>ارجع إلى هنا واضغط "تحميل على iPhone"، ووافق على الأذونات. ابقَ داخل a-Shell mini حتى تختفي عبارة Please wait.</li>
       </ol>
       <ol id="androidSteps" hidden>
         <li>ثبّت تطبيق <a href="https://ytdlnis.org/download" target="_blank" rel="noopener">YTDLnis</a> من موقعه الرسمي.</li>
         <li>ارجع إلى هنا واضغط "إرسال إلى YTDLnis"، ثم اختره من القائمة.</li>
+      </ol>
+    </details>
+    <details id="iosFix" hidden>
+      <summary>ظهر خطأ yt_dlp؟</summary>
+      <ol>
+        <li>احذف SW-DLT من تطبيق Shortcuts.</li>
+        <li>افتح a-Shell mini، والصق هذا الأمر، ثم اضغط return:
+          <button id="copyFix" class="quiet wide" type="button" dir="ltr">rm -rf $HOME/Documents/SW-DLT</button></li>
+        <li>أضف <a href="https://www.icloud.com/shortcuts/52e8d30a42214062992a27c43276cd1d" target="_blank" rel="noopener">SW-DLT المحدّث</a>، ثم أعد المحاولة من هنا.</li>
       </ol>
     </details>
   </section>
@@ -163,7 +173,7 @@ const SETUP = 'phone-setup-seen';
 
 // Some sites refuse requests from hosting servers. Hand those links to an app on the phone.
 function offerPhone(url) {
-  $('iosRun').hidden = $('iosSteps').hidden = !IOS;
+  $('iosRun').hidden = $('iosSteps').hidden = $('iosFix').hidden = !IOS;
   $('androidRun').hidden = $('androidSteps').hidden = !ANDROID;
   $('iosRun').href = `shortcuts://run-shortcut?name=SW-DLT&input=text&text=${encodeURIComponent(url)}`;
   $('androidRun').onclick = async () => {
@@ -323,6 +333,11 @@ $('start').addEventListener('click', async () => {
   $('start').disabled = false;
 });
 $('iosRun').addEventListener('click', remember);
+$('copyFix').addEventListener('click', async () => {
+  const command = 'rm -rf $HOME/Documents/SW-DLT';
+  try { await navigator.clipboard.writeText(command); $('copyFix').textContent = 'تم النسخ'; } catch { return; }
+  setTimeout(() => { $('copyFix').textContent = command; }, 1500);
+});
 $('cancel').addEventListener('click', () => { forgetJob(); $('form').hidden = false; view('choose'); });
 $('again').addEventListener('click', () => { reset(); scrollTo(0, 0); });
 
