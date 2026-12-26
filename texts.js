@@ -57,3 +57,159 @@ const TEXTS = [
     { q: 'What is the purpose of the final paragraph?', o: ['To celebrate the age of the oldest trees.', 'To compare olive oil from different regions.', 'To argue that societies should plant other crops.', 'To warn that even a hardy tree is at risk.'], a: 3, why: 'القدرة على التحمل لا تعني المناعة، ومستقبل الشجرة مرتبط بقراراتنا.' }
   ] }
 ];
+
+// C1 word pack: word | part of speech | Arabic meaning | example containing the exact word
+const PACK = `acknowledge|v|يُقرّ، يعترف بـ|Few leaders acknowledge their mistakes in public.
+adverse|adj|ضار، غير مواتٍ|The flight was cancelled because of adverse weather.
+advocate|v|يدعو إلى، يناصر|Many doctors advocate regular walking.
+allocate|v|يخصّص|We must allocate more time to testing.
+ambiguous|adj|غامض، يحتمل أكثر من معنى|The contract contains an ambiguous sentence.
+ample|adj|وافر، أكثر من كافٍ|There is ample evidence to support this claim.
+anticipate|v|يتوقع ويستعد لـ|We did not anticipate so many questions.
+apprehensive|adj|قلق، متوجّس|She felt apprehensive about the interview.
+arbitrary|adj|اعتباطي، بلا أساس|The deadline seemed arbitrary and unfair.
+assertion|n|تأكيد، زعم|His assertion was not supported by the data.
+bias|n|تحيّز|The survey was criticised for its bias.
+bolster|v|يعزّز|New figures bolster the case for reform.
+coherent|adj|مترابط، متماسك|Her essay presents a coherent argument.
+coincide|v|يتزامن مع|The meeting will coincide with the holiday.
+commence|v|يبدأ (رسمي)|Work will commence next Monday.
+compelling|adj|مقنع بقوة|He gave a compelling reason to stay.
+comply|v|يمتثل لـ|All staff must comply with the safety rules.
+comprehensive|adj|شامل|The guide offers a comprehensive overview.
+concede|v|يُسلّم بـ، يقرّ على مضض|The manager had to concede that the plan had failed.
+consensus|n|إجماع، توافق|There is no consensus on the best method.
+constraint|n|قيد|Time was the main constraint on the project.
+contradict|v|يناقض|The two reports contradict each other.
+controversial|adj|مثير للجدل|The new law remains controversial.
+convey|v|ينقل (معنى أو شعوراً)|A short message can convey a lot of warmth.
+credible|adj|موثوق، قابل للتصديق|We need a credible source for this number.
+crucial|adj|حاسم|Sleep is crucial for memory.
+curb|v|يكبح، يحدّ من|The city wants to curb traffic noise.
+daunting|adj|مهيب، يبعث على الرهبة|Learning a language can seem daunting at first.
+depict|v|يصوّر، يصف|The novel seeks to depict village life.
+deteriorate|v|يتدهور|His health began to deteriorate last winter.
+diminish|v|يتضاءل، يقلّل|The noise did not diminish until midnight.
+discrepancy|n|تفاوت، تناقض في الأرقام|The auditor found a discrepancy in the accounts.
+disrupt|v|يعطّل، يُربك|A strike could disrupt train services.
+diverse|adj|متنوع|The team brings together diverse skills.
+elaborate|v|يفصّل، يتوسّع في الشرح|Could you elaborate on your second point?
+elusive|adj|صعب المنال|A simple solution has proved elusive.
+emerge|v|يظهر، يبرز|Clear patterns began to emerge from the data.
+emphasise|v|يشدّد على|Teachers emphasise the value of practice.
+encounter|v|يواجه، يصادف|New users often encounter the same error.
+endeavour|n|مسعى، جهد جاد|Writing a book is a lonely endeavour.
+enhance|v|يحسّن، يعزّز|Good lighting can enhance any room.
+erratic|adj|متقلب، غير منتظم|The server showed erratic behaviour all day.
+exacerbate|v|يفاقم|Shouting will only exacerbate the problem.
+exceed|v|يتجاوز|Costs must not exceed the budget.
+explicit|adj|صريح، واضح|She gave explicit instructions to the team.
+feasible|adj|ممكن التنفيذ|The plan is ambitious but feasible.
+fluctuate|v|يتذبذب|Prices fluctuate with the season.
+foster|v|ينمّي، يرعى|Small groups foster honest discussion.
+hinder|v|يعيق|Poor planning can hinder progress.
+implement|v|ينفّذ، يطبّق|It took a year to implement the new system.
+implication|n|تبعة، دلالة ضمنية|Consider every implication before you decide.
+incentive|n|حافز|A bonus is a strong incentive to finish early.
+inevitable|adj|حتمي|Some delay was inevitable.
+inherent|adj|متأصّل، ملازم|Every investment carries an inherent risk.
+integrity|n|نزاهة، سلامة|She is respected for her integrity.
+intricate|adj|معقّد دقيق التفاصيل|The door was covered with intricate carving.
+legitimate|adj|مشروع|They raised a legitimate concern.
+lucrative|adj|مُربح|He left a lucrative job to teach.
+meticulous|adj|دقيق شديد العناية|The report was the result of meticulous research.
+mitigate|v|يخفّف من (أثر)|Trees help to mitigate the summer heat.
+notion|n|فكرة، تصوّر|He rejected the notion that talent is enough.
+obsolete|adj|متقادم، خارج الاستخدام|That device is now obsolete.
+outcome|n|نتيجة، محصّلة|Nobody could predict the outcome.
+overlook|v|يغفل عن|It is easy to overlook small errors.
+paramount|adj|بالغ الأهمية|In a hospital, hygiene is paramount.
+perceive|v|يدرك، ينظر إلى|People perceive the same event differently.
+persistent|adj|مثابر، مستمر|A persistent cough should be checked.
+pervasive|adj|منتشر في كل مكان|Smartphones have become pervasive.
+pragmatic|adj|عملي، واقعي|We need a pragmatic approach to this issue.
+preliminary|adj|أوّلي، تمهيدي|The preliminary results look promising.
+prevalent|adj|شائع، سائد|This mistake is prevalent among beginners.
+profound|adj|عميق|The book had a profound effect on me.
+prompt|v|يدفع إلى، يحثّ|The news may prompt a public debate.
+reluctant|adj|متردد، غير راغب|He was reluctant to ask for help.
+resolve|v|يحلّ، يعزم|They managed to resolve the dispute quietly.
+robust|adj|متين، قوي|The software needs a robust backup system.
+scrutiny|n|تدقيق، فحص دقيق|The decision came under public scrutiny.
+stem from|phr v|ينبع من|Most of these errors stem from poor communication.
+subtle|adj|دقيق، غير ظاهر|There is a subtle difference between the two words.
+surpass|v|يفوق، يتخطى|Sales are expected to surpass last year's record.
+sustain|v|يحافظ على، يديم|It is hard to sustain attention for hours.
+tangible|adj|ملموس|The project has produced tangible benefits.
+undermine|v|يقوّض|Constant criticism can undermine confidence.
+unprecedented|adj|غير مسبوق|The storm caused unprecedented damage.
+versatile|adj|متعدد الاستخدامات أو المهارات|She is a versatile engineer.
+viable|adj|قابل للحياة أو النجاح|Solar power is now a viable option.
+vulnerable|adj|معرّض للخطر، هش|Old systems are vulnerable to attack.
+warrant|v|يستدعي، يبرّر|These symptoms warrant a visit to the doctor.
+widespread|adj|واسع الانتشار|The idea has gained widespread support.
+yield|v|يُنتج، يُثمر|The experiment did not yield clear results.`.split('\n').map(l => { const [w, pos, m, c] = l.split('|'); return { w, pos, m, c }; });
+
+const TF = ['True', 'False', 'Not given'];
+TEXTS.push(
+{ id: 'b5', title: 'The case for walking meetings', level: 'B2+', topic: 'Work',
+  body: ['Most meetings take place around a table, and most people leave them feeling slightly worse than when they arrived. A growing number of companies are trying a modest alternative: they hold some of their conversations on foot.',
+    'Supporters claim several advantages. Walking raises the heart rate gently, which helps people stay alert. Moving side by side also removes the tension of facing someone across a desk, so difficult topics become easier to raise. In one frequently quoted American study, participants produced more creative ideas while walking than while sitting.',
+    'The format has obvious limits. A group of more than three soon breaks into separate conversations, and nobody can consult a spreadsheet on a busy pavement. Colleagues with limited mobility may feel excluded unless an equally good option is offered. Confidential matters, needless to say, are better kept indoors.',
+    'Walking meetings are therefore best seen as one tool among many. They suit open questions, early ideas and personal conversations. When a decision depends on detailed figures, the table still wins.'],
+  g: { modest: 'متواضع، بسيط', alert: 'متيقظ', tension: 'توتر', consult: 'يرجع إلى، يستشير', pavement: 'رصيف', mobility: 'القدرة على الحركة', excluded: 'مُستبعَد', confidential: 'سرّي', figures: 'أرقام' },
+  q: [{ q: 'Walking side by side makes sensitive subjects easier to discuss.', o: TF, a: 0, why: 'يذكر النص أن السير جنباً إلى جنب يزيل توتر المواجهة، فتسهل إثارة المواضيع الصعبة.' },
+    { q: 'The American study was carried out in a large technology company.', o: TF, a: 2, why: 'يذكر النص الدراسة ونتيجتها فقط، ولا يقول أين أُجريت.' },
+    { q: 'Walking meetings work best with groups of five or six.', o: TF, a: 1, why: 'أي مجموعة تزيد على ثلاثة تنقسم إلى أحاديث منفصلة.' },
+    { q: 'What is the writer\'s conclusion?', o: ['Walking meetings should replace traditional ones.', 'Walking meetings are useful for certain purposes only.', 'Walking meetings are mainly good for health.', 'Walking meetings waste time in most companies.'], a: 1, why: 'الفقرة الأخيرة تصفها بأنها أداة بين أدوات كثيرة.' }] },
+{ id: 'b6', title: 'What a second language does to the first', level: 'B2+', topic: 'Language',
+  body: ['Learners usually worry about how their mother tongue interferes with a new language. Far fewer notice that the influence also runs in the opposite direction.',
+    'Researchers have observed that people who use a second language daily begin to hesitate over words they have known since childhood. They borrow expressions, translate idioms literally, or adopt foreign sentence patterns without realising it. This does not mean that the first language is being lost. The two systems share the same mind, and each remains active even when only one is being spoken.',
+    'There are gains as well. Studying foreign grammar often makes speakers aware of rules in their own language that they had followed unconsciously. Many report that they write more carefully in both languages, because they have learned to question whether a sentence says exactly what they intend.',
+    'The practical lesson is simple. A language that is rarely used grows slower, not weaker, and a few weeks of regular reading are generally enough to restore its fluency. Those who want to keep both languages strong should give each of them a real job to do.'],
+  g: { interferes: 'يتداخل، يتدخل', hesitate: 'يتردد', borrow: 'يستعير', idioms: 'تعابير اصطلاحية', literally: 'حرفياً', adopt: 'يتبنى', unconsciously: 'دون وعي', intend: 'يقصد', restore: 'يستعيد', fluency: 'طلاقة' },
+  q: [{ q: 'What does the first paragraph suggest?', o: ['Most learners overlook one direction of influence.', 'The mother tongue has no effect on a new language.', 'Learners worry too little about their progress.', 'A new language always damages the first.'], a: 0, why: 'قليلون ينتبهون إلى أن التأثير يسير في الاتجاه المعاكس أيضاً.' },
+    { q: 'Hesitating over familiar words shows that the first language is disappearing.', o: TF, a: 1, why: 'النص ينفي ذلك صراحة: لا يعني هذا أن اللغة الأولى تُفقد.' },
+    { q: 'Learning foreign grammar can make people', o: ['forget the rules of their own language.', 'avoid writing in their first language.', 'notice rules they already followed.', 'speak both languages more quickly.'], a: 2, why: 'دراسة النحو الأجنبي تكشف قواعد كانوا يتبعونها دون وعي.' },
+    { q: 'Children recover a neglected language faster than adults.', o: TF, a: 2, why: 'لا يقارن النص بين الأطفال والبالغين.' }] },
+{ id: 'b7', title: 'The hidden labour of maintenance', level: 'C1', topic: 'Society',
+  body: ['We celebrate inventors and largely ignore the people who keep their inventions running. Bridges are opened with ceremonies; nobody cuts a ribbon when the same bridge is repainted. This imbalance shapes budgets as well as headlines, and it is costly.',
+    'Maintenance is easily postponed because its benefits are invisible. When it succeeds, nothing happens: the lift works, the water is clean, the website loads. A manager who cuts the maintenance budget may therefore appear efficient for years, while the consequences accumulate quietly for a successor to discover.',
+    'Software offers a striking illustration. Much of the effort devoted to a program is spent after its release, on correcting faults, adapting to new devices and clarifying code that nobody fully understands any longer. Developers call the burden of neglected work technical debt, and the metaphor is apt: small shortcuts are borrowed time, and the interest grows.',
+    'Some historians of technology have urged us to shift our attention from innovation to use. Their point is not that novelty is worthless, but that a society which rewards only new things will eventually struggle to keep any of them working.'],
+  g: { imbalance: 'اختلال في التوازن', postponed: 'يؤجَّل', accumulate: 'يتراكم', successor: 'خَلَف، من يأتي بعده', striking: 'لافت', burden: 'عبء', neglected: 'مُهمَل', apt: 'ملائم، في محله', shortcuts: 'طرق مختصرة', novelty: 'جِدّة، شيء جديد', urged: 'حثّ' },
+  q: [{ q: 'Why does the writer mention a ribbon?', o: ['To describe how bridges are built.', 'To show that upkeep receives little recognition.', 'To criticise expensive public ceremonies.', 'To explain why bridges need paint.'], a: 1, why: 'المقارنة تبيّن أن الافتتاح يُحتفى به بينما تمر الصيانة دون تقدير.' },
+    { q: 'Cutting maintenance can make a manager look good because', o: ['the savings are given to staff.', 'customers prefer new services.', 'the harm appears only later.', 'repairs are always unnecessary.'], a: 2, why: 'العواقب تتراكم بهدوء ليكتشفها من يأتي بعده.' },
+    { q: 'The word "interest" in paragraph three refers to', o: ['curiosity about new technology.', 'the growing cost of delayed work.', 'money earned by developers.', 'attention from the public.'], a: 1, why: 'المعنى مستعار من الفائدة على الدَّين: الكلفة تكبر مع الوقت.' },
+    { q: 'The historians mentioned believe that innovation has no value.', o: TF, a: 1, why: 'يوضح النص أن قصدهم ليس أن الجديد بلا قيمة.' }] },
+{ id: 'b8', title: 'Why experts disagree', level: 'C1', topic: 'Science',
+  body: ['When two specialists contradict each other on television, viewers often conclude that at least one of them must be incompetent or dishonest. The reality is usually less dramatic and more instructive.',
+    'Experts may start from the same evidence and still diverge, because evidence rarely speaks for itself. One economist gives greater weight to unemployment, another to inflation. Neither is misreading the numbers; they are ranking risks differently. Disagreements of this kind concern values as much as facts, and further data alone will not settle them.',
+    'Other disputes arise from genuine uncertainty. Early studies tend to be small, and small studies produce scattered results. As research accumulates, the range of plausible answers narrows. A field that never disagreed would be suspicious, since debate is precisely the mechanism by which errors are exposed.',
+    'For the ordinary listener, the useful question is not who sounds more confident, but how each speaker responds to being wrong. Those who can state what evidence would change their mind deserve more trust than those who cannot imagine any.'],
+  g: { incompetent: 'غير كفء', instructive: 'مفيد، فيه عبرة', diverge: 'يتباين، يفترق', weight: 'وزن، أهمية', unemployment: 'بطالة', inflation: 'تضخم', settle: 'يحسم', disputes: 'خلافات', scattered: 'متناثر', plausible: 'معقول', narrows: 'يضيق', suspicious: 'مثير للشك' },
+  q: [{ q: 'The two economists disagree because they', o: ['use different sets of data.', 'have made mistakes in calculation.', 'consider different risks more important.', 'represent different political parties.'], a: 2, why: 'لا يخطئ أيٌّ منهما في قراءة الأرقام، بل يرتّبان المخاطر بصورة مختلفة.' },
+    { q: 'More data will always end a disagreement between experts.', o: TF, a: 1, why: 'الخلافات القائمة على القيم لا تحسمها البيانات وحدها.' },
+    { q: 'According to the text, debate within a field is', o: ['a way of finding mistakes.', 'a sign of dishonesty.', 'harmful to public trust.', 'common only in economics.'], a: 0, why: 'النقاش هو الآلية التي تنكشف بها الأخطاء.' },
+    { q: 'Whom should a listener trust more?', o: ['The speaker who sounds most certain.', 'The speaker who has published most.', 'The speaker who avoids giving opinions.', 'The speaker who can say what would change their view.'], a: 3, why: 'الخاتمة تجعل معيار الثقة هو الاستعداد لتغيير الرأي أمام الدليل.' }] },
+{ id: 'b9', title: 'Cities that listen to water', level: 'C1', topic: 'Environment',
+  body: ['For most of the twentieth century, engineers treated rain in cities as a nuisance to be removed as quickly as possible. Streets were sealed with asphalt, streams were buried in pipes, and water was hurried towards the nearest river. The approach worked until the storms outgrew the pipes.',
+    'An alternative, sometimes described as the sponge city, reverses the logic. Instead of expelling water, it slows it down and lets the ground absorb it. Parks are shaped to flood safely for a few hours, roofs are planted, and hard surfaces are replaced with porous ones. The stored water can later cool the streets or feed the trees.',
+    'Such measures are not a cure for everything. Absorbent ground eventually reaches its limit, and an exceptional storm may still overwhelm it. Maintenance is demanding, because porous paving clogs with dirt if it is neglected. Critics add that new parks can raise property prices and push poorer residents away.',
+    'Even so, the idea has an appeal that pipes lack. A drain is useful only when it rains, whereas a park earns its place every day. Projects that offer daily pleasure tend to survive changes of government, and that may prove to be their greatest strength.'],
+  g: { nuisance: 'مصدر إزعاج', sealed: 'أُغلق بإحكام', expelling: 'طرد', absorb: 'يمتص', porous: 'مسامي، يسمح بنفاذ الماء', overwhelm: 'يُغرق، يفوق القدرة', clogs: 'ينسدّ', residents: 'سكان', appeal: 'جاذبية', drain: 'مصرف مياه', whereas: 'في حين أن' },
+  q: [{ q: 'What was the traditional aim of city engineers?', o: ['To store rain for dry months.', 'To move rainwater away fast.', 'To keep streams above ground.', 'To cool the streets in summer.'], a: 1, why: 'كان المطر يُعامل كمصدر إزعاج ينبغي التخلص منه بأسرع ما يمكن.' },
+    { q: 'Porous paving needs regular care.', o: TF, a: 0, why: 'يذكر النص أنه ينسد بالأوساخ إذا أُهمل.' },
+    { q: 'Sponge cities cost less to build than pipe systems.', o: TF, a: 2, why: 'لا يقارن النص كلفة البناء بين النظامين.' },
+    { q: 'Why might these projects last?', o: ['They are protected by international law.', 'They stop every kind of flood.', 'People benefit from them all the time.', 'They are cheap to maintain.'], a: 2, why: 'المتنزه يثبت فائدته كل يوم، لا عند المطر فقط.' }] },
+{ id: 'b10', title: 'The first ninety seconds', level: 'B2+', topic: 'Communication',
+  body: ['People decide very quickly whether a presentation deserves their attention. Speakers who begin with their job title, the agenda and an apology for the slides have often lost the room before the first useful sentence.',
+    'A stronger opening answers the question that every listener is silently asking: why should I care? It may be a surprising figure, a short story, or a problem the audience will recognise from their own week. Whatever form it takes, it should lead directly to the main message. A joke that has nothing to do with the topic merely delays it.',
+    'Preparation matters most at this stage, because nervousness is at its peak. Many experienced speakers memorise only their first two sentences and their last one, and speak freely in between. Knowing exactly how to start gives them time to settle.',
+    'Silence is the final tool. Pausing for a moment before speaking feels uncomfortable to the presenter, yet it signals confidence to everyone else. The audience stops moving, looks up, and waits. That is precisely the moment to begin.'],
+  g: { deserves: 'يستحق', agenda: 'جدول الأعمال', apology: 'اعتذار', recognise: 'يتعرّف على', merely: 'فحسب، ليس إلا', peak: 'ذروة', memorise: 'يحفظ غيباً', settle: 'يهدأ، يستقر', pausing: 'التوقف لحظة', signals: 'يدلّ على، يشير إلى' },
+  q: [{ q: 'Which opening would the writer recommend?', o: ['An outline of the whole talk.', 'A funny story on another subject.', 'A problem that listeners know well.', 'An explanation of who the speaker is.'], a: 2, why: 'الافتتاح القوي قد يكون مشكلة يعرفها الجمهور من أسبوعه.' },
+    { q: 'Experienced speakers learn the entire talk by heart.', o: TF, a: 1, why: 'يحفظ كثير منهم الجملتين الأوليين والأخيرة فقط.' },
+    { q: 'Speakers are usually most nervous at the beginning.', o: TF, a: 0, why: 'يقول النص إن التوتر في هذه المرحلة يبلغ ذروته.' },
+    { q: 'A pause before speaking', o: ['makes the audience impatient.', 'shows that the speaker forgot the text.', 'should last at least ten seconds.', 'makes the speaker seem confident.'], a: 3, why: 'الصمت القصير غير مريح للمتحدث، لكنه يوحي بالثقة للآخرين.' }] }
+);
