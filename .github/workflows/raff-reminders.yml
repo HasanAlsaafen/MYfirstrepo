@@ -1,8 +1,9 @@
 name: raff-reminders
 # Wakes the reading reminder server (branch raff-reader, folder push) before each hour.
+# Fallback only: the video downloader does this from 7:00 to midnight Hebron time.
 on:
   schedule:
-    - cron: '48 1-21 * * *'
+    - cron: '48 1-4,8,12,16,19 * * *'
   workflow_dispatch:
 permissions: {}
 jobs:
