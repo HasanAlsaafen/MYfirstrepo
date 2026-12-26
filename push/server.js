@@ -15,37 +15,44 @@ function clean(b) {
   if (typeof s.keys?.p256dh !== 'string' || typeof s.keys?.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) throw 0;
   const tz = String(b.tz || 'Asia/Hebron'); new Intl.DateTimeFormat('en', { timeZone: tz });
   const h = [...new Set((Array.isArray(b.h) ? b.h : []).map(Number))].filter(x => Number.isInteger(x) && x >= 5 && x <= 23).slice(0, 3);
-  return { sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
+  return { sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
 }
 function local(tz, t = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
 const LINES = ['صفحة واحدة تكفي لتبدأ. افتح كتابك من حيث توقفت.', 'كتابك ينتظرك على الرف، وعشر دقائق تصنع فرقاً.', 'خذ استراحة قصيرة مع القراءة، ثم أكمل يومك.', 'القليل الدائم خير من الكثير المنقطع. اقرأ شيئاً اليوم.'];
-const text = s => s.n > 1 ? { title: 'حافظ على سلسلتك', body: `أيام القراءة المتتالية: ${s.n}. اقرأ اليوم حتى لا تنقطع.` } : { title: 'حان وقت القراءة', body: LINES[new Date().getUTCDate() % LINES.length] };
+const text = (s, day) => s.done === day ? { title: 'أتممت أهداف اليوم', body: s.n > 1 ? `أحسنت. أيام القراءة المتتالية: ${s.n}.` : 'أحسنت، بداية موفقة. موعدنا غداً.' } : s.n > 1 ? { title: 'حافظ على سلسلتك', body: `أيام القراءة المتتالية: ${s.n}. اقرأ اليوم حتى لا تنقطع.` } : { title: 'حان وقت القراءة', body: LINES[new Date().getUTCDate() % LINES.length] };
 async function push(k, s, msg) {
   try { await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 7200, urgency: 'high', timeout: 15000 }); return true; }
   catch (e) { console.error('push', e.statusCode || e.message); if (e.statusCode === 404 || e.statusCode === 410) await db.hDel('subs', k); return false; }
 }
-// GitHub calls /tick shortly before each hour. Whatever falls due in the next 14 minutes
+// The video downloader (awake 7:00 to midnight) calls /tick a few minutes before a reminder,
+// guided by `next`; a GitHub workflow is the fallback. Whatever falls due in the next 14 minutes
 // waits here (the instance stays awake 15); anything up to 3 hours late goes out now.
 async function due(k, day, hour) {
   const raw = await db.hGet('subs', k); if (!raw) return;
   const s = JSON.parse(raw); if (!s.h.includes(hour)) return;
-  if (s.done === day) return console.log('skip, goals met', k.slice(0, 6), hour);
+  if (s.done === day && s.skip) return console.log('skip, goals met', k.slice(0, 6), hour);
   const key = `sent:${k}:${day}:${hour}`;
-  if (await db.set(key, '1', { NX: true, EX: 90000 })) { if (await push(k, s, text(s))) console.log('sent', k.slice(0, 6), hour); else await db.del(key); }
+  if (await db.set(key, '1', { NX: true, EX: 90000 })) { if (await push(k, s, text(s, day))) console.log('sent', k.slice(0, 6), hour); else await db.del(key); }
+}
+function arm(k, s, t = local(s.tz)) {
+  let n = 0;
+  for (const h of s.h) { const w = h * 60 - t.min; if (w > 0 && w <= 14) { n++; setTimeout(() => due(k, t.day, h).catch(e => console.error(e.message)), w * 60000); } }
+  return n;
 }
 async function tick() {
-  let now = 0, soon = 0;
+  let now = 0, soon = 0, next = null;
   for (const [k, raw] of Object.entries(await db.hGetAll('subs'))) {
     const s = JSON.parse(raw), t = local(s.tz);
     // Only the latest missed reminder is sent, so a delayed tick never sends two at once.
     const late = s.h.filter(h => t.min - h * 60 >= 0 && t.min - h * 60 <= 180).sort((a, b) => b - a)[0];
     if (late !== undefined && s.since !== undefined && s.since <= Date.now() - (t.min - late * 60) * 60000) { await due(k, t.day, late); now++; }
-    for (const h of s.h) { const w = h * 60 - t.min; if (w > 0 && w <= 14) { soon++; setTimeout(() => due(k, t.day, h).catch(e => console.error(e.message)), w * 60000); } }
+    for (const h of s.h) { const w = h * 60 - t.min, m = w > 0 ? w : w + 1440; next = next === null ? m : Math.min(next, m); }
+    soon += arm(k, s, t);
   }
-  console.log('tick', { now, soon }); return { ok: true };
+  console.log('tick', { now, soon, next }); return { ok: true, next };
 }
 const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 5000) { no(0); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch { no(0); } }); q.on('error', no); });
 const server = http.createServer(async (q, r) => {
@@ -62,7 +69,7 @@ const server = http.createServer(async (q, r) => {
       const old = await db.hGet('subs', k);
       if (!old && await db.hLen('subs') >= MAX) return out(429, { error: 'full' });
       const o = old && JSON.parse(old); s.since = o && String(o.h) === String(s.h) ? o.since : Date.now();
-      await db.hSet('subs', k, JSON.stringify(s)); return out(200, { ok: true });
+      await db.hSet('subs', k, JSON.stringify(s)); arm(k, s); return out(200, { ok: true });
     }
     if (p === '/unsubscribe') { await db.hDel('subs', k); return out(200, { ok: true }); }
     if (p === '/test') {
@@ -78,7 +85,7 @@ async function report() {
   for (const [k, raw] of Object.entries(await db.hGetAll('subs'))) {
     const s = JSON.parse(raw), t = local(s.tz), sent = [];
     for (const h of s.h) if (await db.exists(`sent:${k}:${t.day}:${h}`)) sent.push(h);
-    console.log('sub', k.slice(0, 6), new URL(s.sub.endpoint).hostname, JSON.stringify({ h: s.h, tz: s.tz, done: s.done, since: new Date(s.since || 0).toISOString(), sentToday: sent }));
+    console.log('sub', k.slice(0, 6), new URL(s.sub.endpoint).hostname, JSON.stringify({ h: s.h, tz: s.tz, done: s.done, skip: s.skip, since: new Date(s.since || 0).toISOString(), sentToday: sent }));
   }
 }
 if (require.main === module) db.connect().then(() => server.listen(PORT, () => { console.log('ready'); report().catch(e => console.error(e.message)); }));

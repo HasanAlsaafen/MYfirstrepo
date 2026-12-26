@@ -213,16 +213,16 @@ const canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Noti
 const iOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const rem = () => ls('raff-push') || { on: false, h: [17] };
 const post = async (p, b) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 100000); try { const r = await fetch(PUSH + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), signal: c.signal }); if (!r.ok) throw Error('push ' + r.status); } finally { clearTimeout(t); } };
-const pack = (sub, h) => ({ sub: sub.toJSON(), h, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, done: D.days.get(dayKey())?.g ? dayKey() : '', n: game().run });
+const pack = (sub, h) => ({ sub: sub.toJSON(), h, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, done: D.days.get(dayKey())?.g ? dayKey() : '', n: game().run, skip: !!rem().skip });
 const u8 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
 async function subNow() { const g = await navigator.serviceWorker.ready; return await g.pushManager.getSubscription() || g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(VKEY) }); }
 // Runs when the app opens and when the day's goals are met, so a finished day gets no reminder.
 async function pushSync() { const r = rem(); if (!r.on || !canPush || Notification.permission !== 'granted') return; try { await post('/subscribe', pack(await subNow(), r.h)); } catch {} }
-const pushOffer = () => !canPush && !iOS || rem().on || ls('raff-offer') ? '' : `<section class="empty"><h2>هل تريد تذكيراً يومياً بالقراءة؟</h2><p>يصلك إشعار في الموعد الذي تختاره، ولا يصلك إن أتممت أهداف يومك.</p><div class="row"><button class="pri" data-a="dlg" data-v="remind">فعّل التذكير</button><button data-a="rlater">ليس الآن</button></div></section>`;
+const pushOffer = () => !canPush && !iOS || rem().on || ls('raff-offer') ? '' : `<section class="empty"><h2>هل تريد تذكيراً يومياً بالقراءة؟</h2><p>يصلك إشعار كل يوم في الموعد الذي تختاره.</p><div class="row"><button class="pri" data-a="dlg" data-v="remind">فعّل التذكير</button><button data-a="rlater">ليس الآن</button></div></section>`;
 function remindH() {
   if (!canPush) return `<div class="g"><h2>التذكيرات</h2><p>${iOS ? 'على iPhone تعمل الإشعارات بعد تثبيت التطبيق فقط. افتح الرابط في Safari، ثم زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتح التطبيق من أيقونته.' : 'هذا المتصفح لا يدعم الإشعارات. جرّب Chrome على هاتفك.'}</p><button class="sec" data-a="x">إغلاق</button></div>`;
   const r = rem(), sel = (i, v) => `<label>${['الموعد الأول', 'موعد ثانٍ', 'موعد ثالث'][i]}<select id="r${i}" name="h${i}">${i ? '<option value="">بلا</option>' : ''}${Array.from({ length: 19 }, (_, k) => k + 5).map(h => `<option value="${h}" ${h === v ? 'selected' : ''}>${h}:00</option>`).join('')}</select></label>`;
-  return `<form data-f="remind"><h2>التذكيرات اليومية</h2>${[0, 1, 2].map(i => sel(i, r.h[i])).join('')}<p class="mut">قد يتأخر الإشعار عن موعده بعض الوقت. يُرسل إلى خادم التذكير عنوان الإشعارات ومواعيدك وطول سلسلتك فقط، ولا تُرسل كتبك.</p><p id="rmsg" role="status"></p><div class="row"><button class="pri" type="submit">${r.on ? 'حفظ المواعيد' : 'فعّل التذكير'}</button>${r.on ? '<button type="button" class="sec" data-a="rtest">إشعار تجريبي</button><button type="button" class="dan" data-a="roff">إيقاف</button>' : ''}<button type="button" data-a="x">إغلاق</button></div></form>`;
+  return `<form data-f="remind"><h2>التذكيرات اليومية</h2>${[0, 1, 2].map(i => sel(i, r.h[i])).join('')}<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input id="rskip" name="skip" type="checkbox" style="width:22px;min-height:22px;flex:none;accent-color:var(--teal)" ${r.skip ? 'checked' : ''}><span>لا ترسل التذكير إن أتممت أهداف اليوم</span></label><p class="mut">قد يتأخر الإشعار دقائق عن موعده. يُرسل إلى خادم التذكير عنوان الإشعارات ومواعيدك وطول سلسلتك فقط، ولا تُرسل كتبك.</p><p id="rmsg" role="status"></p><div class="row"><button class="pri" type="submit">${r.on ? 'حفظ المواعيد' : 'فعّل التذكير'}</button>${r.on ? '<button type="button" class="sec" data-a="rtest">إشعار تجريبي</button><button type="button" class="dan" data-a="roff">إيقاف</button>' : ''}<button type="button" data-a="x">إغلاق</button></div></form>`;
 }
 const rmsg = t => { if ($('#rmsg')) $('#rmsg').textContent = t; };
 async function remindOn(v) {
@@ -230,12 +230,12 @@ async function remindOn(v) {
   const p = await Notification.requestPermission();
   if (p !== 'granted') return rmsg('لم يُسمح بالإشعارات. اسمح بها للتطبيق من إعدادات الهاتف ثم أعد المحاولة.');
   b.disabled = true; rmsg('يُفعّل التذكير الآن، وقد يستغرق ذلك دقيقة.');
-  try { await post('/subscribe', pack(await subNow(), h)); ls('raff-push', { on: true, h }); if (dl === 'remind') show('remind'); render(); rmsg('التذكير مفعّل. جرّب الإشعار التجريبي للتأكد.'); }
+  try { await post('/subscribe', { ...pack(await subNow(), h), skip: !!v.skip }); ls('raff-push', { on: true, h, skip: !!v.skip }); if (dl === 'remind') show('remind'); render(); rmsg('التذكير مفعّل. جرّب الإشعار التجريبي للتأكد.'); }
   catch { rmsg('تعذّر التفعيل. تحقّق من الاتصال ثم أعد المحاولة.'); b.disabled = false; }
 }
 async function remindOff() {
   rmsg('يُوقف التذكير…'); try { const g = await navigator.serviceWorker.ready, s = await g.pushManager.getSubscription(); if (s) { await post('/unsubscribe', pack(s, [])).catch(() => {}); await s.unsubscribe(); } } catch {}
-  ls('raff-push', { on: false, h: rem().h }); ls('raff-offer', dayKey()); hide(); render(); toast('أُوقف التذكير');
+  ls('raff-push', { ...rem(), on: false }); ls('raff-offer', dayKey()); hide(); render(); toast('أُوقف التذكير');
 }
 async function remindTest() { rmsg('يُرسل الإشعار…'); try { await post('/test', pack(await subNow(), rem().h)); rmsg('أُرسل الإشعار، وسيصل خلال لحظات.'); } catch (e) { rmsg(e.message === 'push 429' ? 'انتظر بضع ثوانٍ ثم أعد المحاولة.' : 'تعذّر إرسال الإشعار. أعد المحاولة بعد قليل.'); } }
 
