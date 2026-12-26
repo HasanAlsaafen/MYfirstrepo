@@ -282,6 +282,23 @@ if (PUBLIC && SELF) {
       .then((reply) => reply.arrayBuffer())
       .catch((e) => console.error('keep-awake', e.message));
   }, 60_000).unref();
+
+  // Wake the reading reminder server (branch raff-reader) a few minutes before its next
+  // reminder. Its reply says how many minutes are left; it then waits for the exact time itself.
+  const remind = async () => {
+    let wait = 10;
+    if (Number(hour.format(new Date())) >= AWAKE_FROM) {
+      try {
+        const reply = await fetch('https://raff-push.onrender.com/tick', { signal: AbortSignal.timeout(90_000) });
+        const { next } = await reply.json();
+        wait = !Number.isFinite(next) ? 60 : next > 14 ? Math.min(60, next - 8) : next + 5;
+      } catch (e) {
+        console.error('reminders', e.message);
+      }
+    }
+    setTimeout(remind, Math.max(5, wait) * 60_000).unref();
+  };
+  remind();
 }
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
