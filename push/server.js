@@ -31,9 +31,10 @@ async function push(k, s, msg) {
 // waits here (the instance stays awake 15); anything up to 3 hours late goes out now.
 async function due(k, day, hour) {
   const raw = await db.hGet('subs', k); if (!raw) return;
-  const s = JSON.parse(raw); if (s.done === day || !s.h.includes(hour)) return;
+  const s = JSON.parse(raw); if (!s.h.includes(hour)) return;
+  if (s.done === day) return console.log('skip, goals met', k.slice(0, 6), hour);
   const key = `sent:${k}:${day}:${hour}`;
-  if (await db.set(key, '1', { NX: true, EX: 90000 })) { if (!await push(k, s, text(s))) await db.del(key); }
+  if (await db.set(key, '1', { NX: true, EX: 90000 })) { if (await push(k, s, text(s))) console.log('sent', k.slice(0, 6), hour); else await db.del(key); }
 }
 async function tick() {
   let now = 0, soon = 0;
@@ -72,5 +73,13 @@ const server = http.createServer(async (q, r) => {
     out(404, {});
   } catch (e) { console.error(e); if (!r.headersSent) out(500, { error: 'server' }); }
 });
-if (require.main === module) db.connect().then(() => server.listen(PORT, () => console.log('ready')));
+// Boot summary, without endpoints or keys.
+async function report() {
+  for (const [k, raw] of Object.entries(await db.hGetAll('subs'))) {
+    const s = JSON.parse(raw), t = local(s.tz), sent = [];
+    for (const h of s.h) if (await db.exists(`sent:${k}:${t.day}:${h}`)) sent.push(h);
+    console.log('sub', k.slice(0, 6), new URL(s.sub.endpoint).hostname, JSON.stringify({ h: s.h, tz: s.tz, done: s.done, since: new Date(s.since || 0).toISOString(), sentToday: sent }));
+  }
+}
+if (require.main === module) db.connect().then(() => server.listen(PORT, () => { console.log('ready'); report().catch(e => console.error(e.message)); }));
 module.exports = { server, db, tick, local, webpush };
