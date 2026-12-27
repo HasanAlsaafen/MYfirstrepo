@@ -1,5 +1,5 @@
 // Raise V whenever fonts/ or icons/ change.
-const V = 'durba-2';
+const V = 'durba-3';
 // Python runtime: about 13 MB, cached on first use and kept across V bumps.
 const PY = 'py-0.26.4';
 const FILES = [
@@ -7,6 +7,7 @@ const FILES = [
   "index.html",
   "app.js",
   "content.js",
+  "content-en.js",
   "pyworker.js",
   "manifest.webmanifest",
   "fonts/fonts.css",
@@ -41,7 +42,7 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('push', e => {
   let m = {}; try { m = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(m.title || 'حان وقت التدريب', { body: m.body || '', icon: 'icons/192.png', badge: 'icons/192.png', lang: 'ar', dir: 'rtl', tag: 'durba' }));
+  e.waitUntil(self.registration.showNotification(m.title || 'حان وقت التدريب', { body: m.body || '', icon: 'icons/192.png', badge: 'icons/192.png', lang: m.lang || 'ar', dir: m.lang === 'en' ? 'ltr' : 'rtl', tag: 'durba' }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
