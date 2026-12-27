@@ -384,7 +384,7 @@ function mtStart() {
   let n = 0; const seen = k => { n += k; mtPart?.(Math.min(99, Math.round(n / 25.6e6 * 100))); };
   mt = (async () => {
     const [model, shortlist, vocab] = await Promise.all([grab('model.bin.gz', 31561787, seen), grab('lex.bin.gz', 3139692, seen), grab('vocab.spm.gz', 863591, seen)]);
-    const w = new Worker(MT + 'translator-worker.js'), wait = new Map(); let id = 0;
+    const w = new Worker(MT + 'worker-2.js'), wait = new Map(); let id = 0;
     const fail = e => { wait.forEach(p => p[1](e)); wait.clear(); mt = null; w.terminate(); };
     w.onmessage = ({ data }) => { const p = wait.get(data.id); wait.delete(data.id); if (p) data.error ? p[1](Error(data.error.message)) : p[0](data.result); }; w.onerror = fail;
     const call = (name, args, move = []) => new Promise((ok, no) => { wait.set(++id, [ok, no]); w.postMessage({ id, name, args }, move); });
@@ -809,7 +809,7 @@ const ACT = {
   async getmt(d, el) {
     const n = dl, w = A; el.disabled = true; mtPart = p => { if (el.isConnected) el.textContent = `جارٍ التنزيل ${p}%`; };
     try { await mtStart(); ls('raff-mt', 1); toast('المترجم جاهز'); if (n && dl === n && A === w) { if (n === 'word') w.m = $('#f-m').value === '' ? '' : w.id ? $('#f-m').value : ''; show(n, w); } else if (!n && !X && R.v === 'set') render(); backfill(); }
-    catch { if (el.isConnected) { el.disabled = false; el.textContent = 'تعذّر التنزيل، أعد المحاولة'; } } finally { mtPart = null; }
+    catch (e) { if (el.isConnected) { el.disabled = false; el.textContent = 'تعذّر التشغيل، أعد المحاولة'; toast('تعذّر تشغيل المترجم: ' + String(e?.message || e).slice(0, 90)); } } finally { mtPart = null; }
   },
   trsel: () => { const t = sel; $('#selbar').hidden = true; getSelection().removeAllRanges(); show('sel', { t: t.slice(0, 1200) }); sel = t; }, qsel: () => { const t = sel; $('#selbar').hidden = true; getSelection().removeAllRanges(); sel = t; show('quote'); },
   fin() { const t = textOf(X.id), c = t.body.join(' ').split(/\s+/).length, v = Math.round(c / ((Date.now() - X.st) / 60000)); X.fin = true; if (v >= 40 && v <= 500) X.wpm = v; hush(); delete X.say; if (!t.q?.length) { save('prog', X.id, { at: Date.now(), ...(X.wpm && { wpm: X.wpm }) }); closeRd(); toast('سُجّل النص مقروءاً'); return; } drawT(); $('#qs').scrollIntoView({ block: 'start' }); },

@@ -1,3 +1,5 @@
+// Changed from @browsermt/bergamot-translator 0.4.9 (MPL 2.0): the wasm file is read whole before it starts,
+// so it also runs when the server does not send it as application/wasm.
 /**
  * Wrapper around the dirty bits of Bergamot's WASM bindings.
  */
@@ -245,12 +247,12 @@ class BergamotTranslatorWorker {
                 Object.assign(Module, {
                     instantiateWasm: (info, accept) => {
                         try {
-                            WebAssembly.instantiateStreaming(response, {
+                            response.arrayBuffer().then(bytes => WebAssembly.instantiate(bytes, {
                                 ...info,
                                 'wasm_gemm': this.options.useNativeIntGemm
                                     ? this.linkNativeIntGemm(info)
                                     : this.linkFallbackIntGemm(info)
-                            }).then(({instance}) => accept(instance)).catch(reject);
+                            })).then(({instance}) => accept(instance)).catch(reject);
                         } catch (err) {
                             reject(err);
                         }
