@@ -374,10 +374,21 @@ const MT = 'vendor/mt/'; let mt = null, mtIdle = 0, mtPart = null;
 const mtOn = () => !!ls('raff-mt');
 async function grab(name, size, seen) {
   let r; try { r = await fetch(MT + name); } catch (e) { throw Error(name + ': ' + e.message); } if (!r.ok) throw Error(name + ': ' + r.status);
-  const rs = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rs.read(); if (done) break; parts.push(value); seen(value.length); }
-  let b = new Blob(parts); const h = new Uint8Array(await b.slice(0, 2).arrayBuffer());
-  if (h[0] === 31 && h[1] === 139) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-  if (b.size !== size) throw Error(name + ': size ' + b.size); return b.arrayBuffer();
+  // Unpacked straight into one buffer of the known size, without Blobs, to stay light on phones.
+  const rs = r.body.getReader(), out = new Uint8Array(size); let at = 0, gz = null, sink = null, pump = null, first = null;
+  const take = c => { if (at + c.length > size) throw Error(name + ': too long'); out.set(c, at); at += c.length; };
+  try {
+    for (;;) {
+      const { done, value } = await rs.read(); if (done) break; seen(value.length);
+      let v = value; if (gz === null) { if (first) { v = new Uint8Array(first.length + value.length); v.set(first); v.set(value, first.length); } if (v.length < 2) { first = v; continue; }
+        gz = v[0] === 31 && v[1] === 139;
+        if (gz) { const d = new DecompressionStream('gzip'), o = d.readable.getReader(); sink = d.writable.getWriter(); pump = (async () => { for (;;) { const x = await o.read(); if (x.done) return; take(x.value); } })(); pump.catch(() => {}); } }
+      if (gz) await Promise.race([sink.write(v), pump]); else take(v);
+    }
+    if (gz) { sink.close().catch(() => {}); await pump; }
+  } catch (e) { throw Error(`${name}: ${e.message} (${at})`); }
+  if (at !== size) throw Error(`${name}: size ${at}`);
+  return out.buffer;
 }
 function mtStart() {
   if (mt) return mt;
