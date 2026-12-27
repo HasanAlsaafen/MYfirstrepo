@@ -25,6 +25,8 @@ PACKAGES = ["yt-dlp", "yt-dlp-ejs", "yt-dlp-apple-webkit-jsi", "certifi", "reque
 MAX_AGE_DAYS = 14
 LIST_LIMIT = 500
 MIN_FREE = 300 * 1024 * 1024
+PAUSE = 10  # seconds between playlist videos, so YouTube is not flooded
+REFUSED = re.compile(r"not a bot|429|too many requests|rate.?limit", re.I)
 APP = os.environ.get("APPNAME") or "a-Shell mini"
 
 
@@ -176,6 +178,12 @@ def download(yt_dlp, mode, url, folder=OUT, prefix=""):
     return target
 
 
+def explain_refusal():
+    print("\nNOT NOW: YouTube is refusing downloads from this connection.")
+    print("This is temporary. Wait a few hours before trying again.")
+    print("If a VPN or iCloud Private Relay is on, turn it off.")
+
+
 def read_list(yt_dlp, url):
     options = {
         "extract_flat": True, "playlistend": LIST_LIMIT, "quiet": True, "no_warnings": True,
@@ -193,7 +201,9 @@ def download_list(yt_dlp, mode, url):
         title, entries = read_list(yt_dlp, url)
     except Exception as error:
         text = clean(error)
-        if re.search(r"private|does not exist|unviewable", text, re.I):
+        if REFUSED.search(text):
+            explain_refusal()
+        elif re.search(r"private|does not exist|unviewable", text, re.I):
             print("\nFAILED: This playlist is private or was removed.")
             print("In YouTube, change it from Private to Unlisted, then try again.")
         else:
@@ -237,8 +247,8 @@ def download_list(yt_dlp, mode, url):
             target = download(yt_dlp, mode, link, folder, f"{number:0{width}d}_")
         except Exception as error:
             text = clean(error)
-            if re.search(r"not a bot|429|too many requests|rate.?limit", text, re.I):
-                stopped = "YouTube asked to slow down. Wait an hour"
+            if REFUSED.search(text):
+                stopped = "YouTube is refusing this connection for now. Wait a few hours"
                 break
             if re.search(r"resolve|timed out|network|connection|unreachable", text, re.I):
                 network += 1
@@ -254,7 +264,8 @@ def download_list(yt_dlp, mode, url):
         with open(record + ".tmp", "w") as file:
             json.dump(done, file)
         os.replace(record + ".tmp", record)
-        time.sleep(2)
+        if number < total:
+            time.sleep(PAUSE)
 
     if kept:
         print(f"\n{kept} were already saved.")
@@ -297,6 +308,9 @@ def main():
     try:
         target = download(yt_dlp, mode, url)
     except Exception as error:
+        if REFUSED.search(clean(error)):
+            explain_refusal()
+            return
         print("\nFAILED:", clean(error)[:600])
         print("\nSend a screenshot of this page.")
         return
