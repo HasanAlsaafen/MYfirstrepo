@@ -100,7 +100,7 @@ const BADGES = [
   ['w4', 'أربعة تحديات', 'إنجاز 4 تحديات أسبوعية', 4, () => Object.keys(S.s).filter(k => /^w\d+$/.test(k)).length]
 ];
 const cheers = [];
-const badgeSvg = (n, on) => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="${on ? '#ff5a36' : 'none'}" stroke="${on ? '#ff5a36' : 'var(--line)'}" stroke-width="3" stroke-linejoin="round"/>${on ? '<path d="m21 33 8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : `<text x="32" y="38" text-anchor="middle" font-size="${n > 99 ? 12 : 15}" fill="var(--mute)" font-family="IBM Plex Mono,monospace">${n}</text>`}</svg>`;
+const badgeSvg = (n, on) => `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 56 18v28L32 60 8 46V18Z" fill="${on ? '#ff5a36' : 'none'}" stroke="${on ? '#ff5a36' : 'var(--line)'}" stroke-width="3" stroke-linejoin="round"/>${on ? '<path d="m21 33 8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' : `<text x="32" y="38" text-anchor="middle" font-size="${String(n).length > 4 ? 12 : 15}" fill="var(--mute)" font-family="IBM Plex Mono,monospace">${n}</text>`}</svg>`;
 const cheer = () => {
   const el = $('cheer'), c = cheers[0]; if (!c) { el.hidden = true; return; }
   el.innerHTML = `<div>${c.big ? `<p class="big">${esc(c.big)}</p>` : badgeSvg(0, true)}<h2>${esc(c.t)}</h2><p>${esc(c.d)}</p><button class="btn" id="cheer-ok">متابعة</button></div>`;
