@@ -17,7 +17,7 @@ function clean(b) {
   if (typeof s.keys?.p256dh !== 'string' || typeof s.keys?.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) throw 0;
   const tz = String(b.tz || 'Asia/Hebron'); new Intl.DateTimeFormat('en', { timeZone: tz });
   const h = [...new Set((Array.isArray(b.h) ? b.h : []).map(Number))].filter(x => Number.isInteger(x) && x >= 5 && x <= 23).slice(0, 3);
-  return { ...(b.app === 'durba' ? { app: 'durba' } : {}), sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
+  return { ...(b.app === 'durba' ? { app: 'durba', lang: b.lang === 'en' ? 'en' : 'ar' } : {}), sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
 }
 function local(tz, t = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value]));
@@ -27,7 +27,9 @@ const LINES = ['صفحة واحدة تكفي لتبدأ. افتح كتابك م�
 const DURBA = ['مسألة واحدة أو خمسة أسئلة تكفي ليُحسب يومك.', 'ابدأ بسؤال واحد، والباقي أسهل مما تتوقع.', 'عشر دقائق من التدريب اليوم خير من ساعات مؤجلة.', 'عقدة اليوم في شجرتك ما زالت تنتظر.'];
 // The streak allows one rest day, so an older `done` means it is over.
 const durba = ({ n, ...s }, day) => (s.n = (Date.parse(day) - Date.parse(s.done)) / 864e5 <= 2 ? n : 0, s.done === day) ? { title: 'اكتمل يومك في دُربة', body: s.n > 1 ? `أحسنت. الأيام المتتالية: ${s.n}. موعدنا غدًا.` : 'أحسنت، بداية موفقة. موعدنا غدًا.' } : { title: s.n > 1 ? `سلسلتك: ${s.n}. حافظ عليها` : 'حان وقت التدريب', body: DURBA[new Date().getUTCDate() % DURBA.length] };
-const text = (s, day) => s.app === 'durba' ? durba(s, day) : s.done === day ? { title: 'أتممت أهداف اليوم', body: s.n > 1 ? `أحسنت. أيام القراءة المتتالية: ${s.n}.` : 'أحسنت، بداية موفقة. موعدنا غداً.' } : s.n > 1 ? { title: 'حافظ على سلسلتك', body: `أيام القراءة المتتالية: ${s.n}. اقرأ اليوم حتى لا تنقطع.` } : { title: 'حان وقت القراءة', body: LINES[new Date().getUTCDate() % LINES.length] };
+const DURBA_EN = ['One problem or five questions is enough for today to count.', 'Start with one question. The rest is easier than you expect.', 'Ten minutes of practice today beats hours put off.', 'Today’s node on your tree is still waiting.'];
+const durbaEn = ({ n, ...s }, day) => (s.n = (Date.parse(day) - Date.parse(s.done)) / 864e5 <= 2 ? n : 0, s.done === day) ? { title: 'Your day in Durba is complete', body: s.n > 1 ? `Well done. Days in a row: ${s.n}. See you tomorrow.` : 'Well done, a good start. See you tomorrow.' } : { title: s.n > 1 ? `Your streak: ${s.n}. Keep it going` : 'Time to practice', body: DURBA_EN[new Date().getUTCDate() % DURBA_EN.length] };
+const text = (s, day) => s.app === 'durba' ? s.lang === 'en' ? { ...durbaEn(s, day), lang: 'en' } : durba(s, day) : s.done === day ? { title: 'أتممت أهداف اليوم', body: s.n > 1 ? `أحسنت. أيام القراءة المتتالية: ${s.n}.` : 'أحسنت، بداية موفقة. موعدنا غداً.' } : s.n > 1 ? { title: 'حافظ على سلسلتك', body: `أيام القراءة المتتالية: ${s.n}. اقرأ اليوم حتى لا تنقطع.` } : { title: 'حان وقت القراءة', body: LINES[new Date().getUTCDate() % LINES.length] };
 async function push(k, s, msg) {
   try { await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 7200, urgency: 'high', timeout: 15000 }); return true; }
   catch (e) { console.error('push', e.statusCode || e.message); if (e.statusCode === 404 || e.statusCode === 410) await db.hDel('subs', k); return false; }
@@ -80,7 +82,7 @@ const server = http.createServer(async (q, r) => {
     if (p === '/test') {
       if (Date.now() - (tested.get(k) || 0) < 10000) return out(429, { error: 'wait' });
       if (tested.size > 1000) tested.clear(); tested.set(k, Date.now());
-      return (await push(k, s, { title: 'الإشعارات تعمل', body: s.app === 'durba' ? 'سيصلك تذكير التدريب في المواعيد التي اخترتها.' : 'سيصلك تذكير القراءة في المواعيد التي اخترتها.' })) ? out(200, { ok: true }) : out(502, { error: 'push' });
+      return (await push(k, s, s.lang === 'en' ? { title: 'Notifications work', body: 'Your practice reminder will arrive at the times you chose.', lang: 'en' } : { title: 'الإشعارات تعمل', body: s.app === 'durba' ? 'سيصلك تذكير التدريب في المواعيد التي اخترتها.' : 'سيصلك تذكير القراءة في المواعيد التي اخترتها.' })) ? out(200, { ok: true }) : out(502, { error: 'push' });
     }
     out(404, {});
   } catch (e) { console.error(e); if (!r.headersSent) out(500, { error: 'server' }); }
