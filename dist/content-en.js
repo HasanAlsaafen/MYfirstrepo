@@ -204,7 +204,7 @@ UI: {
  "تعذر الوصول إلى خادم التذكير. تحقق من الاتصال وأعد المحاولة.": "The reminder server could not be reached. Check your connection and try again.",
  "على iPhone تعمل الإشعارات بعد تثبيت التطبيق. من Safari اضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتح دُربة من أيقونته.": "On iPhone, notifications work once the app is installed. In Safari tap Share, then “Add to Home Screen”, and open Durba from its icon.",
  "هذا المتصفح لا يدعم الإشعارات.": "This browser does not support notifications.",
- "دون موعد ثانٍ": "No second time",
+ "دون موعد ثانٍ": "None",
  "أوقف التذكير": "Turn off the reminder",
  "فعّل التذكير اليومي": "Turn on the daily reminder",
  "الموعد الأول": "First time",
