@@ -89,6 +89,8 @@
   legend, h3 { padding:0; font:400 1.45rem/1.3 Lalezar, Readex, sans-serif; }
   .options { margin-top:8px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
   .options.two { grid-template-columns:1fr 1fr; }
+  .options.four { grid-template-columns:repeat(4, 1fr); }
+  .options + .hint { margin-top:8px; }
   .options label { position:relative; cursor:pointer; }
   .options input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
   .options span { display:flex; align-items:center; justify-content:center; min-height:50px; padding:4px 6px; border-radius:8px; background:var(--field); box-shadow:inset 0 0 0 1.5px var(--edge); text-align:center; }
@@ -189,6 +191,16 @@
   </section>
 
   <section id="card" hidden>
+    <fieldset id="format">
+      <legend>الصيغة</legend>
+      <div class="options four">
+        <label><input type="radio" name="format" value="mp4" checked><span>MP4</span></label>
+        <label><input type="radio" name="format" value="mov"><span>MOV</span></label>
+        <label><input type="radio" name="format" value="mp3"><span>MP3</span></label>
+        <label><input type="radio" name="format" value="m4a"><span>M4A</span></label>
+      </div>
+      <p id="formatHint" class="hint"></p>
+    </fieldset>
     <fieldset id="quality"><legend>الجودة</legend><div class="options" id="options"></div></fieldset>
     <div class="action">
       <button id="start" class="wide" type="button">تحميل</button>
@@ -197,6 +209,7 @@
         <div class="status"><span id="status"></span><span id="speed" dir="ltr"></span></div>
       </div>
       <button id="cancel" class="plain wide" type="button" hidden>إلغاء</button>
+      <p id="saveHint" class="hint" hidden></p>
       <a id="save" class="btn wide" hidden>حفظ على الهاتف</a>
       <button id="again" class="plain wide" type="button" hidden>تحميل فيديو آخر</button>
     </div>
@@ -347,10 +360,25 @@ function showError(message) { $('error').textContent = message || ''; $('error')
 function setUrl(value) { $('url').value = value; $('clear').hidden = !value; }
 function focused(on) { $('main').classList.toggle('focused', on); drawHistory(); }
 function view(name) {
-  $('quality').hidden = $('start').hidden = name !== 'choose';
+  $('format').hidden = $('start').hidden = name !== 'choose';
+  $('quality').hidden = name !== 'choose' || isAudio();
+  $('saveHint').hidden = name !== 'done' || !$('saveHint').textContent;
   $('working').hidden = $('cancel').hidden = name !== 'working';
   $('save').hidden = $('again').hidden = name !== 'done';
 }
+const FORMATS = {
+  mp4: 'فيديو يعمل على iPhone وكل الأجهزة.',
+  mov: 'فيديو بصيغة Apple، لتطبيق Photos وبرامج المونتاج.',
+  mp3: 'صوت فقط، يعمل على كل الأجهزة.',
+  m4a: 'صوت فقط، أسرع في التجهيز وأنسب لأجهزة Apple.',
+};
+const chosenFormat = () => document.querySelector('[name=format]:checked').value;
+const isAudio = () => /^(mp3|m4a)$/.test(chosenFormat());
+function showFormat() {
+  $('formatHint').textContent = FORMATS[chosenFormat()];
+  $('quality').hidden = isAudio();
+}
+$('format').addEventListener('change', showFormat);
 function addOption(value, text, checked) {
   const label = document.createElement('label'), input = document.createElement('input'), span = document.createElement('span');
   Object.assign(input, { type:'radio', name:'quality', value, checked });
@@ -364,13 +392,15 @@ function showVideo(info) {
   $('options').replaceChildren();
   addOption('best', 'الأفضل', true);
   info.heights.forEach((h) => addOption(String(h), `${h}p`, false));
-  addOption('audio', 'صوت MP3', false);
+  showFormat();
   $('card').hidden = false;
   focused(true);
 }
 function forgetJob() {
   if (jobId) api(`/api/jobs/${jobId}`, { method:'DELETE' }).catch(() => {});
   jobId = null;
+  ready = null;
+  $('save').onclick = null;
   store.set(CURRENT, null);
 }
 function clearScreen() {
@@ -493,12 +523,60 @@ function track(id) {
   tape('rolling', 0);
   poll(id, true);
 }
-function finished(id) {
+// iPhone: a plain download link ends on a page with no clear way to save. So bring the file
+// into the page first, then open the share sheet, which offers Save Video and Save to Files.
+const SHARES = IOS && Boolean(navigator.canShare);
+const TYPES = { mp4:'video/mp4', mov:'video/quicktime', mp3:'audio/mpeg', m4a:'audio/mp4' };
+const SHARE_LIMIT = 700 * 1024 * 1024;
+let ready = null;
+function finished(id, job) {
   jobId = id;
+  ready = null;
   $('form').hidden = true;
   $('save').href = `/api/jobs/${id}/file`;
+  $('saveHint').textContent = job.playable === false ? 'الموقع الأصلي لا يوفر هذا الفيديو بترميز يدعمه iPhone. احفظه في Files وافتحه بتطبيق VLC.' : '';
+  if (SHARES && job.size < SHARE_LIMIT) return bring(id, job);
   view('done');
   tape('done');
+}
+function bring(id, job) {
+  const extension = job.name.split('.').pop().toLowerCase();
+  const type = TYPES[extension] || 'application/octet-stream';
+  const request = new XMLHttpRequest();
+  const ended = (file) => {
+    if (id !== jobId) return;
+    ready = file;
+    if (file && job.playable !== false) $('saveHint').textContent = type.startsWith('video') ? 'اضغط الزر، ثم اختر Save Video ليظهر في الصور، أو Save to Files.' : 'اضغط الزر، ثم اختر Save to Files.';
+    if (!file) showError('انقطع نقل الملف إلى هاتفك. اضغط الزر لإعادة المحاولة.');
+    $('save').onclick = async (event) => {
+      event.preventDefault();
+      showError();
+      if (!ready) return bring(id, job);
+      try { await navigator.share({ files:[ready] }); }
+      catch (err) { if (err.name !== 'AbortError') showError('لم تفتح قائمة الحفظ. اضغط الزر مرة أخرى.'); }
+    };
+    view('done');
+    tape('done');
+  };
+  view('working');
+  $('speed').textContent = '';
+  $('status').textContent = 'جارٍ نقل الملف إلى هاتفك';
+  tape('rolling', 0);
+  request.open('GET', `/api/jobs/${id}/file`);
+  request.responseType = 'blob';
+  request.onprogress = (e) => {
+    if (id !== jobId) return request.abort();
+    const share = e.loaded / (job.size || e.total || 1);
+    $('bar').value = share * 100;
+    $('status').textContent = `جارٍ نقل الملف إلى هاتفك \u2066${Math.min(100, Math.round(share * 100))}%\u2069`;
+    tape('rolling', Math.min(1, share));
+  };
+  request.onload = () => {
+    const file = request.status === 200 ? new File([request.response], job.name, { type }) : null;
+    ended(file && navigator.canShare({ files:[file] }) ? file : null);
+  };
+  request.onerror = () => ended(null);
+  request.send();
 }
 async function poll(id, automatic) {
   if (id !== jobId) return;
@@ -507,8 +585,8 @@ async function poll(id, automatic) {
     if (id !== jobId) return;
     if (job.status === 'error') throw new Error(job.error);
     if (job.status === 'done') {
-      finished(id);
-      if (automatic && !document.hidden) $('save').click();
+      finished(id, job);
+      if (automatic && !document.hidden && !SHARES) $('save').click();
       return;
     }
     $('bar').value = job.percent;
@@ -548,9 +626,9 @@ $('start').addEventListener('click', async () => {
   $('start').disabled = true;
   try {
     const quality = document.querySelector('[name=quality]:checked').value;
-    const { id } = await post('/api/jobs', { url: video.url, quality });
+    const { id } = await post('/api/jobs', { url: video.url, quality, format: chosenFormat() });
     store.set(CURRENT, { id, video });
-    record(quality === 'audio' ? 'audio' : 'video');
+    record(isAudio() ? 'audio' : 'video');
     track(id);
   } catch (err) { showError(err.message); }
   $('start').disabled = false;
@@ -577,7 +655,7 @@ else if (saved?.id && saved.video) {
   api(`/api/jobs/${saved.id}`).then((job) => {
     if (search || jobId) return;
     showVideo(saved.video);
-    if (job.status === 'done') finished(saved.id); else track(saved.id);
+    if (job.status === 'done') finished(saved.id, job); else track(saved.id);
   }).catch((err) => { if (!(err instanceof NetworkError)) store.set(CURRENT, null); });
 }
 if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && !shared && !saved) {

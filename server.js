@@ -63,6 +63,50 @@ function spawnError(err) {
   return err.code === 'ENOENT' ? 'برنامج yt-dlp غير مثبت على الجهاز.' : 'تعذر تشغيل yt-dlp.';
 }
 
+// Facebook puts "9.4K views · 201 reactions | " before the real title.
+function cleanTitle(text) {
+  return text.replace(/^(?:[\d.,]+\s*[KMB]?\s+(?:views|reactions|comments|shares)\s*·?\s*)+[|｜]\s*/i, '').trim() || text;
+}
+
+function run(command, args) {
+  return new Promise((resolve) => {
+    let out = '';
+    const child = spawn(command, args, { windowsHide: true });
+    child.stdout.on('data', (d) => (out += d));
+    child.on('error', () => resolve(null));
+    child.on('close', (code) => resolve(code === 0 ? out : null));
+  });
+}
+
+// Does the iPhone play this file? Null when ffprobe cannot tell.
+async function playsOnPhone(file) {
+  const out = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,codec_tag_string', '-of', 'json', file]);
+  try {
+    const video = JSON.parse(out).streams[0];
+    return video.codec_name === 'h264' || (video.codec_name === 'hevc' && video.codec_tag_string === 'hvc1');
+  } catch {
+    return null;
+  }
+}
+
+// Last step of a job: check the codec, and put it in a MOV file if that was asked for.
+async function finishJob(job, name, format) {
+  if (format === 'mp4' || format === 'mov') {
+    job.phase = 'process';
+    const file = path.join(job.dir, name);
+    job.playable = await playsOnPhone(file);
+    if (format === 'mov' && job.playable) {
+      const target = `${path.parse(name).name}.mov`;
+      const made = await run('ffmpeg', ['-v', 'error', '-y', '-i', file, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', path.join(job.dir, target)]);
+      if (made !== null) {
+        fs.rmSync(file);
+        name = target;
+      }
+    }
+  }
+  Object.assign(job, { status: 'done', percent: 100, file: name, size: fs.statSync(path.join(job.dir, name)).size });
+}
+
 function removeJob(id) {
   const job = jobs.get(id);
   if (!job) return;
@@ -147,13 +191,12 @@ app.post('/api/info', (req, res) => {
     try {
       const data = JSON.parse(out);
       const info = data.entries?.[0] ?? data;
-      const heights = [...new Set(
-        (info.formats ?? [])
-          .filter((f) => f.vcodec !== 'none' && f.height >= 144)
-          .map((f) => f.height),
-      )].sort((a, b) => b - a);
+      const videos = (info.formats ?? []).filter((f) => f.vcodec !== 'none' && f.height >= 144);
+      // Offer the resolutions that exist in H.264 (or an unnamed codec, which is H.264 in practice).
+      const friendly = videos.filter((f) => !f.vcodec || /^(avc|h264)/.test(f.vcodec));
+      const heights = [...new Set((friendly.length ? friendly : videos).map((f) => f.height))].sort((a, b) => b - a);
       res.json({
-        title: info.title ?? 'فيديو',
+        title: cleanTitle(info.title ?? 'فيديو'),
         thumbnail: info.thumbnail ?? null,
         duration: info.duration ?? null,
         source: info.extractor_key ?? null,
@@ -167,10 +210,13 @@ app.post('/api/info', (req, res) => {
 
 app.post('/api/jobs', (req, res) => {
   const url = parseUrl(req.body?.url);
-  const quality = String(req.body?.quality ?? 'best');
+  // Pages saved before formats existed send quality "audio".
+  const oldAudio = req.body?.quality === 'audio';
+  const quality = oldAudio ? 'best' : String(req.body?.quality ?? 'best');
+  const format = oldAudio ? 'mp3' : String(req.body?.format ?? 'mp4');
   if (!url) return res.status(400).json({ error: 'الرابط غير صالح.' });
-  if (!/^(best|audio|\d{3,4})$/.test(quality)) {
-    return res.status(400).json({ error: 'الجودة غير صالحة.' });
+  if (!/^(best|\d{3,4})$/.test(quality) || !/^(mp4|mov|mp3|m4a)$/.test(format)) {
+    return res.status(400).json({ error: 'الصيغة أو الجودة غير صالحة.' });
   }
   const active = [...jobs.values()].filter((j) => j.status === 'running').length;
   if (active >= MAX_ACTIVE) {
@@ -181,18 +227,19 @@ app.post('/api/jobs', (req, res) => {
   const dir = path.join(ROOT, id);
   fs.mkdirSync(dir);
 
-  const format = quality === 'audio'
-    ? ['-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '0']
-    : [
-        '-f', 'bv*+ba/b',
-        // H.264 + AAC in MP4 plays on every phone, so prefer it at the chosen resolution.
-        '-S', `${quality === 'best' ? 'res' : `res:${quality}`},vcodec:h264,acodec:aac`,
-        '--merge-output-format', 'mp4',
-        '--remux-video', 'mp4',
-      ];
+  const choice = {
+    mp3: ['-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '0'],
+    m4a: ['-f', 'ba[ext=m4a]/ba/b', '-x', '--audio-format', 'm4a'],
+  }[format] ?? [
+    '-f', 'bv*+ba/b',
+    // The iPhone opens H.264 with AAC, not VP9 or AV1, so the codec comes before the resolution.
+    '-S', `vcodec:h264,${quality === 'best' ? 'res' : `res:${quality}`},acodec:aac`,
+    '--merge-output-format', 'mp4',
+    '--remux-video', 'mp4',
+  ];
 
   const child = runYtDlp([
-    ...format,
+    ...choice,
     '--playlist-items', '1',
     '--newline',
     '--progress-template', 'download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s',
@@ -200,7 +247,7 @@ app.post('/api/jobs', (req, res) => {
     '-o', '%(title).120B.%(ext)s',
   ], url);
 
-  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'download', file: null, error: null };
+  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'download', file: null, size: 0, playable: null, error: null };
   jobs.set(id, job);
 
   let err = '';
@@ -234,7 +281,10 @@ app.post('/api/jobs', (req, res) => {
       ? fs.readdirSync(dir).find((name) => !/\.(part|ytdl)$/.test(name))
       : null;
     if (file) {
-      Object.assign(job, { status: 'done', percent: 100, file });
+      finishJob(job, file, format).catch((e) => {
+        console.error('finish', e.message);
+        Object.assign(job, { status: 'error', error: 'تعذر تجهيز الملف. أعد المحاولة.' });
+      });
     } else {
       console.error(err.trim());
       Object.assign(job, {
@@ -250,8 +300,9 @@ app.post('/api/jobs', (req, res) => {
 app.get('/api/jobs/:id', (req, res) => {
   const job = jobs.get(req.params.id);
   if (!job) return res.status(404).json({ error: 'انتهت صلاحية هذا التحميل.' });
-  const { status, percent, speed, phase, file, error } = job;
-  res.json({ status, percent, speed, phase, file, error });
+  const { status, percent, speed, phase, size, playable, error } = job;
+  const name = job.file && cleanTitle(job.file);
+  res.json({ status, percent, speed, phase, name, size, playable, error });
 });
 
 app.delete('/api/jobs/:id', (req, res) => {
@@ -262,7 +313,7 @@ app.delete('/api/jobs/:id', (req, res) => {
 app.get('/api/jobs/:id/file', (req, res) => {
   const job = jobs.get(req.params.id);
   if (job?.status !== 'done') return res.status(404).send('الملف غير متاح.');
-  res.download(job.file, job.file, { root: job.dir });
+  res.download(job.file, cleanTitle(job.file), { root: job.dir });
 });
 
 app.listen(PORT, HOST, (error) => {

@@ -74,3 +74,4 @@ docker run -d --restart unless-stopped -p 127.0.0.1:3000:3000 -e APP_PASSWORD=".
 - قوائم YouTube: تُحمّل من الهاتف (iPhone عبر a-Shell mini) في مجلد باسم القائمة، وتكمل من حيث توقفت. القوائم الخاصة غير مدعومة، ويجب جعلها Unlisted.
 - السجل محفوظ في متصفح كل جهاز فقط، ولا يصل إلى الخادم.
 - الخطوط: Lalezar وReadex Pro برخصة SIL OFL.
+- الصيغ: MP4 وMOV (فيديو H.264 يعمل على iPhone)، وMP3 وM4A (صوت). على iPhone يُنقل الملف إلى الصفحة ثم تُفتح قائمة المشاركة لحفظه في Photos أو Files.
