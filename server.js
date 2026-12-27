@@ -96,18 +96,25 @@ if (PASSWORD) {
 app.use(express.json({ limit: '10kb' }));
 app.use(express.static(path.join(import.meta.dirname, 'public')));
 
-// Title of a YouTube video, from YouTube's public oEmbed address.
-app.get('/api/title/:id', async (req, res) => {
-  if (!/^[\w-]{11}$/.test(req.params.id)) return res.status(400).json({ error: 'الرابط غير صالح.' });
+// Title of a YouTube video or playlist, from YouTube's public oEmbed address.
+async function sendTitle(res, page) {
   try {
-    const link = encodeURIComponent(`https://www.youtube.com/watch?v=${req.params.id}`);
-    const reply = await fetch(`https://www.youtube.com/oembed?format=json&url=${link}`, { signal: AbortSignal.timeout(6000) });
+    const reply = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(page)}`, { signal: AbortSignal.timeout(6000) });
+    if ([400, 401, 403, 404].includes(reply.status)) return res.status(404).json({ error: 'غير متاح.', hidden: true });
     if (!reply.ok) throw new Error(`oEmbed ${reply.status}`);
-    const { title, author_name: author } = await reply.json();
-    res.json({ title, author });
+    const { title, author_name: author, thumbnail_url: thumbnail } = await reply.json();
+    res.json({ title, author, thumbnail });
   } catch {
     res.status(502).json({ error: 'تعذر جلب العنوان.' });
   }
+}
+app.get('/api/title/:id', (req, res) => {
+  if (!/^[\w-]{11}$/.test(req.params.id)) return res.status(400).json({ error: 'الرابط غير صالح.' });
+  return sendTitle(res, `https://www.youtube.com/watch?v=${req.params.id}`);
+});
+app.get('/api/title/list/:id', (req, res) => {
+  if (!/^[\w-]{12,80}$/.test(req.params.id)) return res.status(400).json({ error: 'الرابط غير صالح.' });
+  return sendTitle(res, `https://www.youtube.com/playlist?list=${req.params.id}`);
 });
 
 let lookups = 0;

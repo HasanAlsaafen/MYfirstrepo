@@ -88,10 +88,12 @@
   fieldset { border:0; padding:0; margin:0; min-width:0; }
   legend, h3 { padding:0; font:400 1.45rem/1.3 Lalezar, Readex, sans-serif; }
   .options { margin-top:8px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .options.two { grid-template-columns:1fr 1fr; }
   .options label { position:relative; cursor:pointer; }
   .options input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
   .options span { display:flex; align-items:center; justify-content:center; min-height:50px; padding:4px 6px; border-radius:8px; background:var(--field); box-shadow:inset 0 0 0 1.5px var(--edge); text-align:center; }
   .options input:checked + span { background:var(--blue); box-shadow:none; color:#fff; font-weight:600; }
+  .options.two input:checked + span { background:var(--ink); color:var(--page); }
   .options input:focus-visible + span { outline:3px solid var(--orange); outline-offset:2px; }
 
   #card { flex:1; display:flex; flex-direction:column; gap:16px; }
@@ -159,6 +161,13 @@
   <p id="loading" class="hint" role="status" hidden>جارٍ البحث عن الفيديو</p>
 
   <section id="phone" hidden>
+    <fieldset id="scope" hidden>
+      <legend>ماذا تريد؟</legend>
+      <div class="options two">
+        <label><input type="radio" name="scope" value="one" checked><span>هذا الفيديو</span></label>
+        <label><input type="radio" name="scope" value="all"><span>القائمة كاملة</span></label>
+      </div>
+    </fieldset>
     <div id="iosRun" class="pair" hidden>
       <a id="iosVideo" class="btn">فيديو</a>
       <a id="iosAudio" class="btn plain">صوت فقط</a>
@@ -220,7 +229,7 @@ async function api(path, options) {
     res = await fetch(path, options);
     if (res.status !== 204) data = await res.json();
   } catch { throw new NetworkError('تعذر الاتصال بالخادم. تحقق من الإنترنت ثم أعد المحاولة.'); }
-  if (!res.ok) throw Object.assign(new Error(data?.error || 'حدث خطأ. أعد المحاولة.'), { blocked: data?.blocked });
+  if (!res.ok) throw Object.assign(new Error(data?.error || 'حدث خطأ. أعد المحاولة.'), { blocked: data?.blocked, hidden: data?.hidden });
   return data;
 }
 const post = (path, body) => api(path, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body) });
@@ -234,13 +243,14 @@ function youtube(url) {
   if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(site)) return null;
   const u = new URL(url);
   const id = u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts\/|live\/|embed\/)?([\w-]{11})(?:\/|$)/)?.[1] || '';
-  return { id: /^[\w-]{11}$/.test(id) ? id : '' };
+  const list = u.searchParams.get('list') || '';
+  return { id: /^[\w-]{11}$/.test(id) ? id : '', list: /^[\w-]{2,80}$/.test(list) ? list : '' };
 }
-async function youtubeTitle(id) {
-  const link = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
-  const direct = fetch(`https://www.youtube.com/oembed?format=json&url=${link}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('oEmbed'))));
-  const { title, author_name, author } = await Promise.any([direct, api(`/api/title/${id}`)]);
-  return { title, author: author_name || author };
+// what: "id" for a video, "list/id" for a playlist.
+async function youtubeTitle(what, page) {
+  const direct = fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(page)}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('oEmbed'))));
+  const { title, author_name, author, thumbnail_url, thumbnail } = await Promise.any([direct, api(`/api/title/${what}`)]);
+  return { title, author: author_name || author, thumbnail: thumbnail_url || thumbnail };
 }
 
 /* ---------- the tape ---------- */
@@ -281,9 +291,9 @@ const BANDS = ['--orange', '--teal', '--pink', '--yellow'];
 const listed = () => { const list = store.get(HISTORY); return Array.isArray(list) ? list : []; };
 function record(kind) {
   if (!video) return;
-  const { url, title, thumbnail } = video;
+  const { url, title, thumbnail, list } = video;
   const rest = listed().filter((item) => item.url !== url || item.kind !== kind);
-  store.set(HISTORY, [{ url, title, thumbnail, kind, at: Date.now() }, ...rest].slice(0, 40));
+  store.set(HISTORY, [{ url, title, thumbnail, list, kind, at: Date.now() }, ...rest].slice(0, 40));
   drawHistory();
 }
 function when(at) {
@@ -309,7 +319,7 @@ function drawHistory() {
     }
     title.textContent = item.title;
     title.dir = 'auto';
-    for (const part of [item.kind === 'audio' ? 'صوت' : 'فيديو', when(item.at)]) small.append(Object.assign(document.createElement('i'), { textContent:part, style:'font-style:normal' }));
+    for (const part of [(item.list ? 'قائمة ' : '') + (item.kind === 'audio' ? 'صوت' : 'فيديو'), when(item.at)]) small.append(Object.assign(document.createElement('i'), { textContent:part, style:'font-style:normal' }));
     text.append(title, small);
     spine.append(text);
     spine.onclick = () => { scrollTo(0, 0); lookup(item.url); };
@@ -382,32 +392,58 @@ function reset() {
 
 // Sites that refuse hosting servers: hand the link to an app on the phone.
 function offerPhone(url) {
-  const yt = youtube(url);
-  video = { url, title: yt ? 'فيديو من YouTube' : `فيديو من ${siteOf(url)}`, source: yt ? 'YouTube' : siteOf(url), thumbnail: yt?.id ? `https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg` : null };
-  const mine = search, current = video;
-  writeLabel(video);
-  if (yt?.id) youtubeTitle(yt.id).then(({ title, author }) => {
+  const yt = youtube(url), site = siteOf(url);
+  // Watch later and Liked videos can never be shared, and a Mix (RD) has no end.
+  const locked = /^(WL|LL|LM)$/.test(yt?.list || ''), mix = /^RD/.test(yt?.list || '');
+  if (locked && !yt.id) {
+    showError('هذه القائمة خاصة دائمًا في YouTube. انقل ما تريده منها إلى قائمة جديدة غير مدرجة (Unlisted)، ثم الصق رابطها.');
+    return focused(false);
+  }
+  const choices = {};
+  if (!yt?.list || yt.id) choices.one = { url, title: yt ? 'فيديو من YouTube' : `فيديو من ${site}`, source: yt ? 'YouTube' : site, thumbnail: yt?.id ? `https://i.ytimg.com/vi/${yt.id}/mqdefault.jpg` : null };
+  if (yt?.list && !locked && !mix) choices.all = { url: `https://www.youtube.com/playlist?list=${yt.list}`, title: 'قائمة من YouTube', source: 'YouTube', thumbnail: null, list: true };
+  const mine = search;
+  const learn = (info, what, page) => youtubeTitle(what, page).then(({ title, author, thumbnail }) => {
     if (!title) return;
-    Object.assign(current, { title, source: author || 'YouTube' });
-    if (mine === search) writeLabel(current);
+    Object.assign(info, { title, source: author || 'YouTube', thumbnail: info.thumbnail || thumbnail || null });
+    if (mine === search && video === info) writeLabel(info);
     const list = listed();
-    if (list.some((item) => item.url === url)) { store.set(HISTORY, list.map((item) => (item.url === url ? { ...item, title } : item))); drawHistory(); }
-  }).catch(() => {});
+    if (list.some((item) => item.url === info.url)) { store.set(HISTORY, list.map((item) => (item.url === info.url ? { ...item, title, thumbnail: info.thumbnail } : item))); drawHistory(); }
+  });
+  if (choices.one && yt?.id) learn(choices.one, yt.id, `https://www.youtube.com/watch?v=${yt.id}`).catch(() => {});
+  if (choices.all) learn(choices.all, `list/${yt.list}`, choices.all.url).catch((err) => {
+    if (!err.errors?.some((e) => e.hidden)) return;
+    choices.all.unreadable = true;
+    if (mine === search && video === choices.all) pick('all');
+  });
+
+  function pick(which) {
+    video = choices[which];
+    writeLabel(video);
+    showError(video.unreadable ? 'لا يمكن قراءة هذه القائمة. إذا كانت خاصة، فغيّرها في YouTube إلى غير مدرجة (Unlisted)، ثم أعد المحاولة.' : '');
+    $('iosVideo').href = phoneCommand('video', video);
+    $('iosAudio').href = phoneCommand('audio', video);
+    $('iosWhere').textContent = video.list
+      ? 'تُحمّل الفيديوهات بالتتابع داخل a-Shell mini، فاتركه مفتوحًا. إذا توقف، فاضغط الزر نفسه ليكمل من حيث وصل. تجد الملفات في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos، في مجلد باسم القائمة.'
+      : 'يتم التحميل داخل a-Shell mini. تجد الملف في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.';
+  }
+  $('scope').hidden = !(choices.one && choices.all);
+  document.querySelector('[name=scope][value=one]').checked = true;
+  $('scope').onchange = (e) => pick(e.target.value);
   $('iosRun').hidden = $('iosSteps').hidden = $('iosWhere').hidden = !IOS;
   $('androidRun').hidden = $('androidSteps').hidden = !ANDROID;
-  $('iosVideo').href = phoneCommand('video', url);
-  $('iosAudio').href = phoneCommand('audio', url);
   $('setup').open = !store.get(SETUP);
   $('phone').hidden = false;
   focused(true);
+  pick(choices.one ? 'one' : 'all');
 }
 // Opens a-Shell mini and runs phone.py there. The link travels as base64, so nothing in it can act as a command.
 // The script comes from GitHub, which never sleeps; if that fails, the copy already on the phone is used.
 const SCRIPT = 'https://raw.githubusercontent.com/HasanAlsaafen/MYfirstrepo/video-downloader/public/phone.py';
-function phoneCommand(mode, url) {
+function phoneCommand(mode, { url, list }) {
   const encoded = btoa(String.fromCharCode(...new TextEncoder().encode(url))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
   const file = '$HOME/Documents/.video-downloader.py';
-  return 'ashellmini:' + encodeURIComponent(`curl -fsSL -m 20 ${SCRIPT} -o ${file}\npython3 ${file} ${mode} ${encoded}`);
+  return 'ashellmini:' + encodeURIComponent(`curl -fsSL -m 20 ${SCRIPT} -o ${file}\npython3 ${file} ${mode} ${encoded}${list ? ' list' : ''}`);
 }
 $('iosVideo').addEventListener('click', () => { store.set(SETUP, 1); record('video'); });
 $('iosAudio').addEventListener('click', () => { store.set(SETUP, 1); record('audio'); });
@@ -525,7 +561,11 @@ $('again').addEventListener('click', () => { reset(); scrollTo(0, 0); });
 /* ---------- start ---------- */
 drawHistory();
 fetch('/healthz').catch(() => {}); // wakes the server while the link is being pasted
-if ('serviceWorker' in navigator && HOSTED) navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && HOSTED) {
+  // When a new version has been saved, show it at once, unless something is in progress.
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!search && !jobId && !$('url').value) location.reload(); });
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
 
 // Opened from the phone's share sheet, or reopened while a download was running.
 const params = new URLSearchParams(location.search);
