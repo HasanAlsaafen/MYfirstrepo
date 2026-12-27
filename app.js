@@ -206,7 +206,7 @@ const V = {
     const list = PROBS.filter(p => filter === 'all' || (filter === 'new' ? !solved(p.id) : filter === 'due' ? probDue(p.id) : solved(p.id)));
     return `<div class="wrap"><div><h1>المسائل</h1><p class="mute">حللت ${PROBS.filter(p => solved(p.id)).length} من ${PROBS.length}. اسم النمط مخفي حتى تكتشفه.</p></div>
     <div class="chips">${Object.entries(F).map(([k, v]) => `<button data-filter="${k}" class="${k === filter ? 'on' : ''}">${v}</button>`).join('')}</div>
-    <div>${list.map(p => { const s = S.p[p.id]; return `<a class="item" href="#p-${p.id}"><span><h3>${esc(p.title)}</h3><span class="mute">${LV[p.lv]}${solved(p.id) ? `، <bdi>${p.pat}</bdi>` : ''}</span></span><span class="tag ${probDue(p.id) ? 'due' : solved(p.id) ? 'ok' : ''}">${probDue(p.id) ? 'أعد حلها' : solved(p.id) ? 'محلولة' : s?.code || s?.note ? 'بدأتها' : ''}</span></a>`; }).join('') || `<p>${filter === 'due' ? 'لا توجد مسائل مستحقة للمراجعة اليوم.' : filter === 'done' ? 'لم تحل مسألة بعد. ابدأ بمسألة اليوم.' : 'حللت كل المسائل المتاحة.'}</p>`}</div></div>`;
+    <div>${list.map(p => { const s = S.p[p.id]; return `<a class="item" href="#p-${p.id}"><span><h3>${esc(p.title)}</h3><span class="mute">${LV[p.lv]}${solved(p.id) ? `، <bdi>${p.pat}</bdi>` : ''}</span></span><span class="tag ${probDue(p.id) ? 'due' : solved(p.id) ? 'ok' : ''}">${probDue(p.id) ? 'أعد حلها' : solved(p.id) ? 'محلولة' : (s?.code && s.lang === 'py') || s?.note ? 'بدأتها' : ''}</span></a>`; }).join('') || `<p>${filter === 'due' ? 'لا توجد مسائل مستحقة للمراجعة اليوم.' : filter === 'done' ? 'لم تحل مسألة بعد. ابدأ بمسألة اليوم.' : 'حللت كل المسائل المتاحة.'}</p>`}</div></div>`;
   },
   basics() {
     return `<div class="wrap"><div><h1>الأساسيات</h1><p class="mute">اختر موضوعًا لجولة من خمسة أسئلة. السؤال الذي تخطئ فيه يعود غدًا، والذي تتقنه يتباعد.</p></div>
@@ -255,14 +255,14 @@ const V = {
     while (opts.length < 4) { seed = (seed * 1103515245 + 12345) >>> 0; opts.push(pool.splice((seed >>> 8) % pool.length, 1)[0]); }
     opts.sort();
     const names = p.args.split(', ');
-    const ex = p.t.slice(0, 2).map(t => names.map((n, i) => `${n} = ${JSON.stringify(t[i])}`).join('\n') + `\n=> ${JSON.stringify(t.at(-1))}`);
+    const ex = p.t.slice(0, 2).map(t => names.map((n, i) => `${n} = ${py(t[i])}`).join('\n') + `\n=> ${py(t.at(-1))}`);
     return `<div class="wrap"><div class="head"><button class="x" data-act="back">رجوع</button><span class="mute">${LV[p.lv]}${solved(id) ? '، حللتها سابقًا' : ''}</span></div>
     <div><h1>${esc(p.title)}</h1><p style="margin-top:10px">${fmt(p.d)}</p></div>
     ${ex.map(e => `<pre>${esc(e)}</pre>`).join('')}
     <section><h2>ما النمط المناسب؟</h2><p class="mute">قرر قبل أن تكتب.</p>${opts.map(o => `<button class="opt ${s.guess ? o === p.pat ? 'good' : o === s.guess ? 'bad' : '' : ''}" dir="ltr" data-pat="${o}" ${s.guess ? 'disabled' : ''}>${o}</button>`).join('')}</section>
     <section><label for="note"><h2>خطتك بكلماتك</h2></label><p class="mute">سطران يكفيان: الفكرة، ثم التعقيد المتوقع.</p><textarea id="note" rows="3" style="margin-top:8px">${esc(s.note)}</textarea></section>
-    <section><h2>الحل بلغة JavaScript</h2><div style="margin-top:10px"><textarea class="code" id="code" aria-label="محرر الكود" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">${esc(s.code ?? starter(p))}</textarea>
-      <div class="keys">${['Tab', '←', '→', '{', '}', '(', ')', '[', ']', ';', '=', '=>', '<', '>', '+', '-', '.', ',', "'", '`', '!', '&&', '||', '?', ':', '%'].map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>
+    <section><h2>الحل بلغة Python</h2><p class="mute">جاهزة دون استيراد: <code>deque</code> و<code>Counter</code> و<code>defaultdict</code> و<code>heappush</code> و<code>bisect_left</code> و<code>inf</code> وغيرها.</p><div style="margin-top:10px"><textarea class="code" id="code" aria-label="محرر الكود" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">${esc(codeOf(p))}</textarea>
+      <div class="keys">${['Tab', '⇤', '←', '→', ':', '(', ')', '[', ']', '=', '_', ',', '.', '"', '+', '-', '*', '/', '%', '<', '>', '!', '{', '}', '#', 'for ', 'if ', 'while ', 'return ', 'range(', 'len('].map(k => `<button data-key="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>
       <div class="row" style="margin-top:14px"><button class="btn" data-act="run" id="run">شغّل الاختبارات</button><button class="btn alt" data-act="reset">ابدأ الكود من جديد</button></div>
       <div id="results" aria-live="polite">${resultsHtml()}</div></section>
     <section><h2>تلميحات</h2>${p.h.slice(0, hints).map(h => `<p style="margin-top:10px">${fmt(h)}</p>`).join('')}
@@ -270,38 +270,53 @@ const V = {
     ${s.seen ? `<section id="sol" style="display:grid;gap:12px"><h2>الحل المرجعي</h2><p>${fmt(p.c)}</p><pre>${esc(p.s)}</pre>${s.on === dayNo() ? '<p class="mute">سُجلت محاولتك اليوم.</p>' : '<button class="btn" data-act="attempt">درست الحل، أعدها لي بعد يومين</button><p class="mute">تُحسب ليومك محاولة، ولا تُحسب المسألة محلولة حتى تحلها بنفسك.</p>'}</section>` : ''}</div>`;
   }
 };
-const starter = p => `function ${p.fn}(${p.args}) {\n  \n}`;
+const starter = p => `def ${p.fn}(${p.args}):\n    `;
+// كود محفوظ من نسخة JavaScript السابقة يبقى في `old` ولا يظهر في محرر Python
+const codeOf = p => { const s = S.p[p.id]; return s?.code != null && s.lang === 'py' ? s.code : starter(p); };
+const setCode = (id, code) => { const s = S.p[id]; put('p', id, { ...(s?.code && s.lang !== 'py' ? { old: s.code } : {}), code, lang: 'py' }); };
+const py = v => v === null ? 'None' : v === true ? 'True' : v === false ? 'False' : Array.isArray(v) ? `[${v.map(py).join(', ')}]` : typeof v === 'object' ? `Node(${v.l || v.r ? [v.v, v.l, v.r].map(py).join(', ') : py(v.v)})` : JSON.stringify(v);
 const resultsHtml = () => {
   if (!results) return '';
-  if (results.wait) return '<p style="margin-top:14px">جارٍ التشغيل</p>';
+  if (results.wait) return `<p style="margin-top:14px">${pyReady ? 'جارٍ التشغيل' : 'جارٍ تجهيز Python. أول مرة تنزّل نحو 6 MB، وبعدها يعمل دون اتصال.'}</p>`;
   const { list, err, logs, note } = results, ok = list.filter(r => r.ok).length;
   return `<div style="margin-top:16px"><p class="${results.pass ? 'good-t' : 'bad-t'}">${results.pass ? 'نجحت كل الاختبارات' : err ? '' : `نجح ${ok} من ${results.total}`}</p>${note ? `<p>${note}</p>` : ''}${err ? `<p class="bad-t">${esc(err.title)}</p>${err.msg ? `<pre>${esc(err.msg)}</pre>` : ''}` : ''}
-  ${list.filter(r => !r.ok).slice(0, 2).map(r => `<div class="res"><span class="mute">الاختبار ${r.i + 1}</span><pre>${esc(`input:    ${r.input}\nexpected: ${r.want}\n${r.error ? 'error:    ' + r.error : 'got:      ' + r.got}`)}</pre></div>`).join('')}
-  ${logs.length ? `<div class="res"><span class="mute">مخرجات console.log</span><pre>${esc(logs.slice(0, 30).join('\n'))}</pre></div>` : ''}</div>`;
+  ${list.filter(r => !r.ok).slice(0, 2).map(r => `<div class="res"><span class="mute">الاختبار ${r.i + 1}</span><pre>${esc(`input:    ${r.input}\nexpected: ${r.want}\n${r.error ? `error:    ${r.error}${r.line ? ` (line ${r.line})` : ''}` : 'got:      ' + r.got}`)}</pre></div>`).join('')}
+  ${logs.length ? `<div class="res"><span class="mute">مخرجات print</span><pre>${esc(logs.slice(0, 30).join('\n'))}</pre></div>` : ''}</div>`;
 };
 
-// ---------- تشغيل الكود داخل Worker معزول ومحدد بزمن ----------
+// ---------- تشغيل Python داخل Worker معزول ومحدد بزمن ----------
+let pyReady = false, job = null;
+const stopPy = () => { runner?.terminate(); runner = null; pyReady = false; };
+const warm = () => {
+  if (runner) return;
+  try { runner = new Worker('pyworker.js'); } catch { job?.({ broken: 'worker' }); return; }
+  runner.onmessage = ({ data }) => { if (data.ready) { pyReady = true; if (results?.wait && $('results')) $('results').innerHTML = resultsHtml(); } if (data.broken) stopPy(); job?.(data); };
+  runner.onerror = e => { e.preventDefault(); stopPy(); job?.({ broken: e.message }); };
+};
+const tidy = s => s.replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"').replace(/[\u2018\u2019\u201a]/g, "'").replace(/\u2014/g, '--').replace(/\u2013/g, '-').replace(/\u2026/g, '...').replace(/\u00a0/g, ' ').replace(/\t/g, '    ');
 const run = p => {
-  runner?.terminate();
-  const code = $('code').value, list = [], logs = [];
-  results = { wait: true }; $('results').innerHTML = resultsHtml(); $('run').disabled = true;
-  const src = `console.log=(...a)=>postMessage({log:a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ').slice(0,300)});` + code + `
-;{const T=${JSON.stringify(p.t)};const F=typeof ${p.fn}==='function'?${p.fn}:null;
-if(!F)postMessage({missing:true});else{T.forEach((t,i)=>{const a=t.slice(0,-1),w=JSON.stringify(t[t.length-1]),input=JSON.stringify(a).slice(1,-1);try{const r=F(...structuredClone(a));const g=r===undefined?'undefined':typeof r==='number'&&!Number.isFinite(r)?String(r):JSON.stringify(r);postMessage({r:{i,ok:g===w,got:String(g).slice(0,400),want:w,input}})}catch(e){postMessage({r:{i,ok:false,error:String(e),want:w,input}})}});postMessage({end:true})}}`;
-  const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-  let timer;
+  const code = tidy($('code').value), list = [];
+  let logs = '', timer;
   const finish = err => {
-    clearTimeout(timer); runner?.terminate(); runner = null; URL.revokeObjectURL(url);
+    clearTimeout(timer); job = null;
     const pass = !err && list.length === p.t.length && list.every(r => r.ok);
-    results = { list, logs, err, pass, total: p.t.length, note: pass ? recordSolve(p) : '' };
+    results = { list, logs: logs ? logs.trimEnd().split('\n') : [], err, pass, total: p.t.length, note: pass ? recordSolve(p) : '' };
     if (route() !== 'p-' + p.id) return;
     $('results').innerHTML = resultsHtml(); $('run').disabled = false;
     $('results').scrollIntoView({ block: 'nearest' });
   };
-  try { runner = new Worker(url); } catch { return finish({ title: 'تعذر تشغيل الكود في هذا المتصفح.' }); }
-  runner.onmessage = ({ data: m }) => { if (m.log != null) { if (logs.length < 200) logs.push(m.log); } else if (m.r) list.push(m.r); else finish(m.missing ? { title: `لم أجد دالة باسم ${p.fn}. أبقِ الاسم كما هو.` } : null); };
-  runner.onerror = e => { e.preventDefault(); finish({ title: e.lineno && e.lineno <= code.split('\n').length ? `خطأ في السطر ${e.lineno}` : 'خطأ في الكود، تحقق من إغلاق الأقواس', msg: e.message }); };
-  timer = setTimeout(() => finish({ title: `توقف التشغيل بعد 4 ثوانٍ عند الاختبار ${list.length + 1}. تحقق من حلقة لا تنتهي أو تعقيد مرتفع.` }), 4000);
+  job = m => {
+    if (m.started) timer = setTimeout(() => { stopPy(); finish({ title: `توقف التشغيل بعد 6 ثوانٍ عند الاختبار ${list.length + 1}. تحقق من حلقة لا تنتهي أو تعقيد مرتفع.` }); warm(); }, 6000);
+    else if (m.log != null) logs += m.log;
+    else if (m.r) { const t = p.t[m.r.i]; list.push({ ...m.r, want: py(t.at(-1)), input: t.slice(0, -1).map(py).join(', ') }); }
+    else if (m.broken) finish({ title: 'تعذر تجهيز Python. تحقق من الاتصال بالإنترنت ثم أعد المحاولة.' });
+    else if (m.missing) finish({ title: `لم أجد دالة باسم ${p.fn}. أبقِ الاسم كما هو.` });
+    else if (m.fail) finish({ title: m.line ? `خطأ في السطر ${m.line}` : 'خطأ في الكود', msg: m.fail });
+    else if (m.end) finish(null);
+  };
+  results = { wait: true }; $('results').innerHTML = resultsHtml(); $('run').disabled = true;
+  warm();
+  runner?.postMessage({ code, fn: p.fn, tests: JSON.stringify(p.t) });
 };
 const recordSolve = p => {
   const s = S.p[p.id] || {}, t = dayNo();
@@ -320,14 +335,15 @@ let shown = '';
 const render = (top = true) => {
   const r = route(), isP = r.startsWith('p-');
   if (r !== shown) {
-    results = null; runner?.terminate(); runner = null;
+    results = null; if (job) { job = null; stopPy(); }
     // إعادة حل مسألة مستحقة تبدأ بمحرر فارغ ودون تلميحات ظاهرة
-    if (isP && prob(r.slice(2))) { const id = r.slice(2), s = S.p[id]; if (s?.due <= dayNo() && s.on < dayNo() && s.fresh !== dayNo()) put('p', id, { code: starter(prob(id)), old: s.code || '', hints: 0, seen: false, guess: '', note: '', fresh: dayNo() }); }
+    if (isP && prob(r.slice(2))) { const id = r.slice(2), s = S.p[id]; if (s?.due <= dayNo() && s.on < dayNo() && s.fresh !== dayNo()) put('p', id, { code: starter(prob(id)), lang: 'py', old: s.code || '', hints: 0, seen: false, guess: '', note: '', fresh: dayNo() }); }
   }
   shown = r;
   const y = app.scrollTop;
   app.innerHTML = isP ? V.problem(r.slice(2)) : (Object.hasOwn(V, r) && r !== 'problem' ? V[r] : V.today)();
   app.scrollTop = top ? 0 : y;
+  if (isP) warm();
   nav.hidden = isP || r === 'quiz';
   for (const a of nav.children) a.classList.toggle('on', a.hash === '#' + (r === 'options' ? 'progress' : r));
 };
@@ -376,7 +392,12 @@ app.addEventListener('click', e => {
   else if (d.key) {
     const c = $('code');
     if (d.key === '←' || d.key === '→') { const n = Math.max(0, c.selectionStart + (d.key === '→' ? 1 : -1)); c.focus(); c.setSelectionRange(n, n); }
-    else type(d.key === 'Tab' ? '  ' : d.key);
+    else if (d.key === '⇤') {
+      // يحذف حتى أربع مسافات من بداية السطر الحالي
+      const at = c.selectionStart, from = c.value.lastIndexOf('\n', at - 1) + 1, n = Math.min(4, c.value.slice(from).match(/^ */)[0].length);
+      if (n) { c.focus(); c.setSelectionRange(from, from + n); if (!document.execCommand('delete')) { c.setRangeText('', from, from + n, 'end'); c.dispatchEvent(new Event('input', { bubbles: true })); } const to = Math.max(from, at - n); c.setSelectionRange(to, to); }
+    }
+    else type(d.key === 'Tab' ? '    ' : d.key);
   }
   else if (d.delx) {
     const x = S.x[d.delx]; if (!x) return;
@@ -398,19 +419,21 @@ app.addEventListener('click', e => {
     case 'hint': put('p', id, { hints: (S.p[id]?.hints || 0) + 1 }); keepScroll(); break;
     case 'reveal': put('p', id, { seen: true }); keepScroll(); $('sol')?.scrollIntoView(); break;
     case 'attempt': put('p', id, { on: dayNo(), due: dayNo() + 2, b: 0 }); bump('a', 1, 15); keepScroll(); break;
-    case 'reset': { const old = $('code').value; put('p', id, { code: starter(p) }); keepScroll(); toast('أُعيد الكود إلى البداية.', 'تراجع', () => { put('p', id, { code: old }); if (route() === 'p-' + id) keepScroll(); }); break; }
+    case 'reset': { const old = $('code').value; setCode(id, starter(p)); keepScroll(); toast('أُعيد الكود إلى البداية.', 'تراجع', () => { setCode(id, old); if (route() === 'p-' + id) keepScroll(); }); break; }
   }
 });
 app.addEventListener('input', e => {
   const el = e.target, id = route().slice(2);
   if (el.id === 'code') {
     // مسافة بادئة تلقائية بعد السطر الجديد، وتعمل مع لوحات مفاتيح Android
+    // لوحة مفاتيح iPhone تستبدل علامات الاقتباس بأخرى مائلة ترفضها Python
+    if (/[\u201c\u201d\u2018\u2019]/.test(el.value)) { const at = el.selectionStart; el.value = el.value.replace(/[\u201c\u201d]/g, '"').replace(/[\u2018\u2019]/g, "'"); el.setSelectionRange(at, at); }
     if (/^insert(LineBreak|Paragraph)$/.test(e.inputType) || (e.inputType === 'insertText' && e.data === '\n')) {
       const before = el.value.slice(0, el.selectionStart).split('\n'), line = before.at(-2) || '';
-      const pad = line.match(/^\s*/)[0] + (/[{([]\s*$/.test(line) ? '  ' : '');
+      const pad = line.match(/^\s*/)[0] + (/[:{([]\s*(#.*)?$/.test(line) ? '    ' : '');
       if (pad && !before.at(-1)) type(pad);
     }
-    put('p', id, { code: el.value });
+    setCode(id, el.value);
   }
   if (el.id === 'note') put('p', id, { note: el.value });
   if (el.id === 'ext-title') ext.title = el.value;

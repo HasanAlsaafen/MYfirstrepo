@@ -100,533 +100,510 @@ ml: [
 const PATTERNS = ['Sliding Window','Two Pointers','Prefix Sum','Binary Search','Monotonic Stack','Heap','Tree DFS','Graph BFS','Topological Sort','Union Find','Dijkstra','Dynamic Programming','Backtracking','Greedy','Intervals','Bit Manipulation','Hash Map + List'];
 // t: كل اختبار مصفوفة، آخر عنصر فيها هو الناتج المتوقع
 const PROBS = [
-{id:'uniq',title:'أطول مقطع دون تكرار',pat:'Sliding Window',lv:2,fn:'longestUnique',args:'s',
+{id:'uniq',title:'أطول مقطع دون تكرار',pat:'Sliding Window',lv:2,fn:'longest_unique',args:'s',
  d:'لديك نص `s`. أعد طول أطول مقطع متصل لا يتكرر فيه أي حرف.',
  t:[['abcabcbb',3],['bbbbb',1],['pwwkew',3],['',0],['abba',2]],
- h:['احتفظ بنافذة صالحة دائمًا، ومدّ طرفها الأيمن حرفًا في كل خطوة.','خزّن آخر موضع لكل حرف في `Map` لتقفز بالطرف الأيسر مباشرة.','لا تعد بالطرف الأيسر إلى الخلف: `l = Math.max(l, last + 1)`. جرب `abba`.'],
+ h:['احتفظ بنافذة صالحة دائمًا، ومدّ طرفها الأيمن حرفًا في كل خطوة.','خزّن آخر موضع لكل حرف في `dict` لتقفز بالطرف الأيسر مباشرة.','لا تعد بالطرف الأيسر إلى الخلف: `l = max(l, last[c] + 1)`. جرب `abba`.'],
  c:'`O(n)` زمنًا، و`O(k)` ذاكرة حيث `k` عدد الحروف المختلفة',
- s:`function longestUnique(s) {
-  const last = new Map();
-  let l = 0, best = 0;
-  for (let r = 0; r < s.length; r++) {
-    if (last.has(s[r]))
-      l = Math.max(l, last.get(s[r]) + 1);
-    last.set(s[r], r);
-    best = Math.max(best, r - l + 1);
-  }
-  return best;
-}`},
-{id:'subk',title:'عدد المقاطع بمجموع k',pat:'Prefix Sum',lv:2,fn:'countSubarrays',args:'nums, k',
+ s:`def longest_unique(s):
+    last = {}
+    l = best = 0
+    for r, c in enumerate(s):
+        if c in last:
+            l = max(l, last[c] + 1)
+        last[c] = r
+        best = max(best, r - l + 1)
+    return best`},
+{id:'subk',title:'عدد المقاطع بمجموع k',pat:'Prefix Sum',lv:2,fn:'count_subarrays',args:'nums, k',
  d:'لديك مصفوفة أعداد صحيحة قد تكون سالبة وعدد `k`. أعد عدد المقاطع المتصلة التي مجموعها `k`.',
  t:[[[1,1,1],2,2],[[1,2,3],3,2],[[1,-1,0],0,3],[[5],3,0],[[0,0],0,3]],
  h:['وجود أعداد سالبة يبطل فكرة النافذة المنزلقة. لماذا؟','مجموع المقطع يساوي فرق مجموعين تراكميين.','عند كل موضع ابحث كم مرة ظهر `sum - k` من قبل، ولا تنس أن الصفر ظهر مرة قبل البداية.'],
  c:'`O(n)` زمنًا، و`O(n)` ذاكرة',
- s:`function countSubarrays(nums, k) {
-  const seen = new Map([[0, 1]]);
-  let sum = 0, res = 0;
-  for (const x of nums) {
-    sum += x;
-    res += seen.get(sum - k) || 0;
-    seen.set(sum, (seen.get(sum) || 0) + 1);
-  }
-  return res;
-}`},
-{id:'temps',title:'انتظار يوم أدفأ',pat:'Monotonic Stack',lv:2,fn:'waitWarmer',args:'temps',
+ s:`def count_subarrays(nums, k):
+    seen = defaultdict(int)
+    seen[0] = 1
+    total = res = 0
+    for x in nums:
+        total += x
+        res += seen[total - k]
+        seen[total] += 1
+    return res`},
+{id:'temps',title:'انتظار يوم أدفأ',pat:'Monotonic Stack',lv:2,fn:'wait_warmer',args:'temps',
  d:'لكل يوم أعد عدد الأيام التي يجب انتظارها حتى تأتي حرارة أعلى تمامًا، أو `0` إن لم تأتِ.',
  t:[[[73,74,75,71,69,72,76,73],[1,1,4,2,1,1,0,0]],[[30,40,50],[1,1,0]],[[50,40,30],[0,0,0]],[[30,30,31],[2,1,0]]],
  h:['أي الأيام ما زالت تنتظر جوابًا عند وصولك إلى اليوم `i`؟','الأيام المنتظرة حرارتها مرتبة تنازليًا، فاحفظ فهارسها في `stack`.','ما دام اليوم الحالي أدفأ من القمة، أخرج القمة وجوابها `i - top`.'],
  c:'`O(n)` زمنًا لأن كل فهرس يدخل ويخرج مرة، و`O(n)` ذاكرة',
- s:`function waitWarmer(temps) {
-  const res = Array(temps.length).fill(0), st = [];
-  for (let i = 0; i < temps.length; i++) {
-    while (st.length && temps[i] > temps[st.at(-1)]) {
-      const j = st.pop();
-      res[j] = i - j;
-    }
-    st.push(i);
-  }
-  return res;
-}`},
-{id:'ship',title:'أقل سعة للشاحنة',pat:'Binary Search',lv:2,fn:'minCapacity',args:'weights, days',
+ s:`def wait_warmer(temps):
+    res = [0] * len(temps)
+    st = []
+    for i, t in enumerate(temps):
+        while st and t > temps[st[-1]]:
+            j = st.pop()
+            res[j] = i - j
+        st.append(i)
+    return res`},
+{id:'ship',title:'أقل سعة للشاحنة',pat:'Binary Search',lv:2,fn:'min_capacity',args:'weights, days',
  d:'طرود مرتبة بأوزان `weights` يجب شحنها بالترتيب خلال `days` يومًا على الأكثر، رحلة واحدة كل يوم. أعد أقل سعة للشاحنة تكفي.',
  t:[[[1,2,3,4,5,6,7,8,9,10],5,15],[[3,2,2,4,1,4],3,6],[[1,2,3,1,1],4,3],[[10],1,10]],
  h:['إذا كفت سعة ما، فهل تكفي كل سعة أكبر منها؟','ابحث في مجال الإجابات نفسه: من أثقل طرد إلى مجموع الأوزان.','اكتب دالة تحسب عدد الأيام اللازمة لسعة معينة بمرور واحد، ثم ضيّق المجال.'],
  c:'`O(n log S)` زمنًا حيث `S` مجموع الأوزان، و`O(1)` ذاكرة',
- s:`function minCapacity(weights, days) {
-  const need = cap => {
-    let d = 1, load = 0;
-    for (const w of weights) {
-      if (load + w > cap) { d++; load = 0; }
-      load += w;
-    }
-    return d;
-  };
-  let lo = Math.max(...weights);
-  let hi = weights.reduce((a, b) => a + b, 0);
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (need(mid) <= days) hi = mid;
-    else lo = mid + 1;
-  }
-  return lo;
-}`},
-{id:'isl',title:'عدد الجزر',pat:'Graph BFS',lv:2,fn:'countIslands',args:'grid',
+ s:`def min_capacity(weights, days):
+    def need(cap):
+        d, load = 1, 0
+        for w in weights:
+            if load + w > cap:
+                d += 1
+                load = 0
+            load += w
+        return d
+
+    lo, hi = max(weights), sum(weights)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if need(mid) <= days:
+            hi = mid
+        else:
+            lo = mid + 1
+    return lo`},
+{id:'isl',title:'عدد الجزر',pat:'Graph BFS',lv:2,fn:'count_islands',args:'grid',
  d:'شبكة من `0` ماء و`1` يابسة. أعد عدد الجزر، والاتصال أفقي وعمودي فقط.',
  t:[[[[1,1,0],[0,1,0],[0,0,1]],2],[[[0,0],[0,0]],0],[[[1,0,1],[0,1,0],[1,0,1]],5],[[[1,1],[1,1]],1]],
  h:['كل خلية عقدة، وجيرانها أربعة على الأكثر.','عند أول يابسة غير مزارة، زد العداد ثم زر جزيرتها كاملة.','علّم الخلية مزارة عند إدخالها إلى الطابور لا عند إخراجها، حتى لا تتكرر.'],
  c:'`O(R·C)` زمنًا وذاكرة',
- s:`function countIslands(grid) {
-  const R = grid.length, C = grid[0].length;
-  let n = 0;
-  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-    if (grid[r][c] !== 1) continue;
-    n++;
-    grid[r][c] = 0;
-    const q = [[r, c]];
-    for (const [y, x] of q)
-      for (const [a, b] of [[y+1,x],[y-1,x],[y,x+1],[y,x-1]])
-        if (grid[a]?.[b] === 1) {
-          grid[a][b] = 0;
-          q.push([a, b]);
-        }
-  }
-  return n;
-}`},
-{id:'coin',title:'أقل عدد من القطع',pat:'Dynamic Programming',lv:2,fn:'minCoins',args:'coins, amount',
+ s:`def count_islands(grid):
+    R, C = len(grid), len(grid[0])
+    n = 0
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c] != 1:
+                continue
+            n += 1
+            grid[r][c] = 0
+            q = deque([(r, c)])
+            while q:
+                y, x = q.popleft()
+                for a, b in (y+1, x), (y-1, x), (y, x+1), (y, x-1):
+                    if 0 <= a < R and 0 <= b < C and grid[a][b] == 1:
+                        grid[a][b] = 0
+                        q.append((a, b))
+    return n`},
+{id:'coin',title:'أقل عدد من القطع',pat:'Dynamic Programming',lv:2,fn:'min_coins',args:'coins, amount',
  d:'لديك فئات نقدية `coins` بعدد غير محدود. أعد أقل عدد قطع مجموعها `amount`، أو `-1` إن تعذر.',
  t:[[[1,2,5],11,3],[[2],3,-1],[[1],0,0],[[1,3,4],6,2],[[5,7],1,-1]],
  h:['الاختيار الجشع يفشل مع `[1,3,4]` والمبلغ 6. لماذا؟','عرّف `dp[a]` أقل عدد قطع للمبلغ `a`.','`dp[a] = min(dp[a - c] + 1)` لكل فئة `c`، و`dp[0] = 0`.'],
  c:'`O(amount · coins)` زمنًا، و`O(amount)` ذاكرة',
- s:`function minCoins(coins, amount) {
-  const dp = Array(amount + 1).fill(Infinity);
-  dp[0] = 0;
-  for (let a = 1; a <= amount; a++)
-    for (const c of coins)
-      if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);
-  return dp[amount] === Infinity ? -1 : dp[amount];
-}`},
-{id:'merge',title:'دمج الفترات',pat:'Intervals',lv:2,fn:'mergeIntervals',args:'list',
+ s:`def min_coins(coins, amount):
+    dp = [0] + [inf] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a:
+                dp[a] = min(dp[a], dp[a - c] + 1)
+    return -1 if dp[amount] == inf else dp[amount]`},
+{id:'merge',title:'دمج الفترات',pat:'Intervals',lv:2,fn:'merge_intervals',args:'items',
  d:'لديك فترات `[start, end]` غير مرتبة. ادمج المتداخل أو المتلامس منها وأعدها مرتبة حسب البداية.',
  t:[[[[1,3],[2,6],[8,10],[15,18]],[[1,6],[8,10],[15,18]]],[[[1,4],[4,5]],[[1,5]]],[[[1,10],[2,3]],[[1,10]]],[[[5,6],[1,2]],[[1,2],[5,6]]]],
  h:['ما الترتيب الذي يجعل كل فترة تتداخل مع آخر نتيجة فقط؟','رتب حسب البداية ثم قارن بداية الفترة بنهاية الأخيرة.','عند الدمج خذ أكبر نهاية، فقد تكون الفترة محتواة بالكامل.'],
  c:'`O(n log n)` زمنًا بسبب الترتيب، و`O(n)` ذاكرة',
- s:`function mergeIntervals(list) {
-  list.sort((a, b) => a[0] - b[0]);
-  const res = [];
-  for (const [s, e] of list) {
-    const last = res.at(-1);
-    if (last && s <= last[1]) last[1] = Math.max(last[1], e);
-    else res.push([s, e]);
-  }
-  return res;
-}`},
-{id:'bst',title:'هل هذه شجرة بحث؟',pat:'Tree DFS',lv:2,fn:'isBST',args:'root',
- d:'العقدة كائن `{v, l, r}` والفرع الغائب `null`. أعد `true` إذا كانت الشجرة `BST` صحيحة دون قيم مكررة.',
+ s:`def merge_intervals(items):
+    items.sort()
+    res = []
+    for s, e in items:
+        if res and s <= res[-1][1]:
+            res[-1][1] = max(res[-1][1], e)
+        else:
+            res.append([s, e])
+    return res`},
+{id:'bst',title:'هل هذه شجرة بحث؟',pat:'Tree DFS',lv:2,fn:'is_bst',args:'root',
+ d:'للعقدة `root.v` و`root.l` و`root.r`، والفرع الغائب `None`. أعد `True` إذا كانت الشجرة `BST` صحيحة دون قيم مكررة.',
  t:[[{v:2,l:{v:1,l:null,r:null},r:{v:3,l:null,r:null}},true],[{v:5,l:{v:1,l:null,r:null},r:{v:7,l:{v:4,l:null,r:null},r:{v:8,l:null,r:null}}},false],[{v:2,l:{v:2,l:null,r:null},r:null},false],[null,true]],
  h:['مقارنة العقدة بابنيها فقط لا تكفي. انظر إلى المثال الثاني.','كل عقدة ترث مجالًا مسموحًا من أجدادها.','مرر `lo` و`hi` في الاستدعاء، وضيّق أحدهما عند النزول.'],
  c:'`O(n)` زمنًا، و`O(h)` ذاكرة لمكدس الاستدعاء',
- s:`function isBST(root, lo = -Infinity, hi = Infinity) {
-  if (!root) return true;
-  if (root.v <= lo || root.v >= hi) return false;
-  return isBST(root.l, lo, root.v) && isBST(root.r, root.v, hi);
-}`},
-{id:'topo',title:'هل يمكن إنهاء المساقات؟',pat:'Topological Sort',lv:2,fn:'canFinish',args:'n, pre',
- d:'لديك `n` مساقات مرقمة من صفر، وكل زوج `[a, b]` في `pre` يعني أن `b` قبل `a`. أعد `true` إذا أمكن إنهاؤها كلها.',
+ s:`def is_bst(root):
+    def go(n, lo, hi):
+        if not n:
+            return True
+        if not lo < n.v < hi:
+            return False
+        return go(n.l, lo, n.v) and go(n.r, n.v, hi)
+    return go(root, -inf, inf)`},
+{id:'topo',title:'هل يمكن إنهاء المساقات؟',pat:'Topological Sort',lv:2,fn:'can_finish',args:'n, pre',
+ d:'لديك `n` مساقات مرقمة من صفر، وكل زوج `[a, b]` في `pre` يعني أن `b` قبل `a`. أعد `True` إذا أمكن إنهاؤها كلها.',
  t:[[2,[[1,0]],true],[2,[[1,0],[0,1]],false],[4,[[1,0],[2,0],[3,1],[3,2]],true],[3,[[0,1],[1,2],[2,0]],false],[1,[],true]],
  h:['ما الذي يجعل الأمر مستحيلًا في لغة الرسوم؟','ابدأ بالمساقات التي لا متطلبات لها.','أنقص `indegree` لكل مساق تابع، وأدخله الطابور عند الصفر. قارن عدد المنتهي بـ `n`.'],
  c:'`O(V+E)` زمنًا وذاكرة',
- s:`function canFinish(n, pre) {
-  const deg = Array(n).fill(0);
-  const g = Array.from({ length: n }, () => []);
-  for (const [a, b] of pre) { g[b].push(a); deg[a]++; }
-  const q = [];
-  deg.forEach((d, i) => { if (!d) q.push(i); });
-  for (const u of q)
-    for (const v of g[u])
-      if (--deg[v] === 0) q.push(v);
-  return q.length === n;
-}`},
-{id:'water',title:'أكبر حوض ماء',pat:'Two Pointers',lv:2,fn:'maxWater',args:'h',
+ s:`def can_finish(n, pre):
+    deg = [0] * n
+    g = [[] for _ in range(n)]
+    for a, b in pre:
+        g[b].append(a)
+        deg[a] += 1
+    q = deque(i for i in range(n) if deg[i] == 0)
+    done = 0
+    while q:
+        u = q.popleft()
+        done += 1
+        for v in g[u]:
+            deg[v] -= 1
+            if deg[v] == 0:
+                q.append(v)
+    return done == n`},
+{id:'water',title:'أكبر حوض ماء',pat:'Two Pointers',lv:2,fn:'max_water',args:'h',
  d:'أعمدة بارتفاعات `h` متباعدة بمسافة واحد. اختر عمودين يحصران أكبر كمية ماء وأعد الكمية.',
  t:[[[1,8,6,2,5,4,8,3,7],49],[[1,1],1],[[4,3,2,1,4],16],[[1,2,1],2]],
  h:['المساحة هي المسافة مضروبة في العمود الأقصر.','ابدأ من الطرفين حيث المسافة أكبر ما يمكن.','تحريك العمود الأطول لا يفيد أبدًا، فحرّك الأقصر.'],
  c:'`O(n)` زمنًا، و`O(1)` ذاكرة',
- s:`function maxWater(h) {
-  let l = 0, r = h.length - 1, best = 0;
-  while (l < r) {
-    best = Math.max(best, (r - l) * Math.min(h[l], h[r]));
-    if (h[l] < h[r]) l++; else r--;
-  }
-  return best;
-}`},
-{id:'ropes',title:'وصل الحبال بأقل كلفة',pat:'Heap',lv:2,fn:'ropeCost',args:'ropes',
+ s:`def max_water(h):
+    l, r, best = 0, len(h) - 1, 0
+    while l < r:
+        best = max(best, (r - l) * min(h[l], h[r]))
+        if h[l] < h[r]:
+            l += 1
+        else:
+            r -= 1
+    return best`},
+{id:'ropes',title:'وصل الحبال بأقل كلفة',pat:'Heap',lv:2,fn:'rope_cost',args:'ropes',
  d:'وصل حبلين يكلف مجموع طوليهما. أعد أقل كلفة لجعل كل الحبال حبلًا واحدًا.',
  t:[[[4,3,2,6],29],[[1,2,3],9],[[5],0],[[1,1,1,1],8]],
- h:['الحبل الذي يُدمج مبكرًا يدخل في الكلفة مرات أكثر.','ادمج أقصر حبلين في كل خطوة. ما البنية التي تعطيك الأصغر دائمًا؟','JavaScript بلا `heap` جاهز: اكتب `push` و`pop` صغيرتين، أو أدخل الناتج في مكانه بـ `binary search`.'],
+ h:['الحبل الذي يُدمج مبكرًا يدخل في الكلفة مرات أكثر.','ادمج أقصر حبلين في كل خطوة. ما البنية التي تعطيك الأصغر دائمًا؟','استخدم `heapify` و`heappop` و`heappush`: أخرج الأصغر مرتين وأعد المجموع.'],
  c:'`O(n log n)` زمنًا، و`O(n)` ذاكرة',
- s:`function ropeCost(ropes) {
-  const h = [];
-  const push = x => {
-    h.push(x);
-    let i = h.length - 1;
-    while (i && h[(i - 1) >> 1] > h[i]) {
-      const p = (i - 1) >> 1;
-      [h[p], h[i]] = [h[i], h[p]];
-      i = p;
-    }
-  };
-  const pop = () => {
-    const top = h[0], x = h.pop();
-    if (h.length) {
-      h[0] = x;
-      for (let i = 0; ;) {
-        let m = i;
-        for (const c of [2 * i + 1, 2 * i + 2])
-          if (c < h.length && h[c] < h[m]) m = c;
-        if (m === i) break;
-        [h[m], h[i]] = [h[i], h[m]];
-        i = m;
-      }
-    }
-    return top;
-  };
-  ropes.forEach(push);
-  let cost = 0;
-  while (h.length > 1) {
-    const s = pop() + pop();
-    cost += s;
-    push(s);
-  }
-  return cost;
-}`},
-{id:'jump',title:'أقل عدد قفزات',pat:'Greedy',lv:2,fn:'minJumps',args:'a',
+ s:`def rope_cost(ropes):
+    heapify(ropes)
+    cost = 0
+    while len(ropes) > 1:
+        s = heappop(ropes) + heappop(ropes)
+        cost += s
+        heappush(ropes, s)
+    return cost`},
+{id:'jump',title:'أقل عدد قفزات',pat:'Greedy',lv:2,fn:'min_jumps',args:'a',
  d:'تقف على أول خانة، و`a[i]` أبعد قفزة من الخانة `i`. أعد أقل عدد قفزات للوصول إلى الأخيرة، والوصول مضمون.',
  t:[[[2,3,1,1,4],2],[[2,3,0,1,4],2],[[0],0],[[1,1,1],2],[[5,1,1,1,1],1]],
  h:['فكر فيها كطبقات: ما الخانات التي تصلها بقفزة واحدة؟ وبقفزتين؟','احتفظ بنهاية الطبقة الحالية وبأبعد نقطة يمكن بلوغها.','عند وصولك إلى نهاية الطبقة زد العداد وانقل النهاية إلى الأبعد، وتوقف قبل الخانة الأخيرة.'],
  c:'`O(n)` زمنًا، و`O(1)` ذاكرة',
- s:`function minJumps(a) {
-  let jumps = 0, end = 0, far = 0;
-  for (let i = 0; i < a.length - 1; i++) {
-    far = Math.max(far, i + a[i]);
-    if (i === end) { jumps++; end = far; }
-  }
-  return jumps;
-}`},
-{id:'rot',title:'البحث في مصفوفة مدوّرة',pat:'Binary Search',lv:2,fn:'searchRotated',args:'a, x',
+ s:`def min_jumps(a):
+    jumps = end = far = 0
+    for i in range(len(a) - 1):
+        far = max(far, i + a[i])
+        if i == end:
+            jumps += 1
+            end = far
+    return jumps`},
+{id:'rot',title:'البحث في مصفوفة مدوّرة',pat:'Binary Search',lv:2,fn:'search_rotated',args:'a, x',
  d:'مصفوفة مرتبة دون تكرار دُوّرت عند موضع مجهول. أعد فهرس `x` أو `-1`، بزمن `O(log n)`.',
  t:[[[4,5,6,7,0,1,2],0,4],[[4,5,6,7,0,1,2],3,-1],[[1],0,-1],[[3,1],1,1],[[5,1,3],5,0]],
  h:['عند أي منتصف، أحد النصفين مرتب بالتأكيد.','قارن `a[lo]` بـ `a[mid]` لتعرف أي النصفين مرتب.','إذا وقع `x` داخل حدود النصف المرتب فابحث فيه، وإلا ففي الآخر. انتبه إلى `<=`.'],
  c:'`O(log n)` زمنًا، و`O(1)` ذاكرة',
- s:`function searchRotated(a, x) {
-  let lo = 0, hi = a.length - 1;
-  while (lo <= hi) {
-    const m = (lo + hi) >> 1;
-    if (a[m] === x) return m;
-    if (a[lo] <= a[m]) {
-      if (a[lo] <= x && x < a[m]) hi = m - 1;
-      else lo = m + 1;
-    } else {
-      if (a[m] < x && x <= a[hi]) lo = m + 1;
-      else hi = m - 1;
-    }
-  }
-  return -1;
-}`},
+ s:`def search_rotated(a, x):
+    lo, hi = 0, len(a) - 1
+    while lo <= hi:
+        m = (lo + hi) // 2
+        if a[m] == x:
+            return m
+        if a[lo] <= a[m]:
+            if a[lo] <= x < a[m]:
+                hi = m - 1
+            else:
+                lo = m + 1
+        else:
+            if a[m] < x <= a[hi]:
+                lo = m + 1
+            else:
+                hi = m - 1
+    return -1`},
 {id:'subsets',title:'توليفات بمجموع محدد',pat:'Backtracking',lv:2,fn:'combos',args:'nums, target',
  d:'أعداد موجبة مختلفة مرتبة تصاعديًا، ويمكن تكرار العدد. أعد كل التوليفات التي مجموعها `target`، كل توليفة مرتبة تصاعديًا، والقائمة بترتيب المعجم.',
  t:[[[2,3,6,7],7,[[2,2,3],[7]]],[[2,3,5],8,[[2,2,2,2],[2,3,3],[3,5]]],[[2],1,[]],[[1],2,[[1,1]]]],
  h:['ارسم شجرة القرارات: في كل مستوى تختار عددًا.','لمنع التكرار لا تعد إلى أعداد قبل فهرس البداية.','اختر، استدعِ بالفهرس نفسه، ثم تراجع. وتوقف حين يتجاوز العدد الباقي.'],
  c:'أسي في أسوأ حالة، وعمق الاستدعاء `O(target / min)`',
- s:`function combos(nums, target) {
-  const res = [], cur = [];
-  const go = (start, left) => {
-    if (left === 0) { res.push([...cur]); return; }
-    for (let i = start; i < nums.length && nums[i] <= left; i++) {
-      cur.push(nums[i]);
-      go(i, left - nums[i]);
-      cur.pop();
-    }
-  };
-  go(0, target);
-  return res;
-}`},
-{id:'single',title:'العدد الوحيد بين الثلاثيات',pat:'Bit Manipulation',lv:2,fn:'loneNumber',args:'nums',
+ s:`def combos(nums, target):
+    res, cur = [], []
+
+    def go(start, left):
+        if left == 0:
+            res.append(cur[:])
+            return
+        for i in range(start, len(nums)):
+            if nums[i] > left:
+                break
+            cur.append(nums[i])
+            go(i, left - nums[i])
+            cur.pop()
+
+    go(0, target)
+    return res`},
+{id:'single',title:'العدد الوحيد بين الثلاثيات',pat:'Bit Manipulation',lv:2,fn:'lone_number',args:'nums',
  d:'كل عدد يظهر ثلاث مرات إلا عددًا واحدًا يظهر مرة. أعده بذاكرة `O(1)`. الأعداد 32-bit وقد تكون سالبة.',
  t:[[[2,2,3,2],3],[[0,1,0,1,0,1,99],99],[[-2,-2,-2,-7],-7],[[5],5]],
- h:['`XOR` المباشر لا يكفي لأن 3 عدد فردي.','عدّ الآحاد في كل موضع بت على حدة. ماذا يبقى بعد القسمة على 3؟','ابنِ الناتج بـ `res |= 1 << b`، وعمليات البت في JavaScript تعيد الإشارة صحيحة تلقائيًا.'],
+ h:['`XOR` المباشر لا يكفي لأن 3 عدد فردي.','عدّ الآحاد في كل موضع بت على حدة. ماذا يبقى بعد القسمة على 3؟','ابنِ الناتج بـ `res |= 1 << b`، وأعداد Python غير محدودة، فإذا كان بت الإشارة 31 مرفوعًا فاطرح `1 << 32`.'],
  c:'`O(32·n)` زمنًا، و`O(1)` ذاكرة',
- s:`function loneNumber(nums) {
-  let res = 0;
-  for (let b = 0; b < 32; b++) {
-    let c = 0;
-    for (const x of nums) c += (x >> b) & 1;
-    if (c % 3) res |= 1 << b;
-  }
-  return res;
-}`},
-{id:'redun',title:'الحافة الزائدة',pat:'Union Find',lv:2,fn:'extraEdge',args:'edges',
+ s:`def lone_number(nums):
+    res = 0
+    for b in range(32):
+        ones = sum((x >> b) & 1 for x in nums)
+        if ones % 3:
+            res |= 1 << b
+    return res - (1 << 32) if res >> 31 else res`},
+{id:'redun',title:'الحافة الزائدة',pat:'Union Find',lv:2,fn:'extra_edge',args:'edges',
  d:'شجرة من `n` عقد مرقمة من 1 أضيفت إليها حافة واحدة فصار فيها دورة. أعد آخر حافة في القائمة يعيد حذفها الرسم شجرة.',
  t:[[[[1,2],[1,3],[2,3]],[2,3]],[[[1,2],[2,3],[3,4],[1,4],[1,5]],[1,4]],[[[1,2],[3,4],[2,3],[4,1]],[4,1]]],
  h:['أضف الحواف واحدة واحدة. متى تصنع الحافة دورة؟','تصنع دورة إذا كان طرفاها متصلين من قبل.','`find` مع `path compression`، وأول حافة يتساوى جذر طرفيها هي الجواب.'],
  c:'`O(n α(n))` زمنًا، و`O(n)` ذاكرة',
- s:`function extraEdge(edges) {
-  const p = Array.from({ length: edges.length + 1 }, (_, i) => i);
-  const find = x => p[x] === x ? x : (p[x] = find(p[x]));
-  for (const [a, b] of edges) {
-    const x = find(a), y = find(b);
-    if (x === y) return [a, b];
-    p[x] = y;
-  }
-}`},
-{id:'rob',title:'بيوت في دائرة',pat:'Dynamic Programming',lv:2,fn:'maxLoot',args:'v',
+ s:`def extra_edge(edges):
+    p = list(range(len(edges) + 1))
+
+    def find(x):
+        while p[x] != x:
+            p[x] = p[p[x]]
+            x = p[x]
+        return x
+
+    for a, b in edges:
+        x, y = find(a), find(b)
+        if x == y:
+            return [a, b]
+        p[x] = y`},
+{id:'rob',title:'بيوت في دائرة',pat:'Dynamic Programming',lv:2,fn:'max_loot',args:'v',
  d:'بيوت في دائرة بقيم `v`. اختر مجموعة لا تحوي بيتين متجاورين، والأول والأخير متجاوران. أعد أكبر مجموع.',
  t:[[[2,3,2],3],[[1,2,3,1],4],[[5],5],[[1,2,3],3],[[4,1,1,4,1],8]],
  h:['حلها أولًا على خط مستقيم: عند كل بيت، خذه أو اتركه.','في الدائرة لا يجتمع الأول والأخير.','حل خطي مرتين: مرة دون الأول ومرة دون الأخير، ثم خذ الأكبر. والبيت الواحد حالة خاصة.'],
  c:'`O(n)` زمنًا، و`O(1)` ذاكرة إضافية تقريبًا',
- s:`function maxLoot(v) {
-  if (v.length === 1) return v[0];
-  const line = a => {
-    let prev = 0, cur = 0;
-    for (const x of a)
-      [prev, cur] = [cur, Math.max(cur, prev + x)];
-    return cur;
-  };
-  return Math.max(line(v.slice(1)), line(v.slice(0, -1)));
-}`},
-{id:'rot2',title:'انتشار التلف في الصندوق',pat:'Graph BFS',lv:2,fn:'minutesToRot',args:'g',
+ s:`def max_loot(v):
+    if len(v) == 1:
+        return v[0]
+
+    def line(a):
+        prev = cur = 0
+        for x in a:
+            prev, cur = cur, max(cur, prev + x)
+        return cur
+
+    return max(line(v[1:]), line(v[:-1]))`},
+{id:'rot2',title:'انتشار التلف في الصندوق',pat:'Graph BFS',lv:2,fn:'minutes_to_rot',args:'g',
  d:'شبكة: `0` فراغ و`1` ثمرة سليمة و`2` تالفة. كل دقيقة تتلف السليمة المجاورة لتالفة. أعد عدد الدقائق حتى لا تبقى سليمة، أو `-1`.',
  t:[[[[2,1,1],[1,1,0],[0,1,1]],4],[[[2,1,1],[0,1,1],[1,0,1]],-1],[[[0,2]],0],[[[1]],-1],[[[2,1,2]],1]],
  h:['التلف يبدأ من عدة خلايا معًا، لا من خلية واحدة.','أدخل كل التالف إلى الطابور في البداية: `multi-source BFS`.','عدّ السليم أولًا، وعالج الطابور طبقة طبقة، ولا تزد الدقائق إلا إذا بقي سليم.'],
  c:'`O(R·C)` زمنًا وذاكرة',
- s:`function minutesToRot(g) {
-  let q = [], fresh = 0, t = 0;
-  g.forEach((row, r) => row.forEach((x, c) => {
-    if (x === 2) q.push([r, c]);
-    if (x === 1) fresh++;
-  }));
-  while (q.length && fresh) {
-    const next = [];
-    for (const [r, c] of q)
-      for (const [a, b] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]])
-        if (g[a]?.[b] === 1) {
-          g[a][b] = 2;
-          fresh--;
-          next.push([a, b]);
-        }
-    q = next;
-    t++;
-  }
-  return fresh ? -1 : t;
-}`},
-{id:'prod',title:'جداء ما عدا نفسه',pat:'Prefix Sum',lv:2,fn:'productExcept',args:'a',
+ s:`def minutes_to_rot(g):
+    R, C = len(g), len(g[0])
+    q, fresh, t = [], 0, 0
+    for r in range(R):
+        for c in range(C):
+            if g[r][c] == 2:
+                q.append((r, c))
+            fresh += g[r][c] == 1
+    while q and fresh:
+        nxt = []
+        for r, c in q:
+            for a, b in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
+                if 0 <= a < R and 0 <= b < C and g[a][b] == 1:
+                    g[a][b] = 2
+                    fresh -= 1
+                    nxt.append((a, b))
+        q = nxt
+        t += 1
+    return -1 if fresh else t`},
+{id:'prod',title:'جداء ما عدا نفسه',pat:'Prefix Sum',lv:2,fn:'product_except',args:'a',
  d:'أعد مصفوفة فيها عند كل موضع جداء كل العناصر الأخرى، دون استخدام القسمة وبزمن خطي.',
  t:[[[1,2,3,4],[24,12,8,6]],[[2,0,3],[0,6,0]],[[0,0,1],[0,0,0]],[[5,2],[2,5]]],
  h:['الجداء المطلوب هو جداء ما على اليسار مضروبًا في جداء ما على اليمين.','مرور من اليسار يملأ النصف الأول من الجواب.','مرور ثانٍ من اليمين بمتغير واحد يكمل الباقي دون مصفوفة إضافية.'],
  c:'`O(n)` زمنًا، و`O(1)` ذاكرة عدا الناتج',
- s:`function productExcept(a) {
-  const res = [];
-  let p = 1;
-  for (let i = 0; i < a.length; i++) { res[i] = p; p *= a[i]; }
-  p = 1;
-  for (let i = a.length - 1; i >= 0; i--) { res[i] *= p; p *= a[i]; }
-  return res;
-}`},
-{id:'lru',title:'ذاكرة LRU',pat:'Hash Map + List',lv:2,fn:'runLRU',args:'cap, ops',
+ s:`def product_except(a):
+    n = len(a)
+    res = [1] * n
+    p = 1
+    for i in range(n):
+        res[i] = p
+        p *= a[i]
+    p = 1
+    for i in range(n - 1, -1, -1):
+        res[i] *= p
+        p *= a[i]
+    return res`},
+{id:'lru',title:'ذاكرة LRU',pat:'Hash Map + List',lv:2,fn:'run_lru',args:'cap, ops',
  d:'حاكِ `LRU cache` بسعة `cap`. العملية `[k]` قراءة تعيد القيمة أو `-1`، والعملية `[k, v]` كتابة. القراءة والكتابة تجعلان المفتاح الأحدث. أعد نتائج القراءات بالترتيب.',
  t:[[2,[[1,1],[2,2],[1],[3,3],[2],[4,4],[1],[3],[4]],[1,-1,-1,3,4]],[1,[[1,5],[1],[2,6],[1],[2]],[5,-1,6]],[2,[[1,1],[2,2],[1,9],[3,3],[1],[2]],[9,-1]]],
- h:['تحتاج وصولًا بالمفتاح في `O(1)` وترتيبًا حسب الحداثة في `O(1)`.','الحل العام `Map` مع `doubly linked list`.','في JavaScript تحفظ `Map` ترتيب الإدخال: احذف ثم أضف ليصبح الأحدث، وأول مفتاح هو الأقدم.'],
+ h:['تحتاج وصولًا بالمفتاح في `O(1)` وترتيبًا حسب الحداثة في `O(1)`.','الحل العام `dict` مع `doubly linked list`.','في Python يكفي `OrderedDict`: استخدم `move_to_end(k)` ليصبح الأحدث، و`popitem(last=False)` لإخراج الأقدم.'],
  c:'`O(1)` لكل عملية، و`O(cap)` ذاكرة',
- s:`function runLRU(cap, ops) {
-  const m = new Map(), out = [];
-  for (const op of ops) {
-    const k = op[0];
-    if (op.length === 1) {
-      if (!m.has(k)) { out.push(-1); continue; }
-      const v = m.get(k);
-      m.delete(k);
-      m.set(k, v);
-      out.push(v);
-    } else {
-      m.delete(k);
-      m.set(k, op[1]);
-      if (m.size > cap) m.delete(m.keys().next().value);
-    }
-  }
-  return out;
-}`},
-{id:'delay',title:'زمن وصول الإشارة',pat:'Dijkstra',lv:3,fn:'signalTime',args:'n, edges, src',
+ s:`def run_lru(cap, ops):
+    m, out = OrderedDict(), []
+    for op in ops:
+        k = op[0]
+        if len(op) == 1:
+            if k in m:
+                m.move_to_end(k)
+            out.append(m.get(k, -1))
+        else:
+            m[k] = op[1]
+            m.move_to_end(k)
+            if len(m) > cap:
+                m.popitem(last=False)
+    return out`},
+{id:'delay',title:'زمن وصول الإشارة',pat:'Dijkstra',lv:3,fn:'signal_time',args:'n, edges, src',
  d:'شبكة موجهة من `n` عقد مرقمة من 1، وكل حافة `[u, v, w]` زمنها `w`. أُرسلت إشارة من `src`. أعد زمن وصولها إلى الجميع، أو `-1`.',
  t:[[4,[[2,1,1],[2,3,1],[3,4,1]],2,2],[2,[[1,2,1]],2,-1],[3,[[1,2,1],[2,3,2],[1,3,4]],1,3],[1,[],1,0]],
- h:['الجواب هو أبعد عقدة في أقصر المسارات من المصدر.','الأوزان موجبة، فأي خوارزمية تناسب؟','مع `n` صغير يكفي اختيار أقرب عقدة غير مثبتة بمرور خطي بدل `heap`.'],
- c:'`O(V² + E)` بهذه الصيغة، و`O(E log V)` مع `heap`',
- s:`function signalTime(n, edges, src) {
-  const g = Array.from({ length: n + 1 }, () => []);
-  for (const [u, v, w] of edges) g[u].push([v, w]);
-  const dist = Array(n + 1).fill(Infinity), done = new Set();
-  dist[src] = 0;
-  while (true) {
-    let u = 0;
-    for (let i = 1; i <= n; i++)
-      if (!done.has(i) && dist[i] < Infinity && (!u || dist[i] < dist[u])) u = i;
-    if (!u) break;
-    done.add(u);
-    for (const [v, w] of g[u])
-      dist[v] = Math.min(dist[v], dist[u] + w);
-  }
-  const res = Math.max(...dist.slice(1));
-  return res === Infinity ? -1 : res;
-}`},
+ h:['الجواب هو أبعد عقدة في أقصر المسارات من المصدر.','الأوزان موجبة، فأي خوارزمية تناسب؟','استخدم `heapq`: أخرج أقرب عقدة، وتجاهلها إن ثُبتت من قبل، ثم أضف جيرانها.'],
+ c:'`O(E log E)` زمنًا، و`O(V+E)` ذاكرة',
+ s:`def signal_time(n, edges, src):
+    g = defaultdict(list)
+    for u, v, w in edges:
+        g[u].append((v, w))
+    dist = {}
+    h = [(0, src)]
+    while h:
+        d, u = heappop(h)
+        if u in dist:
+            continue
+        dist[u] = d
+        for v, w in g[u]:
+            if v not in dist:
+                heappush(h, (d + w, v))
+    return max(dist.values()) if len(dist) == n else -1`},
 {id:'lis',title:'أطول متتالية متزايدة',pat:'Dynamic Programming',lv:3,fn:'lis',args:'a',
  d:'أعد طول أطول متتالية جزئية متزايدة تمامًا، ولا يلزم أن تكون متجاورة. استهدف `O(n log n)`.',
  t:[[[10,9,2,5,3,7,101,18],4],[[0,1,0,3,2,3],4],[[7,7,7],1],[[],0],[[4,10,4,3,8,9],3]],
  h:['ابدأ بالحل `O(n²)`: `dp[i]` أطول متتالية تنتهي عند `i`.','للتسريع: لكل طول، ما أصغر نهاية ممكنة؟','مصفوفة النهايات مرتبة دائمًا، فضع كل عنصر في مكانه بـ `binary search`.'],
  c:'`O(n log n)` زمنًا، و`O(n)` ذاكرة',
- s:`function lis(a) {
-  const tails = [];
-  for (const x of a) {
-    let lo = 0, hi = tails.length;
-    while (lo < hi) {
-      const m = (lo + hi) >> 1;
-      if (tails[m] < x) lo = m + 1; else hi = m;
-    }
-    tails[lo] = x;
-  }
-  return tails.length;
-}`},
-{id:'rain',title:'ماء المطر المحصور',pat:'Two Pointers',lv:3,fn:'trapRain',args:'h',
+ s:`def lis(a):
+    tails = []
+    for x in a:
+        i = bisect_left(tails, x)
+        if i == len(tails):
+            tails.append(x)
+        else:
+            tails[i] = x
+    return len(tails)`},
+{id:'rain',title:'ماء المطر المحصور',pat:'Two Pointers',lv:3,fn:'trap_rain',args:'h',
  d:'أعمدة متلاصقة بارتفاعات `h`. أعد مجموع الماء المحصور بينها بعد المطر.',
  t:[[[0,1,0,2,1,0,1,3,2,1,2,1],6],[[4,2,0,3,2,5],9],[[1,2,3],0],[[],0],[[3,0,3],3]],
  h:['ماء كل عمود يحدده الأقصر بين أعلى جدار يساره وأعلى جدار يمينه.','مصفوفتان للأعلى من الجهتين تعطيان حلًا خطيًا.','بمؤشرين: الجهة ذات الجدار الأعلى الأقصر محسومة، فاحسب ماءها وتقدم.'],
  c:'`O(n)` زمنًا، و`O(1)` ذاكرة',
- s:`function trapRain(h) {
-  let l = 0, r = h.length - 1, L = 0, R = 0, res = 0;
-  while (l < r) {
-    L = Math.max(L, h[l]);
-    R = Math.max(R, h[r]);
-    if (L < R) res += L - h[l++];
-    else res += R - h[r--];
-  }
-  return res;
-}`},
-{id:'edit',title:'مسافة التحرير',pat:'Dynamic Programming',lv:3,fn:'editDistance',args:'a, b',
+ s:`def trap_rain(h):
+    l, r = 0, len(h) - 1
+    L = R = res = 0
+    while l < r:
+        L = max(L, h[l])
+        R = max(R, h[r])
+        if L < R:
+            res += L - h[l]
+            l += 1
+        else:
+            res += R - h[r]
+            r -= 1
+    return res`},
+{id:'edit',title:'مسافة التحرير',pat:'Dynamic Programming',lv:3,fn:'edit_distance',args:'a, b',
  d:'أعد أقل عدد عمليات لتحويل النص `a` إلى `b`، والعمليات: إضافة حرف، حذف حرف، استبدال حرف.',
  t:[['horse','ros',3],['intention','execution',5],['','abc',3],['same','same',0]],
  h:['قارن آخر حرفين. إذا تساويا فما المسألة الأصغر؟','`dp[i][j]` كلفة تحويل أول `i` حروف إلى أول `j` حروف.','عند الاختلاف خذ الأقل بين اليسار والأعلى والقطر، وزد واحدًا.'],
  c:'`O(m·n)` زمنًا، و`O(n)` ذاكرة بصف واحد',
- s:`function editDistance(a, b) {
-  let dp = Array.from({ length: b.length + 1 }, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const next = [i];
-    for (let j = 1; j <= b.length; j++)
-      next[j] = a[i - 1] === b[j - 1]
-        ? dp[j - 1]
-        : 1 + Math.min(dp[j - 1], dp[j], next[j - 1]);
-    dp = next;
-  }
-  return dp[b.length];
-}`},
-{id:'rect',title:'أكبر مستطيل في المدرج',pat:'Monotonic Stack',lv:3,fn:'largestRect',args:'h',
+ s:`def edit_distance(a, b):
+    dp = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        nxt = [i]
+        for j, y in enumerate(b, 1):
+            if x == y:
+                nxt.append(dp[j - 1])
+            else:
+                nxt.append(1 + min(dp[j - 1], dp[j], nxt[-1]))
+        dp = nxt
+    return dp[-1]`},
+{id:'rect',title:'أكبر مستطيل في المدرج',pat:'Monotonic Stack',lv:3,fn:'largest_rect',args:'h',
  d:'أعمدة متلاصقة عرض كل منها واحد. أعد مساحة أكبر مستطيل يمكن رسمه داخلها.',
  t:[[[2,1,5,6,2,3],10],[[2,4],4],[[3,3,3],9],[[1],1],[[],0],[[5,4,3,2,1],9]],
  h:['لكل عمود: إلى أي مدى يمتد مستطيل بارتفاعه نفسه؟','يحده أول عمود أقصر منه من كل جهة. هذا دور المكدس المتصاعد.','عند إخراج عمود، حده الأيمن هو `i` وحده الأيسر القمة الجديدة. أضف صفرًا في النهاية لتفريغ المكدس.'],
  c:'`O(n)` زمنًا، و`O(n)` ذاكرة',
- s:`function largestRect(h) {
-  const st = [];
-  let best = 0;
-  for (let i = 0; i <= h.length; i++) {
-    const cur = i < h.length ? h[i] : 0;
-    while (st.length && h[st.at(-1)] >= cur) {
-      const top = h[st.pop()];
-      const left = st.length ? st.at(-1) : -1;
-      best = Math.max(best, top * (i - left - 1));
-    }
-    st.push(i);
-  }
-  return best;
-}`},
-{id:'path',title:'أكبر مجموع مسار في شجرة',pat:'Tree DFS',lv:3,fn:'maxPath',args:'root',
- d:'العقدة `{v, l, r}`. المسار سلسلة عقد متصلة لا تتكرر، ولا يلزم أن يمر بالجذر. أعد أكبر مجموع لمسار غير فارغ.',
+ s:`def largest_rect(h):
+    st, best = [], 0
+    for i, cur in enumerate(h + [0]):
+        while st and h[st[-1]] >= cur:
+            top = h[st.pop()]
+            left = st[-1] if st else -1
+            best = max(best, top * (i - left - 1))
+        st.append(i)
+    return best`},
+{id:'path',title:'أكبر مجموع مسار في شجرة',pat:'Tree DFS',lv:3,fn:'max_path',args:'root',
+ d:'للعقدة `root.v` و`root.l` و`root.r`، والفرع الغائب `None`. المسار سلسلة عقد متصلة لا تتكرر، ولا يلزم أن يمر بالجذر. أعد أكبر مجموع لمسار غير فارغ.',
  t:[[{v:1,l:{v:2,l:null,r:null},r:{v:3,l:null,r:null}},6],[{v:-10,l:{v:9,l:null,r:null},r:{v:20,l:{v:15,l:null,r:null},r:{v:7,l:null,r:null}}},42],[{v:-3,l:null,r:null},-3],[{v:2,l:{v:-1,l:null,r:null},r:null},2]],
- h:['ما تعيده العقدة لأبيها يختلف عما تسجله في الجواب.','للأب: العقدة مع فرع واحد على الأكثر. للجواب: العقدة مع الفرعين.','الفرع السالب يُستبدل بصفر، والجواب يبدأ من `-Infinity`.'],
+ h:['ما تعيده العقدة لأبيها يختلف عما تسجله في الجواب.','للأب: العقدة مع فرع واحد على الأكثر. للجواب: العقدة مع الفرعين.','الفرع السالب يُستبدل بصفر، والجواب يبدأ من `-inf`.'],
  c:'`O(n)` زمنًا، و`O(h)` ذاكرة',
- s:`function maxPath(root) {
-  let best = -Infinity;
-  const go = n => {
-    if (!n) return 0;
-    const l = Math.max(0, go(n.l)), r = Math.max(0, go(n.r));
-    best = Math.max(best, n.v + l + r);
-    return n.v + Math.max(l, r);
-  };
-  go(root);
-  return best;
-}`},
-{id:'minwin',title:'أصغر نافذة شاملة',pat:'Sliding Window',lv:3,fn:'minWindow',args:'s, t',
+ s:`def max_path(root):
+    best = -inf
+
+    def go(n):
+        nonlocal best
+        if not n:
+            return 0
+        l, r = max(0, go(n.l)), max(0, go(n.r))
+        best = max(best, n.v + l + r)
+        return n.v + max(l, r)
+
+    go(root)
+    return best`},
+{id:'minwin',title:'أصغر نافذة شاملة',pat:'Sliding Window',lv:3,fn:'min_window',args:'s, t',
  d:'أعد أقصر مقطع من `s` يحوي كل حروف `t` مع تكرارها، أو نصًا فارغًا. إذا تساوى مقطعان فأعد الأول.',
  t:[['ADOBECODEBANC','ABC','BANC'],['a','a','a'],['a','aa',''],['aab','ab','ab']],
  h:['مدّ النافذة حتى تصبح شاملة، ثم قلصها ما دامت شاملة.','احتفظ بعداد للحروف المطلوبة وبعدد ما ينقص إجمالًا.','اجعل العداد يهبط تحت الصفر للحروف الزائدة، وأنقص الناقص فقط عندما كان العداد موجبًا.'],
  c:'`O(|s| + |t|)` زمنًا، و`O(k)` ذاكرة',
- s:`function minWindow(s, t) {
-  const need = {};
-  for (const c of t) need[c] = (need[c] || 0) + 1;
-  let miss = t.length, l = 0, from = 0, len = Infinity;
-  for (let r = 0; r < s.length; r++) {
-    if ((need[s[r]] || 0) > 0) miss--;
-    need[s[r]] = (need[s[r]] || 0) - 1;
-    while (miss === 0) {
-      if (r - l + 1 < len) { len = r - l + 1; from = l; }
-      if (++need[s[l]] > 0) miss++;
-      l++;
-    }
-  }
-  return len === Infinity ? '' : s.slice(from, from + len);
-}`},
-{id:'half',title:'تقسيم إلى نصفين متساويين',pat:'Dynamic Programming',lv:2,fn:'canSplit',args:'a',
- d:'أعداد موجبة. أعد `true` إذا أمكن تقسيمها إلى مجموعتين متساويتي المجموع.',
+ s:`def min_window(s, t):
+    need = Counter(t)
+    miss, l, best = len(t), 0, None
+    for r, c in enumerate(s):
+        if need[c] > 0:
+            miss -= 1
+        need[c] -= 1
+        while miss == 0:
+            if best is None or r - l + 1 < len(best):
+                best = s[l:r + 1]
+            need[s[l]] += 1
+            if need[s[l]] > 0:
+                miss += 1
+            l += 1
+    return best or ""`},
+{id:'half',title:'تقسيم إلى نصفين متساويين',pat:'Dynamic Programming',lv:2,fn:'can_split',args:'a',
+ d:'أعداد موجبة. أعد `True` إذا أمكن تقسيمها إلى مجموعتين متساويتي المجموع.',
  t:[[[1,5,11,5],true],[[1,2,3,5],false],[[2,2],true],[[1],false],[[3,3,3,4,5],true]],
  h:['إذا كان المجموع فرديًا فالجواب مباشر.','السؤال يصبح: هل توجد مجموعة جزئية مجموعها النصف؟ هذه `0/1 knapsack`.','بمصفوفة واحدة مر على المجاميع من الأكبر إلى الأصغر حتى لا يُستخدم العدد مرتين.'],
  c:'`O(n·S)` زمنًا، و`O(S)` ذاكرة حيث `S` نصف المجموع',
- s:`function canSplit(a) {
-  const sum = a.reduce((x, y) => x + y, 0);
-  if (sum % 2) return false;
-  const half = sum / 2;
-  const dp = Array(half + 1).fill(false);
-  dp[0] = true;
-  for (const x of a)
-    for (let s = half; s >= x; s--)
-      dp[s] = dp[s] || dp[s - x];
-  return dp[half];
-}`},
-{id:'queens',title:'عدد حلول الوزراء',pat:'Backtracking',lv:3,fn:'countQueens',args:'n',
+ s:`def can_split(a):
+    total = sum(a)
+    if total % 2:
+        return False
+    half = total // 2
+    dp = [True] + [False] * half
+    for x in a:
+        for s in range(half, x - 1, -1):
+            dp[s] = dp[s] or dp[s - x]
+    return dp[half]`},
+{id:'queens',title:'عدد حلول الوزراء',pat:'Backtracking',lv:3,fn:'count_queens',args:'n',
  d:'ضع `n` وزراء على رقعة `n×n` دون أن يهدد أحدهم الآخر. أعد عدد الأوضاع الممكنة.',
  t:[[4,2],[1,1],[3,0],[6,4],[8,92]],
- h:['وزير واحد في كل صف، فالقرار هو اختيار العمود.','القطر الأول ثابت فيه `r - c`، والثاني ثابت فيه `r + c`.','ثلاث `Set` للأعمدة والقطرين تجعل الفحص `O(1)`. أضف، استدعِ، ثم احذف.'],
+ h:['وزير واحد في كل صف، فالقرار هو اختيار العمود.','القطر الأول ثابت فيه `r - c`، والثاني ثابت فيه `r + c`.','ثلاث `set` للأعمدة والقطرين تجعل الفحص `O(1)`. أضف، استدعِ، ثم احذف.'],
  c:'`O(n!)` زمنًا كحد أعلى، و`O(n)` ذاكرة',
- s:`function countQueens(n) {
-  const cols = new Set(), d1 = new Set(), d2 = new Set();
-  const go = r => {
-    if (r === n) return 1;
-    let res = 0;
-    for (let c = 0; c < n; c++) {
-      if (cols.has(c) || d1.has(r - c) || d2.has(r + c)) continue;
-      cols.add(c); d1.add(r - c); d2.add(r + c);
-      res += go(r + 1);
-      cols.delete(c); d1.delete(r - c); d2.delete(r + c);
-    }
-    return res;
-  };
-  return go(0);
-}`},
-{id:'words',title:'تقطيع النص إلى كلمات',pat:'Dynamic Programming',lv:2,fn:'canBreak',args:'s, words',
- d:'أعد `true` إذا أمكن تقطيع `s` كاملًا إلى كلمات من `words`، ويمكن تكرار الكلمة.',
+ s:`def count_queens(n):
+    cols, d1, d2 = set(), set(), set()
+
+    def go(r):
+        if r == n:
+            return 1
+        res = 0
+        for c in range(n):
+            if c in cols or r - c in d1 or r + c in d2:
+                continue
+            cols.add(c); d1.add(r - c); d2.add(r + c)
+            res += go(r + 1)
+            cols.remove(c); d1.remove(r - c); d2.remove(r + c)
+        return res
+
+    return go(0)`},
+{id:'words',title:'تقطيع النص إلى كلمات',pat:'Dynamic Programming',lv:2,fn:'can_break',args:'s, words',
+ d:'أعد `True` إذا أمكن تقطيع `s` كاملًا إلى كلمات من `words`، ويمكن تكرار الكلمة.',
  t:[['leetcode',['leet','code'],true],['applepenapple',['apple','pen'],true],['catsandog',['cats','dog','sand','and','cat'],false],['aaaaaaaaaaaaaaaaaaaaaaaaaaaaab',['a','aa','aaa','aaaa'],false]],
  h:['البحث المباشر يعيد فحص اللواحق نفسها مرارًا. جرب الاختبار الأخير.','`dp[i]` تعني أن أول `i` حروف قابلة للتقطيع.','`dp[i]` صحيحة إذا وُجدت كلمة تنتهي عند `i` وكان ما قبلها قابلًا للتقطيع.'],
  c:'`O(n · W · L)` زمنًا حيث `W` عدد الكلمات و`L` أطولها، و`O(n)` ذاكرة',
- s:`function canBreak(s, words) {
-  const dp = [true];
-  for (let i = 1; i <= s.length; i++)
-    dp[i] = words.some(w =>
-      i >= w.length && dp[i - w.length] && s.startsWith(w, i - w.length));
-  return dp[s.length];
-}`}
+ s:`def can_break(s, words):
+    dp = [True] + [False] * len(s)
+    for i in range(1, len(s) + 1):
+        dp[i] = any(
+            i >= len(w) and dp[i - len(w)] and s.startswith(w, i - len(w))
+            for w in words)
+    return dp[-1]`}
 ];
 if (typeof module !== 'undefined') module.exports = { TOPICS, QS, PATTERNS, PROBS };

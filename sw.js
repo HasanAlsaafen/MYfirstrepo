@@ -1,10 +1,13 @@
 // Raise V whenever fonts/ or icons/ change.
-const V = 'durba-1';
+const V = 'durba-2';
+// Python runtime: about 13 MB, cached on first use and kept across V bumps.
+const PY = 'py-0.26.4';
 const FILES = [
   "./",
   "index.html",
   "app.js",
   "content.js",
+  "pyworker.js",
   "manifest.webmanifest",
   "fonts/fonts.css",
   "fonts/mono-400.woff2",
@@ -23,10 +26,11 @@ const FILES = [
   "icons/mask.png"
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('durba-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => /^(durba|py)-/.test(x) && x !== V && x !== PY).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.startsWith('/py/')) return e.respondWith(caches.open(PY).then(async c => await c.match(e.request) || fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()).catch(() => {}); return r; })));
   const fixed = /\/(fonts|icons)\//.test(u.pathname);
   const net = () => fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(V).then(c => c.put(e.request, k)); } return r; });
   e.respondWith(caches.open(V).then(async c => {
