@@ -5,6 +5,8 @@ const { createClient } = require('redis');
 const { VAPID_PUBLIC, VAPID_PRIVATE, REDIS_URL, SITE = 'https://raff-reader.onrender.com', PORT = 10000 } = process.env;
 webpush.setVapidDetails(SITE, VAPID_PUBLIC, VAPID_PRIVATE);
 const db = createClient({ url: REDIS_URL }); db.on('error', e => console.error('redis', e.message));
+// Second app on this server. Its subscriptions carry app: 'durba'; those without `app` are the reading app.
+const { DURBA_SITE = 'https://durba-ad3v.onrender.com' } = process.env, ORIGINS = [SITE, DURBA_SITE];
 const HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const MAX = 200, tested = new Map();
 const id = e => crypto.createHash('sha256').update(e).digest('hex').slice(0, 32);
@@ -15,14 +17,17 @@ function clean(b) {
   if (typeof s.keys?.p256dh !== 'string' || typeof s.keys?.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) throw 0;
   const tz = String(b.tz || 'Asia/Hebron'); new Intl.DateTimeFormat('en', { timeZone: tz });
   const h = [...new Set((Array.isArray(b.h) ? b.h : []).map(Number))].filter(x => Number.isInteger(x) && x >= 5 && x <= 23).slice(0, 3);
-  return { sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
+  return { ...(b.app === 'durba' ? { app: 'durba' } : {}), sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
 }
 function local(tz, t = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, min: +p.hour * 60 + +p.minute };
 }
 const LINES = ['صفحة واحدة تكفي لتبدأ. افتح كتابك من حيث توقفت.', 'كتابك ينتظرك على الرف، وعشر دقائق تصنع فرقاً.', 'خذ استراحة قصيرة مع القراءة، ثم أكمل يومك.', 'القليل الدائم خير من الكثير المنقطع. اقرأ شيئاً اليوم.'];
-const text = (s, day) => s.done === day ? { title: 'أتممت أهداف اليوم', body: s.n > 1 ? `أحسنت. أيام القراءة المتتالية: ${s.n}.` : 'أحسنت، بداية موفقة. موعدنا غداً.' } : s.n > 1 ? { title: 'حافظ على سلسلتك', body: `أيام القراءة المتتالية: ${s.n}. اقرأ اليوم حتى لا تنقطع.` } : { title: 'حان وقت القراءة', body: LINES[new Date().getUTCDate() % LINES.length] };
+const DURBA = ['مسألة واحدة أو خمسة أسئلة تكفي ليُحسب يومك.', 'ابدأ بسؤال واحد، والباقي أسهل مما تتوقع.', 'عشر دقائق من التدريب اليوم خير من ساعات مؤجلة.', 'عقدة اليوم في شجرتك ما زالت تنتظر.'];
+// The streak allows one rest day, so an older `done` means it is over.
+const durba = ({ n, ...s }, day) => (s.n = (Date.parse(day) - Date.parse(s.done)) / 864e5 <= 2 ? n : 0, s.done === day) ? { title: 'اكتمل يومك في دُربة', body: s.n > 1 ? `أحسنت. الأيام المتتالية: ${s.n}. موعدنا غدًا.` : 'أحسنت، بداية موفقة. موعدنا غدًا.' } : { title: s.n > 1 ? `سلسلتك: ${s.n}. حافظ عليها` : 'حان وقت التدريب', body: DURBA[new Date().getUTCDate() % DURBA.length] };
+const text = (s, day) => s.app === 'durba' ? durba(s, day) : s.done === day ? { title: 'أتممت أهداف اليوم', body: s.n > 1 ? `أحسنت. أيام القراءة المتتالية: ${s.n}.` : 'أحسنت، بداية موفقة. موعدنا غداً.' } : s.n > 1 ? { title: 'حافظ على سلسلتك', body: `أيام القراءة المتتالية: ${s.n}. اقرأ اليوم حتى لا تنقطع.` } : { title: 'حان وقت القراءة', body: LINES[new Date().getUTCDate() % LINES.length] };
 async function push(k, s, msg) {
   try { await webpush.sendNotification(s.sub, JSON.stringify(msg), { TTL: 7200, urgency: 'high', timeout: 15000 }); return true; }
   catch (e) { console.error('push', e.statusCode || e.message); if (e.statusCode === 404 || e.statusCode === 410) await db.hDel('subs', k); return false; }
@@ -56,7 +61,7 @@ async function tick() {
 }
 const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 5000) { no(0); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch { no(0); } }); q.on('error', no); });
 const server = http.createServer(async (q, r) => {
-  const out = (c, o) => { r.writeHead(c, { 'content-type': 'application/json', 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' }); r.end(JSON.stringify(o)); };
+  const out = (c, o) => { r.writeHead(c, { 'content-type': 'application/json', 'access-control-allow-origin': ORIGINS.includes(q.headers.origin) ? q.headers.origin : SITE, vary: 'origin', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' }); r.end(JSON.stringify(o)); };
   const p = q.url.split('?')[0];
   try {
     if (q.method === 'OPTIONS') return out(200, {});
@@ -75,7 +80,7 @@ const server = http.createServer(async (q, r) => {
     if (p === '/test') {
       if (Date.now() - (tested.get(k) || 0) < 10000) return out(429, { error: 'wait' });
       if (tested.size > 1000) tested.clear(); tested.set(k, Date.now());
-      return (await push(k, s, { title: 'الإشعارات تعمل', body: 'سيصلك تذكير القراءة في المواعيد التي اخترتها.' })) ? out(200, { ok: true }) : out(502, { error: 'push' });
+      return (await push(k, s, { title: 'الإشعارات تعمل', body: s.app === 'durba' ? 'سيصلك تذكير التدريب في المواعيد التي اخترتها.' : 'سيصلك تذكير القراءة في المواعيد التي اخترتها.' })) ? out(200, { ok: true }) : out(502, { error: 'push' });
     }
     out(404, {});
   } catch (e) { console.error(e); if (!r.headersSent) out(500, { error: 'server' }); }
