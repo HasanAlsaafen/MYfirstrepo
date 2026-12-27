@@ -23,5 +23,5 @@ python3 -m http.server 8000
 
 - نص القرآن: [quran-json](https://github.com/risan/quran-json) (CC BY 4.0)، مع تحويل رموز التنوين المتتابع إلى Unicode القياسي
 - ترقيم الصفحات والأجزاء: quran-meta (MIT)
-- PDF.js (Apache 2.0) وJSZip (MIT)
+- PDF.js (Apache 2.0) وJSZip (MIT) وTesseract.js (Apache 2.0) لقراءة الكلمات من الكتب المصوّرة
 - الخطوط: Alexandria وNoto Naskh Arabic وLiterata وAmiri Quran (SIL OFL 1.1)

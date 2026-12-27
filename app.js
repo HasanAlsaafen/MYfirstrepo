@@ -268,13 +268,13 @@ const V = {
   },
   book() {
     const b = one('books', R.id); if (!b) return V.lib();
-    const qs = all('quotes').filter(q => q.book === b.id).sort((a, c) => c.at - a.at);
+    const qs = all('quotes').filter(q => q.book === b.id).sort((a, c) => c.at - a.at), bw = words().filter(w => w.b === b.id).sort((a, c) => c.at - a.at);
     return `<div class="wrap"><button class="sec" style="justify-self:start" data-a="go" data-v="lib">المكتبة</button>
     <div style="display:flex;gap:18px;align-items:flex-end"><div style="flex:none;width:118px;height:168px;border-radius:4px 9px 9px 4px;background:${cloth(b.id)};color:#fff;padding:16px 12px;box-shadow:inset -9px 0 9px #0003;overflow:hidden;font-size:15px;line-height:1.5;font-weight:500">${esc(b.title.slice(0, 60))}</div>
     <div><h1 style="font-size:24px;overflow-wrap:anywhere">${esc(b.title)}</h1><p class="mut">${esc(b.author || '')}</p><p class="num" style="margin-top:8px">${pct(b)}%</p><p class="mut">صفحة ${num(b.page)} من ${num(b.total)}</p></div></div>
     <div class="bar"><i style="width:${pct(b)}%"></i></div>
     <div class="row">${b.kind !== 'paper' ? `<button class="pri" data-a="open" data-id="${esc(b.id)}">${b.page ? 'أكمل القراءة' : 'ابدأ القراءة'}</button>` : `<button class="pri" data-a="dlg" data-v="page">سجّل الصفحة التي وصلت إليها</button>`}<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button><button class="sec" data-a="dlg" data-v="edit">تعديل</button><button class="dan" data-a="dlg" data-v="del">حذف</button></div>
-    <section><h2>الاقتباسات</h2>${qs.map(quoteH).join('') || '<p class="mut">لم تحفظ اقتباساً من هذا الكتاب بعد.</p>'}</section></div>`;
+    <section><h2>الاقتباسات</h2>${qs.map(quoteH).join('') || '<p class="mut">لم تحفظ اقتباساً من هذا الكتاب بعد.</p>'}</section>${bw.length ? `<section><h2>كلمات من هذا الكتاب (${bw.length})</h2>${wordRows(bw, '')}</section>` : ''}</div>`;
   },
   quran() {
     const q = qst(), s = set(), left = 604 - q.done, days = Math.ceil(left / Math.max(1, s.gq));
@@ -332,7 +332,7 @@ const V = {
     <section><h2>الأهداف اليومية</h2>${nm('gb', 'صفحات الكتب', 500)}${nm('gq', 'صفحات القرآن', 604)}${nm('ge', 'دقائق القراءة بالإنجليزية', 600)}${nm('nw', 'كلمات C1 الجديدة', 30)}</section>
     <section><h2 style="margin-bottom:8px">التذكيرات</h2>${remindH()}</section>
     <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}</section>
-    <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'جلب المعاني تلقائياً', 'تُرسل الكلمة التي تلمسها إلى قاموس وخدمة ترجمة على الإنترنت.', ui.dict !== false)}</section>
+    <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'جلب المعاني تلقائياً', 'تُرسل الكلمة التي تلمسها إلى قاموس وخدمة ترجمة على الإنترنت، وكذلك الجملة إن طلبت ترجمتها.', ui.dict !== false)}</section>
     <section><h2>بياناتي</h2><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>
     <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والترجمة من MyMemory.</p></section></div>`;
   }
@@ -368,6 +368,10 @@ function answer(ok) {
   save('words', w.id, { ...w, box: b, due: dayKey(plus(ok ? [1, 1, 3, 7, 14, 30, 60][b] : 1)) }); log('w', 1); render(); $('#nx')?.focus({ preventScroll: true });
 }
 // Definition from Wiktionary and a machine translation, only for a word the reader taps.
+async function translate(q) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
+  try { const j = await (await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q.slice(0, 480))}&langpair=en|ar`, { signal: c.signal })).json(), s = String(j.responseData?.translatedText || ''); return +j.responseStatus === 200 && /[\u0621-\u064a]/.test(s) ? s : ''; } finally { clearTimeout(t); }
+}
 async function lookup(w) {
   const c = ls('raff-dict') || {}, k = w.toLowerCase(); if (c[k]) return c[k];
   const get = async u => { const a = new AbortController(), t = setTimeout(() => a.abort(), 9000); try { return await (await fetch(u, { signal: a.signal })).json(); } finally { clearTimeout(t); } };
@@ -377,6 +381,15 @@ async function lookup(w) {
   if (r.en && r.ar) { const ks = Object.keys(c); if (ks.length > 400) delete c[ks[0]]; c[k] = r; ls('raff-dict', c); }
   return r;
 }
+// Words saved before their meaning arrived (slow or no connection) get it later.
+const tried = new Set();
+async function backfill() {
+  if (ui.dict === false || navigator.onLine === false) return;
+  for (const w of words().filter(w => !w.m && !tried.has(w.id)).slice(0, 10)) {
+    tried.add(w.id); const r = await lookup(w.w), n = one('words', w.id); if (n && !n.m && (r.ar || r.en)) save('words', w.id, { ...n, m: r.ar, en: n.en || r.en, ph: n.ph || r.ph });
+  }
+}
+addEventListener('online', () => { tried.clear(); backfill(); });
 async function fillWord(a) {
   if (ui.dict === false || (a.m && a.en)) return;
   $('#aim').textContent = 'جارٍ البحث عن المعنى…';
@@ -386,7 +399,7 @@ async function fillWord(a) {
   $('#aim').textContent = put ? 'ترجمة آلية، راجعها قبل الحفظ.' : f.value.trim() ? '' : 'لم تتوفر ترجمة الآن. اكتب المعنى بنفسك.';
 }
 const quoteH = q => `<blockquote dir="auto">${esc(q.text)}<div class="row" style="font:14px Alexandria,sans-serif;direction:rtl"><span class="mut sp">${esc(one('books', q.book)?.title || 'كتاب محذوف')}${q.page ? `، صفحة ${num(q.page)}` : ''}</span><button data-a="copy" data-id="${esc(q.id)}">نسخ</button><button class="dan" data-a="delq" data-id="${esc(q.id)}">حذف</button></div></blockquote>`;
-const wordRows = (w, f) => w.filter(x => !f || (x.w + ' ' + (x.m || '')).toLowerCase().includes(f)).slice(0, 200).map(x => `<div class="wr"><button class="li" data-a="word" data-id="${esc(x.id)}"><div><b class="en">${esc(x.w)}</b><span class="mut">${esc(x.m || 'أضف المعنى')}</span></div><span class="dots" aria-label="الإتقان ${Math.min(5, x.box || 0)} من 5">${[1, 2, 3, 4, 5].map(i => `<i class="${(x.box || 0) >= i ? 'on' : ''}"></i>`).join('')}</span></button>${sayB(x.w)}</div>`).join('') || '<p style="padding:14px 0">لا توجد كلمة مطابقة.</p>';
+const wordRows = (w, f) => w.filter(x => !f || (x.w + ' ' + (x.m || '')).toLowerCase().includes(f)).slice(0, 200).map(x => `<div class="wr"><button class="li" data-a="word" data-id="${esc(x.id)}"><div><b class="en">${esc(x.w)}</b><span class="mut">${esc(x.m || 'أضف المعنى')}${one('books', x.b) && R.v === 'words' ? `<br>${esc(one('books', x.b).title)}` : ''}</span></div><span class="dots" aria-label="الإتقان ${Math.min(5, x.box || 0)} من 5">${[1, 2, 3, 4, 5].map(i => `<i class="${(x.box || 0) >= i ? 'on' : ''}"></i>`).join('')}</span></button>${sayB(x.w)}</div>`).join('') || '<p style="padding:14px 0">لا توجد كلمة مطابقة.</p>';
 const bare = s => s.replace(/[\u064b-\u0655\u0670]/g, '').replace(/[أإآٱ]/g, 'ا');
 const surahs = () => Q.s.map((s, i) => [s, i]).filter(([s]) => bare(s[0]).includes(bare((F.sq || '').trim()))).map(([s, i]) => `<button class="li" data-a="mus" data-p="${s[3]}"><span class="mut" style="width:28px">${i + 1}</span><div><b>${esc(s[0])}</b><span class="mut">${s[1] ? 'مدنية' : 'مكية'}، عدد الآيات ${s[2]}</span></div><span class="mut">صفحة ${s[3]}</span></button>`).join('') || '<p>لا توجد سورة بهذا الاسم.</p>';
 
@@ -429,7 +442,7 @@ async function openBook(id) {
 }
 async function drawPdf() {
   const x = X, tk = x.tk = {}; x.job?.cancel();
-  $('#bot').innerHTML = `<button class="sec" data-a="turn" data-v="-1" ${x.p < 2 ? 'disabled' : ''}>السابقة</button><button data-a="dlg" data-v="jump">${x.p} من ${x.doc.numPages}</button><button class="pri" data-a="turn" data-v="1" ${x.p >= x.doc.numPages ? 'disabled' : ''}>التالية</button><button data-a="dlg" data-v="quote">اقتباس</button>`;
+  $('#bot').innerHTML = `<button class="sec" data-a="turn" data-v="-1" ${x.p < 2 ? 'disabled' : ''}>السابقة</button><button data-a="dlg" data-v="jump">${x.p} من ${x.doc.numPages}</button><button class="pri" data-a="turn" data-v="1" ${x.p >= x.doc.numPages ? 'disabled' : ''}>التالية</button><button data-a="dlg" data-v="quote">اقتباس</button><button data-a="addw">كلمة</button>`;
   try {
     const pg = await x.doc.getPage(x.p); if (X !== x || x.tk !== tk) return;
     const box = $('#pg'), w = Math.min(box.clientWidth, 900) * x.z, v1 = pg.getViewport({ scale: 1 }), dpr = Math.min(devicePixelRatio || 1, 2.5);
@@ -437,18 +450,24 @@ async function drawPdf() {
     c.width = vp.width; c.height = vp.height; c.style.width = w + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'صفحة ' + x.p);
     x.job = pg.render({ canvasContext: c.getContext('2d'), viewport: vp }); await x.job.promise;
     if (X !== x || x.tk !== tk) return;
-    box.replaceChildren(c); box.scrollTop = 0; box.scrollLeft = (c.offsetWidth - box.clientWidth) / 2;
+    const wrap = document.createElement('div'), tl = document.createElement('div'), css = w / v1.width;
+    wrap.className = 'sheet'; wrap.style.width = w + 'px'; tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', css); wrap.append(c, tl);
+    box.replaceChildren(wrap); box.scrollTop = 0; box.scrollLeft = (w - box.clientWidth) / 2; x.scan = false;
+    const tc = await pg.getTextContent(); if (X !== x || x.tk !== tk) return;
+    x.scan = tc.items.reduce((n, i) => n + (i.str || '').trim().length, 0) < 15;
+    if (!x.scan) { await pdfjsLib.renderTextLayer({ textContentSource: tc, container: tl, viewport: pg.getViewport({ scale: css }) }).promise; if (X === x && x.tk === tk) markAll(); }
+    hint();
   } catch (e) { if (e?.name !== 'RenderingCancelledException' && X === x) $('#pg').textContent = 'تعذّر عرض هذه الصفحة.'; }
 }
 function drawText(r = 0) {
   const c = X.ch[X.c], en = isEn(c.p.slice(0, 8).map(p => p[1]).join(' ')); if (clock) clock.en = en;
   $('#pg').innerHTML = `<div class="txt ${en ? 'en' : ''}">${c.p.map(p => p[0] ? `<h2>${esc(p[1])}</h2>` : `<p>${esc(p[1])}</p>`).join('')}</div>`;
-  const pg = $('#pg'); requestAnimationFrame(() => { pg.scrollTop = r * Math.max(0, pg.scrollHeight - pg.clientHeight); X && (X.last = pageOf(), foot()); });
+  markAll(); hint(); const pg = $('#pg'); requestAnimationFrame(() => { pg.scrollTop = r * Math.max(0, pg.scrollHeight - pg.clientHeight); X && (X.last = pageOf(), foot()); });
   pg.onscroll = () => { clearTimeout(pg.t); pg.t = setTimeout(() => X?.ch && (foot(), keepPos()), 400); };
 }
 const ratio = () => { const p = $('#pg'), m = p.scrollHeight - p.clientHeight; return m > 4 ? clamp(p.scrollTop / m, 0, 1) : 1; };
 const pageOf = () => Math.max(1, Math.ceil((X.cw.slice(0, X.c).reduce((a, b) => a + b, 0) + ratio() * X.cw[X.c]) / 250));
-function foot() { $('#bot').innerHTML = `<button class="sec" data-a="chap" data-v="-1" ${X.c ? '' : 'disabled'}>السابق</button><button data-a="dlg" data-v="toc">الفهرس، صفحة ${pageOf()}</button><button class="pri" data-a="chap" data-v="1" ${X.c < X.ch.length - 1 ? '' : 'disabled'}>التالي</button><button data-a="dlg" data-v="quote">اقتباس</button>`; }
+function foot() { $('#bot').innerHTML = `<button class="sec" data-a="chap" data-v="-1" ${X.c ? '' : 'disabled'}>السابق</button><button data-a="dlg" data-v="toc">الفهرس، صفحة ${pageOf()}</button><button class="pri" data-a="chap" data-v="1" ${X.c < X.ch.length - 1 ? '' : 'disabled'}>التالي</button><button data-a="dlg" data-v="quote">اقتباس</button><button data-a="addw">كلمة</button>`; }
 function keepPos() {
   if (!X || !(X.doc || X.ch)) return;
   const b = one('books', X.id); if (!b) return;
@@ -515,13 +534,12 @@ function openText(id) {
   drawT();
 }
 function drawT() {
-  const t = textOf(X.id), top = $('#pg').scrollTop, own = D.texts.has(X.id), n = t.q?.length || 0, k = Object.keys(X.ans).length, ws = words().map(w => w.w).filter(w => /^[A-Za-z' -]+$/.test(w));
-  const hl = ws.length ? new RegExp(`(?<![A-Za-z])(${ws.sort((a, b) => b.length - a.length).map(w => w.replace(/'/g, '&#39;')).join('|')})(?![A-Za-z])`, 'gi') : null;
+  const t = textOf(X.id), top = $('#pg').scrollTop, own = D.texts.has(X.id), n = t.q?.length || 0, k = Object.keys(X.ans).length;
   const p = X.wpm ? `<p class="mut">سرعتك: ${X.wpm} كلمة في الدقيقة</p>` : '';
-  $('#pg').innerHTML = `<div class="txt en"><h2 style="margin-top:0">${esc(t.title)}</h2>${t.body.map((b, i) => `<p data-p="${i}" class="${X.say === i ? 'now' : ''}">${hl ? esc(b).replace(hl, '<mark>$1</mark>') : esc(b)}</p>`).join('')}</div><div class="wrap" style="max-width:680px;padding-top:0">
+  $('#pg').innerHTML = `<div class="txt en"><h2 style="margin-top:0">${esc(t.title)}</h2>${t.body.map((b, i) => `<p data-p="${i}" class="${X.say === i ? 'now' : ''}">${esc(b)}</p>`).join('')}</div><div class="wrap" style="max-width:680px;padding-top:0">
     ${!X.fin ? `<button class="pri" data-a="fin">${n ? 'أنهيت القراءة، إلى الأسئلة' : 'أنهيت قراءة النص'}</button>` : `${p}${n ? `<h2 id="qs">أسئلة الفهم</h2><div>${t.q.map((q, i) => `<div class="q"><b class="en">${i + 1}. ${esc(q.q)}</b>${q.o.map((o, j) => `<button class="en ${X.ans[i] === undefined ? '' : j === q.a ? 'ok' : j === X.ans[i] ? 'no' : ''}" data-a="ans" data-i="${i}" data-j="${j}" ${X.ans[i] === undefined ? '' : 'disabled style="opacity:1"'}>${esc(o)}</button>`).join('')}${X.ans[i] !== undefined ? `<p dir="auto">${esc(q.why || '')}</p>` : ''}</div>`).join('')}</div>${k === n ? `<p class="num">${t.q.filter((q, i) => X.ans[i] === q.a).length} من ${n}</p><button class="pri" data-a="close">العودة إلى النصوص</button>` : ''}` : ''}`}
     ${own ? '<button class="dan" style="justify-self:start" data-a="deltext">حذف هذا النص</button>' : ''}</div>`;
-  $('#pg').scrollTop = top;
+  $('#pg').scrollTop = top; markAll();
   $('#bot').innerHTML = `${canSay ? `<button class="sec" data-a="listen">${X.say === undefined ? 'استمع إلى النص' : 'إيقاف الاستماع'}</button>` : ''}<span class="mut" style="padding:10px">المس كلمة لمعناها</span>`;
 }
 function hush() { if (canSay) speechSynthesis.cancel(); }
@@ -530,18 +548,61 @@ function readFrom(i) {
   x.say = i; x.tok = {}; const tok = x.tok; drawT(); rd.querySelector('.txt .now')?.scrollIntoView({ block: 'nearest' });
   say(t.body[i], () => { if (X === x && x.tok === tok && x.say === i) readFrom(i + 1); });
 }
+// Text of the paragraph (or the whole PDF page) around a node, so a word split by a
+// highlight, a kerning run or a line-end hyphen is still read whole and in its sentence.
+function flat(root, node, off) {
+  let s = '', at = -1;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (n.nodeType === 3) { if (n === node) at = s.length + off; s += n.data; }
+    else if (n.localName === 'br') s = /[a-z]-$/.test(s) ? s.slice(0, -1) : s + ' ';
+  }
+  return [s, at];
+}
+function sentence(s, a, z) {
+  const i = Math.max(...['. ', '? ', '! ', '." ', '.” '].map(m => { const k = s.lastIndexOf(m, a - 1); return k < 0 ? -1 : k + m.length; })), e = s.slice(z).search(/[.!?](["”’')]*\s|["”’')]*$)/);
+  return s.slice(Math.max(0, i), e < 0 ? s.length : z + e + 1).normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 400);
+}
+const tidy = w => w.normalize('NFKC').replace(/’/g, "'").replace(/^['-]+|['-]+$/g, '').replace(/'s$/, '');
 function wordAt(x, y) {
   let n, o; const r = document.caretRangeFromPoint?.(x, y);
   if (r) { n = r.startContainer; o = r.startOffset; } else { const p = document.caretPositionFromPoint?.(x, y); n = p?.offsetNode; o = p?.offset; }
-  if (n?.nodeType !== 3) return null;
-  const s = n.data, L = /[A-Za-z'’-]/; let a = o, z = o; while (a > 0 && L.test(s[a - 1])) a--; while (z < s.length && L.test(s[z])) z++;
-  const w = s.slice(a, z).replace(/^['’-]+|['’-]+$/g, ''); if (!/[A-Za-z]{2}/.test(w)) return null;
-  const g = document.createRange(); g.setStart(n, a); g.setEnd(n, z); const near = [...g.getClientRects()].some(b => x > b.left - 6 && x < b.right + 6 && y > b.top - 6 && y < b.bottom + 6); if (!near) return null;
-  const i = Math.max(...['. ', '? ', '! '].map(m => s.lastIndexOf(m, a - 1))), e = s.slice(z).search(/[.!?](\s|$)/);
-  return { w: w.replace(/’/g, "'"), c: s.slice(i < 0 ? 0 : i + 2, e < 0 ? s.length : z + e + 1).trim().slice(0, 400) };
+  const root = n?.nodeType === 3 && (n.parentElement.closest('.textLayer') || n.parentElement.closest('.txt p, .txt h2')); if (!root) return null;
+  const g = document.createRange(); g.setStart(n, Math.max(0, o - 1)); g.setEnd(n, Math.min(n.length, o + 1));
+  if (![...g.getClientRects()].some(b => x > b.left - 8 && x < b.right + 8 && y > b.top - 8 && y < b.bottom + 8)) return null;
+  const [s, at] = flat(root, n, o), L = /[A-Za-z'’\-\uFB00-\uFB06]/; let a = at, z = at; while (a > 0 && L.test(s[a - 1])) a--; while (z < s.length && L.test(s[z])) z++;
+  const w = tidy(s.slice(a, z)); return /[A-Za-z]{2}/.test(w) ? { w, c: sentence(s, a, z) } : null;
 }
+// Scanned page: read the strip around the tap from the picture, on this device.
+let ocr = null;
+const ocrReady = () => ocr ||= lib('vendor/ocr/tesseract.min.js').then(() => { const u = new URL('vendor/ocr', location.href).href; return Tesseract.createWorker('eng', 1, { workerPath: u + '/worker.min.js', corePath: u, langPath: u, workerBlobURL: false }); }).catch(e => { ocr = null; throw e; });
+async function scanAt(x, y) {
+  const me = X, tk = X.tk, c = $('#pg canvas'); if (me.ocr || !c) return; me.ocr = true;
+  toast(ocr ? 'تُقرأ الكلمة من الصورة…' : 'يُجهّز قارئ الصور أول مرة، وقد يستغرق ذلك دقيقة…'); clearTimeout(tt);
+  try {
+    const b = c.getBoundingClientRect(), k = c.width / b.width, px = (x - b.left) * k, h = Math.min(c.height, 170 * k), top = clamp((y - b.top) * k - h / 2, 0, c.height - h), s = document.createElement('canvas');
+    s.width = c.width; s.height = h; s.getContext('2d').drawImage(c, 0, top, c.width, h, 0, 0, c.width, h);
+    const { data } = await (await ocrReady()).recognize(s); if (X !== me || me.tk !== tk) return;
+    const py = (y - b.top) * k - top, ws = data.words || [], i = ws.findIndex(w => px > w.bbox.x0 - 6 * k && px < w.bbox.x1 + 6 * k && py > w.bbox.y0 - 6 * k && py < w.bbox.y1 + 6 * k), t = i < 0 ? '' : tidy(ws[i].text.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''));
+    if (!/[A-Za-z]{2}/.test(t) || ws[i].confidence < 45) return toast('لم تتضح الكلمة. كبّر الصفحة وحاول مرة أخرى، أو اكتبها.', 'اكتبها', () => show('addw'));
+    $('#toast').hidden = true; const pre = ws.slice(0, i).map(w => w.text).join(' '), all = ws.map(w => w.text).join(' '), a = pre ? pre.length + 1 : 0;
+    openWord({ w: t, c: sentence(all, a, a + ws[i].text.length) });
+  } catch { if (X === me) toast('تعذّرت قراءة الصورة. تحقّق من الاتصال، أو اكتب الكلمة.', 'اكتبها', () => show('addw')); }
+  finally { me.ocr = false; }
+}
+const here = () => { const b = X && (X.doc || X.ch) && one('books', X.id); return b ? { b: b.id, p: X.doc ? X.p : pageOf() } : {}; };
+function openWord(w) {
+  const k = w.w.toLowerCase(), old = words().find(x => x.w.toLowerCase() === k), p = PACK.find(x => x.w === k);
+  show('word', old || { ...w, w: /^[A-Z]{2,}$/.test(w.w) ? w.w : k, m: (X?.t === 'text' && textOf(X.id).g?.[k]) || p?.m || '', en: '', ...here() });
+}
+function markAll() {
+  const ws = words().map(w => w.w).filter(w => /^[A-Za-z' -]+$/.test(w)).sort((a, b) => b.length - a.length);
+  const re = ws.length && new RegExp(`(?<![A-Za-z])(${ws.map(w => w.replace(/'/g, '&#39;')).join('|')})(?![A-Za-z])`, 'gi');
+  document.querySelectorAll('#pg .txt p, #pg .textLayer > span').forEach(e => { const t = e.textContent, h = re ? esc(t).replace(re, '<mark>$1</mark>') : esc(t); if (h.includes('<mark>') || e.querySelector('mark')) e.innerHTML = h; });
+}
+function hint() { if (ls('raff-hint') || one('books', X?.id)?.lang === 'ar') return; ls('raff-hint', 1); toast('المس أي كلمة إنجليزية ليظهر معناها وتحفظها'); }
 let sel = '';
-document.addEventListener('selectionchange', () => { const s = getSelection(); if (s && !s.isCollapsed && s.anchorNode?.parentElement?.closest?.('.txt')) sel = String(s).trim().slice(0, 2000); });
+document.addEventListener('selectionchange', () => { const s = getSelection(); if (s && !s.isCollapsed && s.anchorNode?.parentElement?.closest?.('.txt, .textLayer')) sel = String(s).trim().slice(0, 2000); });
 const aiErr = e => ({ not_granted: 'لم يُسمح للتطبيق باستخدام Claude.', rate_limited: 'بلغت حدّ الاستخدام الآن. حاول لاحقاً.', session_expired: 'انتهت الجلسة. سجّل الدخول من جديد.' }[e?.code] || 'تعذّر الحصول على إجابة. حاول مرة أخرى.');
 const okQ = q => Array.isArray(q) ? q.filter(x => x && x.q && Array.isArray(x.o) && x.o.length > 1 && Number.isInteger(x.a) && x.a >= 0 && x.a < x.o.length).map(x => ({ q: String(x.q), o: x.o.map(String), a: x.a, why: String(x.why || '') })) : [];
 const QF = '"q":[4 objects {"q":"question in English","o":["4 options of similar length"],"a":index of the correct option, varied,"why":"one-sentence explanation in Arabic"}]';
@@ -564,14 +625,14 @@ const G = {
   qpage: () => `<form data-f="qpage"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى 604<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="604" required></label>${acts('انتقل')}</form>`,
   toc: () => `<div class="g"><h2>الفهرس</h2><div>${X.ch.map((c, i) => `<button class="li" data-a="toc" data-i="${i}" ${i === X.c ? 'style="font-weight:700"' : ''}><div dir="auto">${esc(c.t)}</div></button>`).join('')}</div><button data-a="x">إغلاق</button></div>`,
   wipe: () => `<form data-f="wipe"><h2>مسح كل البيانات؟</h2><p>ستُحذف كتبك وتقدّمك وكلماتك واقتباساتك من هذا الجهاز نهائياً، ولا يمكن استعادتها إلا من نسخة احتياطية.</p>${acts('امسح نهائياً')}</form>`,
-  word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.c ? `<p class="en">${mark(a.c, a.w)}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p><p class="en" id="wen">${esc(a.en)}</p>${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
+  word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.c ? `<p class="en">${mark(a.c, a.w)}</p><p id="ctr" hidden></p><button type="button" class="sec" style="justify-self:start" data-a="trs">ترجم الجملة</button>` : ''}${one('books', a.b) ? `<p class="mut">من كتاب: ${esc(one('books', a.b).title)}${a.p ? `، صفحة ${num(a.p)}` : ''}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p><p class="en" id="wen">${esc(a.en)}</p>${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
   addw: () => `<form data-f="addw"><h2>كلمة جديدة</h2><label>الكلمة بالإنجليزية<input id="f-w" name="w" class="en" autocapitalize="off" autocomplete="off" maxlength="60" pattern="[A-Za-z][A-Za-z' \\-]*" required></label>${acts('التالي')}</form>`,
   newtext: () => `<div class="g"><h2>نص جديد</h2>${sample ? `<form data-f="gen"><label>موضوع يكتبه لك Claude<input id="f-topic" name="topic" maxlength="120" required placeholder="مثال: cloud reliability"></label><label>المستوى<select id="f-lv" name="lv"><option>B2</option><option selected>C1</option></select></label><button class="pri" type="submit">أنشئ النص مع أسئلته</button><p id="aim" role="status" class="mut"></p></form>` : ''}<form data-f="paste"><label>أو الصق نصاً لديك<textarea id="f-body" name="body" class="en" maxlength="30000" required></textarea></label><label>العنوان<input id="f-tt" name="title" dir="auto" maxlength="120" required></label><div class="row"><button class="sec" type="submit">أضف النص</button><button type="button" data-a="x">إغلاق</button></div></form></div>`
 };
 let A = null;
 function show(n, a) { dl = n; A = a; dlg.innerHTML = G[n](a); if (!dlg.open) dlg.showModal(); if (n === 'word') fillWord(a); }
 const hide = () => { dl = null; dlg.close(); };
-dlg.addEventListener('close', () => { dl = null; });
+dlg.addEventListener('close', () => { if (!dlg.open) dl = null; });
 
 $('#file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -603,8 +664,8 @@ const SUB = {
   qpage(v) { hide(); if (X?.t === 'mus') { X.p = +v.p; drawMus(); } else openMus(+v.p); },
   async wipe() { if (rem().on) await Promise.race([remindOff(true), new Promise(r => setTimeout(r, 6000))]); Object.keys(localStorage).filter(k => k.startsWith('raff')).forEach(k => localStorage.removeItem(k)); await idbDo('readwrite', s => s.clear()); location.reload(); },
   typed(v) { const w = one('words', R.q.id); answer(v.v.trim().toLowerCase().replace(/’/g, "'") === w.w.toLowerCase()); },
-  addw(v) { const w = v.w.trim(), old = words().find(x => x.w.toLowerCase() === w.toLowerCase()), p = PACK.find(x => x.w === w.toLowerCase()); show('word', old || { w, c: p?.c || '', m: p?.m || '', en: '' }); },
-  word(v) { const a = A; save('words', a.id || uid(), { box: 0, due: dayKey(), at: Date.now(), ...a, m: v.m.trim() }); hide(); if (!X) render(); else if (X.t === 'text') drawT(); toast('حُفظت الكلمة'); },
+  addw(v) { const w = v.w.trim(), old = words().find(x => x.w.toLowerCase() === w.toLowerCase()), p = PACK.find(x => x.w === w.toLowerCase()); show('word', old || { w, c: p?.c || '', m: p?.m || '', en: '', ...here() }); },
+  word(v) { const a = A; save('words', a.id || uid(), { box: 0, due: dayKey(), at: Date.now(), ...a, m: v.m.trim() }); hide(); if (!X) render(); else markAll(); toast('حُفظت الكلمة'); if (!v.m.trim()) backfill(); },
   paste(v) { const id = uid(); save('texts', id, { title: v.title.trim(), body: v.body.split(/\n+/).map(s => s.trim()).filter(Boolean), at: Date.now() }); hide(); render(); openText(id); },
   async gen(v, f) {
     const b = f.querySelector('button'), m = f.querySelector('#aim'); b.disabled = true; m.textContent = 'يُكتب النص الآن، وقد يستغرق ذلك دقيقة أو أكثر.';
@@ -647,9 +708,10 @@ const ACT = {
   rev: () => { go('review'); }, addw: () => show('addw'), lvf: d => { F.lv = d.v; render(); }, say: d => say(d.w),
   opt(d) { const w = one('words', R.q.id); R.q.c = +d.i; answer(R.q.o[+d.i] === w.m); }, self: d => answer(!!+d.v), giveup: () => answer(false), nextq() { R.q = null; render(); $('#main').scrollTop = 0; $('#ty')?.focus(); },
   pk(d) { const w = PACK.find(x => x.w === d.w), p = pst(), n = p.day === dayKey() ? p.n : 0; if (+d.v) save('words', uid(), { w: w.w, m: w.m, c: w.c, en: '', box: 0, due: dayKey(plus(1)), at: Date.now() }); save('state', 'pack', { known: +d.v ? p.known : [...p.known, w.w], day: dayKey(), n: +d.v ? n + 1 : n }); if (+d.v) log('w', 1); render(); },
+  async trs(d, el) { const a = A, p = $('#ctr'); el.disabled = true; p.hidden = false; p.textContent = 'جارٍ الترجمة…'; const t = await translate(a.c).catch(() => ''); if (A !== a || !p.isConnected) return; p.textContent = t || 'تعذّرت الترجمة الآن. حاول لاحقاً.'; el.hidden = !!t; el.disabled = false; },
   fin() { const t = textOf(X.id), c = t.body.join(' ').split(/\s+/).length, v = Math.round(c / ((Date.now() - X.st) / 60000)); X.fin = true; if (v >= 40 && v <= 500) X.wpm = v; hush(); delete X.say; if (!t.q?.length) { save('prog', X.id, { at: Date.now(), ...(X.wpm && { wpm: X.wpm }) }); closeRd(); toast('سُجّل النص مقروءاً'); return; } drawT(); $('#qs').scrollIntoView({ block: 'start' }); },
   listen() { if (X.say === undefined) readFrom(0); else { delete X.say; X.tok = null; hush(); drawT(); } },
-  word: d => show('word', one('words', d.id)), delw() { const w = one('words', A.id); save('words', w.id, null); hide(); if (!X) render(); toast('حُذفت الكلمة', 'تراجع', () => { save('words', w.id, w); if (!X) render(); }); },
+  word: d => show('word', one('words', d.id)), delw() { const w = one('words', A.id); save('words', w.id, null); hide(); if (!X) render(); else markAll(); toast('حُذفت الكلمة', 'تراجع', () => { save('words', w.id, w); if (!X) render(); }); },
   delq(d) { const q = one('quotes', d.id); save('quotes', q.id, null); render(); toast('حُذف الاقتباس', 'تراجع', () => { save('quotes', q.id, q); render(); }); },
   copy: d => navigator.clipboard.writeText(one('quotes', d.id).text).then(() => toast('نُسخ الاقتباس'), () => toast('تعذّر النسخ من هذا العرض')),
   ans(d) { X.ans[d.i] = +d.j; const t = textOf(X.id); if (Object.keys(X.ans).length === t.q.length) save('prog', X.id, { score: t.q.filter((q, i) => X.ans[i] === q.a).length, of: t.q.length, at: Date.now(), ...(X.wpm && { wpm: X.wpm }) }); drawT(); },
@@ -667,11 +729,9 @@ const ACT = {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (b) { if (ready && !b.disabled) ACT[b.dataset.a](b.dataset, b); return; }
-  if (e.target.closest('.txt') && X && getSelection().isCollapsed) {
-    const w = wordAt(e.clientX, e.clientY); if (!w) return;
-    const k = w.w.toLowerCase(), old = words().find(x => x.w.toLowerCase() === k);
-    show('word', old || { ...w, w: /^[A-Z]{2,}$/.test(w.w) ? w.w : k, m: (X.t === 'text' && textOf(X.id).g?.[k]) || '', en: '' });
-  }
+  if (!X || !getSelection().isCollapsed) return;
+  if (e.target.closest('.txt, .textLayer')) { const w = wordAt(e.clientX, e.clientY); if (w) return openWord(w); }
+  if (X.scan && e.target.closest('.sheet')) scanAt(e.clientX, e.clientY);
 });
 document.addEventListener('change', e => {
   const t = e.target, g = t.dataset.g, o = t.dataset.o; if (!ready) return;
@@ -693,7 +753,7 @@ hot?.snapshot?.(() => ({ R, F, x: X && { t: X.t, id: X.id, p: X.p, ans: X.ans, f
 function start() {
   if (back?.R) { R = back.R; Object.assign(F, back.F); }
   if (!D.state.has('game')) { const g = game(); save('state', 'game', { lv: g.lv, b: g.b.filter(x => x.ok).map(x => x.id) }); }
-  render(); pushSync();
+  render(); pushSync(); backfill();
   const x = back?.x;
   if (x) { if (x.t === 'mus') openMus(x.p); else if (x.t === 'text') { openText(x.id); if (X) { X.ans = x.ans || {}; X.fin = x.fin; drawT(); } } else openBook(x.id); }
   if (back?.dl && !['jump', 'toc'].includes(back.dl)) try { show(back.dl, back.A); back.f?.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; }); } catch { dl = null; }

@@ -1,5 +1,5 @@
 // Raise V whenever vendor/, fonts/, icons/ or quran.json change.
-const V = 'raff-3';
+const V = 'raff-4';
 const FILES = [
   "./",
   "index.html",
@@ -27,13 +27,13 @@ const FILES = [
   "icons/512.png"
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('raff-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('raff-') && x !== V && x !== 'raff-ocr').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const fixed = /\/(vendor|fonts|icons)\/|quran\.json$/.test(u.pathname);
-  const net = () => fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(V).then(c => c.put(e.request, k)); } return r; });
-  e.respondWith(caches.open(V).then(async c => {
+  const net = () => fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(u.pathname.includes('/vendor/ocr/') ? 'raff-ocr' : V).then(c => c.put(e.request, k)); } return r; });
+  e.respondWith(caches.open(u.pathname.includes('/vendor/ocr/') ? 'raff-ocr' : V).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     if (fixed && hit) return hit;
     return net().catch(() => hit || c.match('index.html'));
