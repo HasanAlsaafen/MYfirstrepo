@@ -322,7 +322,7 @@ const V = {
       : q.t === 'type' ? `<p class="mut">اكتب الكلمة الإنجليزية</p><p style="font-size:22px;font-weight:500">${esc(w.m)}</p>${gap.includes('_____') ? `<p class="en" style="text-align:center;font-size:18px">${gap}</p>` : ''}${done ? '' : `<form data-f="typed" style="width:100%;display:grid;gap:10px"><input id="ty" name="v" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="الكلمة الإنجليزية" placeholder="${esc(w.w[0])}…" required><button class="pri" type="submit">تحقّق</button><button type="button" data-a="giveup">لا أتذكرها</button></form>`}`
       : `<p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div><p class="en" style="text-align:center">${esc(w.c || '')}</p>${done ? '' : '<div class="row"><button style="background:var(--bg)" data-a="self" data-v="0">لم أتذكرها</button><button class="pri" data-a="self" data-v="1">تذكرتها</button></div>'}`;
     return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="en">إنهاء</button><span class="mut">المتبقي: ${due().length}</span></div>
-    <section class="empty card">${ask}${done ? `<p style="font-size:20px;font-weight:700" class="${q.res ? '' : 'dan'}">${q.res ? 'صحيح' : 'تحتاج إلى مراجعة أخرى'}</p>${q.t === 'pick' ? '' : `<p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div><p>${esc(w.m || 'لم تُسجّل معنى لهذه الكلمة')}</p>`}${w.en ? `<p class="en mut">${esc(w.en)}</p>` : ''}<button class="pri" data-a="nextq" id="nx">التالي</button>` : ''}</section></div>`;
+    <section class="empty card">${ask}${done ? `<p style="font-size:20px;font-weight:700" class="${q.res ? '' : 'dan'}">${q.res ? 'صحيح' : 'تحتاج إلى مراجعة أخرى'}</p>${q.t === 'pick' ? '' : `<p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div><p>${esc(w.m || 'لم تُسجّل معنى لهذه الكلمة')}</p>`}${w.ct ? `<p>${esc(w.ct)}</p>` : ''}${w.en ? `<p class="en mut">${esc(w.en)}</p>` : ''}<button class="pri" data-a="nextq" id="nx">التالي</button>` : ''}</section></div>`;
   },
   set() {
     const s = set(), sw = (id, t, d, on) => `<label class="opt"><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" id="${id}" data-o="${id.slice(2)}" ${on ? 'checked' : ''}></label>`;
@@ -332,9 +332,9 @@ const V = {
     <section><h2>الأهداف اليومية</h2>${nm('gb', 'صفحات الكتب', 500)}${nm('gq', 'صفحات القرآن', 604)}${nm('ge', 'دقائق القراءة بالإنجليزية', 600)}${nm('nw', 'كلمات C1 الجديدة', 30)}</section>
     <section><h2 style="margin-bottom:8px">التذكيرات</h2>${remindH()}</section>
     <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}</section>
-    <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. المعنى العربي يأتي من قاموس داخل التطبيق.', ui.dict !== false)}</section>
+    <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>
     <section><h2>بياناتي</h2><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>
-    <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، وترجمة الجمل من MyMemory.</p></section></div>`;
+    <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section></div>`;
   }
 };
 const GEAR = `<button class="gear" data-a="go" data-v="set" aria-label="الإعدادات">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>')}</button>`;
@@ -368,9 +368,48 @@ function answer(ok) {
   save('words', w.id, { ...w, box: b, due: dayKey(plus(ok ? [1, 1, 3, 7, 14, 30, 60][b] : 1)) }); log('w', 1); render(); $('#nx')?.focus({ preventScroll: true });
 }
 // Definition from Wiktionary and a machine translation, only for a word the reader taps.
-async function translate(q) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
-  try { const j = await (await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q.slice(0, 480))}&langpair=en|ar`, { signal: c.signal })).json(), s = String(j.responseData?.translatedText || ''); return +j.responseStatus === 200 && /[\u0621-\u064a]/.test(s) ? s : ''; } finally { clearTimeout(t); }
+// Mozilla's Firefox Translations model, run on this device by the Bergamot engine.
+// Nothing is sent anywhere; the files are downloaded once, when the reader asks.
+const MT = 'vendor/mt/'; let mt = null, mtIdle = 0, mtPart = null;
+const mtOn = () => !!ls('raff-mt');
+async function grab(name, size, seen) {
+  const r = await fetch(MT + name); if (!r.ok) throw Error('mt');
+  const rs = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rs.read(); if (done) break; parts.push(value); seen(value.length); }
+  let b = new Blob(parts); const h = new Uint8Array(await b.slice(0, 2).arrayBuffer());
+  if (h[0] === 31 && h[1] === 139) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
+  if (b.size !== size) throw Error('mt size'); return b.arrayBuffer();
+}
+function mtStart() {
+  if (mt) return mt;
+  let n = 0; const seen = k => { n += k; mtPart?.(Math.min(99, Math.round(n / 25.6e6 * 100))); };
+  mt = (async () => {
+    const [model, shortlist, vocab] = await Promise.all([grab('model.bin.gz', 31561787, seen), grab('lex.bin.gz', 3139692, seen), grab('vocab.spm.gz', 863591, seen)]);
+    const w = new Worker(MT + 'translator-worker.js'), wait = new Map(); let id = 0;
+    const fail = e => { wait.forEach(p => p[1](e)); wait.clear(); mt = null; w.terminate(); };
+    w.onmessage = ({ data }) => { const p = wait.get(data.id); wait.delete(data.id); if (p) data.error ? p[1](Error(data.error.message)) : p[0](data.result); }; w.onerror = fail;
+    const call = (name, args, move = []) => new Promise((ok, no) => { wait.set(++id, [ok, no]); w.postMessage({ id, name, args }, move); });
+    try { await call('initialize', [{}]); await call('loadTranslationModel', [{ from: 'en', to: 'ar' }, { model, shortlist, vocabs: [vocab] }], [model, shortlist, vocab]); } catch (e) { fail(e); throw e; }
+    return { run: texts => call('translate', [{ models: [{ from: 'en', to: 'ar' }], texts }]).then(r => r.map(x => x.target.text)), stop: () => fail(Error('idle')) };
+  })().catch(e => { mt = null; throw e; });
+  return mt;
+}
+async function toAr(texts) {
+  const e = await mtStart(); clearTimeout(mtIdle); mtIdle = setTimeout(() => e.stop(), 240000);
+  return (await e.run(texts)).map(t => t.replace(/\s+([،.؛:؟!])/g, '$1'));
+}
+const FUNC = new Set('و في من إلى على عن أن إن إلا التي الذي الذين هو هي وهو وهي قد لقد مع كما ثم أو هذا هذه ذلك تلك كان كانت يكون'.split(' '));
+const bareAr = s => s.replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا');
+// The translated sentence, plus the piece of it that stands for the tapped word.
+async function inContext(a) {
+  const c = a.c && rx(a.w).test(a.c) ? a.c : '', [h, one0] = await toAr([{ text: c ? esc(c).replace(rx(esc(a.w)), m => `<b>${m}</b>`) : a.w, html: !!c }, { text: a.w, html: false }]);
+  const trim = s => { const w = s.replace(/[^\u0621-\u0652\u0670 ]/g, ' ').split(/\s+/).filter(Boolean); while (w.length && FUNC.has(w[0])) w.shift(); while (w.length && FUNC.has(w[w.length - 1])) w.pop(); return w.join(' ').replace(/^وال/, 'ال'); };
+  const alone = trim(one0); if (!c) return { m: alone, ct: '' };
+  const d = new DOMParser().parseFromString(h, 'text/html'), seg = [...d.querySelectorAll('b')].map(b => trim(b.textContent)).filter(Boolean), known = bareAr(alone + ' ' + await local(a.w)).split(/[ ،]+/).map(w => w.replace(/^(ال|ي|ت)/, '')).filter(w => w.length > 2);
+  const m = seg.length > 1 ? seg.find(s => known.some(k => bareAr(s).includes(k.slice(0, 4)))) || seg.sort((x, y) => y.length - x.length)[0] : seg[0];
+  const ct = d.body.textContent.trim(); let out = m && m.split(' ').length < 6 ? m : alone;
+  // Keep the negation of words like "unpredictable" when Arabic puts it in a separate word.
+  if (out === m && /^(un|in|im|il|ir|dis|non)|less$/i.test(a.w)) { const n = ct.slice(0, ct.indexOf(m)).trim().split(/\s+/).pop()?.replace(/^[وف](?=لا$|غير$|عدم$|لم$|لن$|ليس)/, ''); if (/^(لا|غير|عدم|لم|لن|ليس|ليست)$/.test(n || '')) out = n + ' ' + m; }
+  return { m: out, ct };
 }
 // Built-in English to Arabic dictionary (FreeDict), works offline.
 let enar = null;
@@ -385,30 +424,32 @@ async function lookup(w) {
   const c = ls('raff-dict') || {}, k = w.toLowerCase(), loc = await local(k); if (c[k]) return { ...c[k], ar: loc || c[k].ar };
   if (ui.dict === false) return { ph: '', en: '', ar: loc };
   const get = async u => { const a = new AbortController(), t = setTimeout(() => a.abort(), 9000); try { return await (await fetch(u, { signal: a.signal })).json(); } finally { clearTimeout(t); } };
-  const [d, m] = await Promise.allSettled([get('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(k)), loc ? null : get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(k)}&langpair=en|ar`)]);
-  const e = Array.isArray(d.value) ? d.value[0] : null, x = e?.meanings?.[0], df = x?.definitions?.[0]?.definition, tr = String(m.value?.responseData?.translatedText || '');
-  const r = { ph: String(e?.phonetic || e?.phonetics?.find(p => p.text)?.text || ''), en: df ? `${x.partOfSpeech}: ${df}`.slice(0, 300) : '', ar: loc || (+m.value?.responseStatus === 200 && /[\u0621-\u064a]/.test(tr) ? tr.slice(0, 120) : '') };
-  if (r.en && r.ar) { const ks = Object.keys(c); if (ks.length > 400) delete c[ks[0]]; c[k] = r; ls('raff-dict', c); }
+  const [d] = await Promise.allSettled([get('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(k))]);
+  const e = Array.isArray(d.value) ? d.value[0] : null, x = e?.meanings?.[0], df = x?.definitions?.[0]?.definition;
+  const r = { ph: String(e?.phonetic || e?.phonetics?.find(p => p.text)?.text || ''), en: df ? `${x.partOfSpeech}: ${df}`.slice(0, 300) : '', ar: loc };
+  if (r.en) { const ks = Object.keys(c); if (ks.length > 400) delete c[ks[0]]; c[k] = r; ls('raff-dict', c); }
   return r;
 }
 // Words saved before their meaning arrived (slow or no connection) get it later.
 const tried = new Set();
 async function backfill() {
   for (const w of words().filter(w => !w.m && !tried.has(w.id)).slice(0, 10)) {
-    tried.add(w.id); const r = await lookup(w.w), n = one('words', w.id); if (n && !n.m && (r.ar || r.en)) save('words', w.id, { ...n, m: r.ar, en: n.en || r.en, ph: n.ph || r.ph });
+    tried.add(w.id); const r = await lookup(w.w), ctx = mtOn() ? await inContext(w).catch(() => null) : null, n = one('words', w.id); if (n && !n.m && (ctx?.m || r.ar || r.en)) save('words', w.id, { ...n, m: ctx?.m || r.ar, ct: n.ct || ctx?.ct || '', en: n.en || r.en, ph: n.ph || r.ph });
   }
 }
 addEventListener('online', () => { tried.clear(); backfill(); });
 async function fillWord(a) {
-  if (a.m && a.en) return;
-  const put = (t, note) => { const f = $('#f-m'); if (t && !f.value.trim()) { f.value = t; $('#aim').textContent = note; } }, same = () => A === a && dl === 'word';
-  $('#aim').textContent = 'جارٍ البحث عن المعنى…';
-  const l = await local(a.w); if (!same()) return;
-  put(l, 'من القاموس المدمج. عدّل المعنى إن لم يناسب الجملة.'); if ($('#f-m').value.trim() && !l) $('#aim').textContent = '';
-  const r = await lookup(a.w); if (!same()) return;
-  a.en ||= r.en; a.ph ||= r.ph; $('#wen').textContent = a.en || ''; $('#wph').textContent = a.ph || '';
-  put(r.ar, 'ترجمة آلية، راجعها قبل الحفظ.');
-  if (!$('#f-m').value.trim()) $('#aim').textContent = 'لم نجد ترجمة لهذه الكلمة. اكتب المعنى بنفسك.'; else if ($('#aim').textContent.startsWith('جارٍ')) $('#aim').textContent = '';
+  const f = $('#f-m'), same = () => A === a && dl === 'word', say1 = t => { $('#aim').textContent = t; }; let auto = '';
+  const put = (t, n) => { if (t && (!f.value.trim() || f.value === auto)) { f.value = auto = t; say1(n); } };
+  const dict = local(a.w).then(l => { if (!same()) return; if (l) { $('#wdc').textContent = 'من القاموس: ' + l; $('#wdc').hidden = false; } if (!mtOn()) put(l, 'عدّل المعنى إن لم يناسب الجملة.'); return l; });
+  lookup(a.w).then(r => { if (!same()) return; a.en ||= r.en; a.ph ||= r.ph; $('#wen').textContent = a.en || ''; $('#wph').textContent = a.ph || ''; });
+  if (!mtOn()) { const l = await dict; if (same() && !l && !f.value.trim()) say1('لم نجد هذه الكلمة في القاموس. اكتب معناها، أو نزّل المترجم.'); return; }
+  if (!f.value.trim()) say1('جارٍ الترجمة…');
+  try {
+    const r = await inContext(a); if (!same()) return;
+    if (r.ct) { a.ct = r.ct; const p = $('#ctr'); if (p) { p.textContent = r.ct; p.hidden = false; } }
+    put(r.m, a.c ? 'المعنى في هذه الجملة. عدّله إن لزم.' : 'راجع المعنى قبل الحفظ.'); if (!f.value.trim()) put(await dict, '');
+  } catch { const l = await dict; if (same()) { put(l, 'تعذّر تشغيل المترجم، وهذا معنى القاموس.'); if (!f.value.trim()) say1('تعذّرت الترجمة. اكتب المعنى بنفسك.'); } }
 }
 const quoteH = q => `<blockquote dir="auto">${esc(q.text)}<div class="row" style="font:14px Alexandria,sans-serif;direction:rtl"><span class="mut sp">${esc(one('books', q.book)?.title || 'كتاب محذوف')}${q.page ? `، صفحة ${num(q.page)}` : ''}</span><button data-a="copy" data-id="${esc(q.id)}">نسخ</button><button class="dan" data-a="delq" data-id="${esc(q.id)}">حذف</button></div></blockquote>`;
 const wordRows = (w, f) => w.filter(x => !f || (x.w + ' ' + (x.m || '')).toLowerCase().includes(f)).slice(0, 200).map(x => `<div class="wr"><button class="li" data-a="word" data-id="${esc(x.id)}"><div><b class="en">${esc(x.w)}</b><span class="mut">${esc(x.m || 'أضف المعنى')}${one('books', x.b) && R.v === 'words' ? `<br>${esc(one('books', x.b).title)}` : ''}</span></div><span class="dots" aria-label="الإتقان ${Math.min(5, x.box || 0)} من 5">${[1, 2, 3, 4, 5].map(i => `<i class="${(x.box || 0) >= i ? 'on' : ''}"></i>`).join('')}</span></button>${sayB(x.w)}</div>`).join('') || '<p style="padding:14px 0">لا توجد كلمة مطابقة.</p>';
@@ -439,7 +480,7 @@ function openRd(x, top, body, bot) {
   X = x; clock = { s: 0, en: x.en }; touched = Date.now(); skin(); rd.hidden = false;
   rd.innerHTML = `<div class="top"><button data-a="close">إغلاق</button><b dir="auto">${esc(top)}</b>${x.t !== 'pdf' ? '<button data-a="fs" data-v="-1" aria-label="تصغير الخط">أ−</button><button data-a="fs" data-v="1" aria-label="تكبير الخط">أ+</button>' : '<button data-a="zoom" data-v="-1" aria-label="تصغير">−</button><button data-a="zoom" data-v="1" aria-label="تكبير">+</button>'}<button data-a="night">ليلي</button></div><div class="pg" id="pg" tabindex="0">${body}</div><div class="bot" id="bot">${bot || ''}</div>`;
 }
-function closeRd() { hush(); keepPos(true); punch(); X?.doc?.destroy?.(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
+function closeRd() { $('#selbar').hidden = true; hush(); keepPos(true); punch(); X?.doc?.destroy?.(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
 async function openBook(id) {
   const b = one('books', id); if (!b) return;
   openRd({ t: b.kind, id, en: b.lang === 'en' }, b.title, '<p style="padding:30px;text-align:center">جارٍ فتح الكتاب…</p>');
@@ -463,11 +504,18 @@ async function drawPdf() {
     x.job = pg.render({ canvasContext: c.getContext('2d'), viewport: vp }); await x.job.promise;
     if (X !== x || x.tk !== tk) return;
     const wrap = document.createElement('div'), tl = document.createElement('div'), css = w / v1.width;
-    wrap.className = 'sheet'; wrap.style.width = w + 'px'; tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', css); wrap.append(c, tl);
-    box.replaceChildren(wrap); box.scrollTop = 0; box.scrollLeft = (w - box.clientWidth) / 2; x.scan = false;
+    wrap.className = 'sheet'; wrap.style.width = w + 'px'; tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', css); const mk = document.createElement('div'); mk.className = 'marks'; wrap.append(c, mk, tl);
+    box.replaceChildren(wrap); box.scrollTop = 0; box.scrollLeft = (w - box.clientWidth) / 2; x.scan = false; x.tx = null;
     const tc = await pg.getTextContent(); if (X !== x || x.tk !== tk) return;
     x.scan = tc.items.reduce((n, i) => n + (i.str || '').trim().length, 0) < 15;
-    if (!x.scan) { await pdfjsLib.renderTextLayer({ textContentSource: tc, container: tl, viewport: pg.getViewport({ scale: css }) }).promise; if (X === x && x.tk === tk) markAll(); }
+    if (!x.scan) {
+      const vp1 = pg.getViewport({ scale: css }), divs = [];
+      x.tx = await layout(pg, tc, vp1); if (X !== x || x.tk !== tk) return; markAll();
+      await pdfjsLib.renderTextLayer({ textContentSource: tc, container: tl, viewport: vp1, textDivs: divs }).promise; if (X !== x || x.tk !== tk) return;
+      // Browsers measure substitute fonts differently, so each line is stretched to its real width.
+      const got = divs.map(d => d.isConnected ? d.getBoundingClientRect().width : 0);
+      divs.forEach((d, i) => { const want = (tc.items[i]?.width || 0) * css, t = d.style.transform; if (got[i] > 1 && want > 1 && !/rotate/.test(t)) d.style.transform = `scaleX(${(+(t.match(/scaleX\(([\d.]+)/)?.[1] || 1) * want / got[i]).toFixed(4)})`; });
+    }
     hint();
   } catch (e) { if (e?.name !== 'RenderingCancelledException' && X === x) $('#pg').textContent = 'تعذّر عرض هذه الصفحة.'; }
 }
@@ -579,11 +627,34 @@ const tidy = w => w.normalize('NFKC').replace(/’/g, "'").replace(/^['-]+|['-]+
 function wordAt(x, y) {
   let n, o; const r = document.caretRangeFromPoint?.(x, y);
   if (r) { n = r.startContainer; o = r.startOffset; } else { const p = document.caretPositionFromPoint?.(x, y); n = p?.offsetNode; o = p?.offset; }
-  const root = n?.nodeType === 3 && (n.parentElement.closest('.textLayer') || n.parentElement.closest('.txt p, .txt h2')); if (!root) return null;
+  const root = n?.nodeType === 3 && n.parentElement.closest('.txt p, .txt h2'); if (!root) return null;
   const g = document.createRange(); g.setStart(n, Math.max(0, o - 1)); g.setEnd(n, Math.min(n.length, o + 1));
   if (![...g.getClientRects()].some(b => x > b.left - 8 && x < b.right + 8 && y > b.top - 8 && y < b.bottom + 8)) return null;
-  const [s, at] = flat(root, n, o), L = /[A-Za-z'’\-\uFB00-\uFB06]/; let a = at, z = at; while (a > 0 && L.test(s[a - 1])) a--; while (z < s.length && L.test(s[z])) z++;
+  return pickWord(...flat(root, n, o));
+}
+function pickWord(s, at) {
+  const L = /[A-Za-z'’\-\uFB00-\uFB06]/; let a = at, z = at; while (a > 0 && L.test(s[a - 1])) a--; while (z < s.length && L.test(s[z])) z++;
   const w = tidy(s.slice(a, z)); return /[A-Za-z]{2}/.test(w) ? { w, c: sentence(s, a, z) } : null;
+}
+// Position of every character on a PDF page, from the widths stored in the book's own fonts.
+async function layout(pg, tc, vp) {
+  const W = {}, O = pdfjsLib.OPS, ops = await pg.getOperatorList(); let f = '';
+  ops.fnArray.forEach((fn, i) => { const g = ops.argsArray[i]; if (fn === O.setFont) f = g[0]; else if (fn === O.showText) for (const c of g[0]) if (c?.unicode && c.width) (W[f] ||= {})[c.unicode] = c.width; });
+  let s = ''; const box = [];
+  for (const it of tc.items) {
+    const t = pdfjsLib.Util.transform(vp.transform, it.transform), m = W[it.fontName] || {}, vs = Object.values(m), avg = vs.length ? vs.reduce((p, c) => p + c, 0) / vs.length : 500;
+    const ch = [...(it.str || '')], w = ch.map(c => m[c] ?? (c === ' ' ? 250 : avg)), sum = w.reduce((p, c) => p + c, 0), fs = Math.hypot(it.transform[0], it.transform[1]) || 1, h = Math.hypot(t[2], t[3]);
+    const real = it.width / fs * 1000, sp = ch.filter(c => c === ' ').length, gap = sp ? (real - sum) / sp : 0, just = sp && gap > -150 && gap < 600, k = just ? 1 : sum ? real / sum : 1, u = fs / 1000 * vp.scale, flat = Math.abs(t[1]) < Math.abs(t[0]) * .02 && it.dir !== 'rtl';
+    let x = t[4];
+    ch.forEach((c, i) => { const v = (w[i] * k + (just && c === ' ' ? gap : 0)) * u; for (let q = 0; q < c.length; q++) box.push(flat ? [x, t[5] - h * .8, x + v, t[5] + h * .24] : null); s += c; x += v; });
+    if (it.hasEOL) { if (/[a-z]-$/.test(s)) { s = s.slice(0, -1); box.pop(); } else { s += ' '; box.push(null); } }
+  }
+  return { s, box };
+}
+function tapPdf(cx, cy) {
+  const b = $('.sheet').getBoundingClientRect(), x = cx - b.left, y = cy - b.top, { s, box } = X.tx; let at = -1, best = 14;
+  box.forEach((r, i) => { if (!r || !/\S/.test(s[i])) return; const dx = Math.max(r[0] - x, 0, x - r[2]), dy = Math.max(r[1] - y, 0, y - r[3]), d = dx + dy * 1.5; if (d < best) { best = d; at = i; } });
+  return at < 0 ? null : pickWord(s, at);
 }
 // Scanned page: read the strip around the tap from the picture, on this device.
 let ocr = null;
@@ -610,11 +681,23 @@ function openWord(w) {
 function markAll() {
   const ws = words().map(w => w.w).filter(w => /^[A-Za-z' -]+$/.test(w)).sort((a, b) => b.length - a.length);
   const re = ws.length && new RegExp(`(?<![A-Za-z])(${ws.map(w => w.replace(/'/g, '&#39;')).join('|')})(?![A-Za-z])`, 'gi');
-  document.querySelectorAll('#pg .txt p, #pg .textLayer > span').forEach(e => { const t = e.textContent, h = re ? esc(t).replace(re, '<mark>$1</mark>') : esc(t); if (h.includes('<mark>') || e.querySelector('mark')) e.innerHTML = h; });
+  const mk = $('#pg .marks');
+  if (mk && X?.tx) {
+    const { s, box } = X.tx, out = [];
+    if (re) for (const m of s.matchAll(new RegExp(re.source.replace(/&#39;/g, "['’]"), 'gi'))) {
+      let c = null; for (let i = m.index; i < m.index + m[0].length; i++) { const b = box[i]; if (!b) continue; if (c && Math.abs(c[1] - b[1]) < 2 && b[0] >= c[0]) c[2] = b[2]; else out.push(c = [...b]); }
+    }
+    mk.innerHTML = out.map(b => `<i style="left:${b[0] - 1}px;top:${b[1]}px;width:${b[2] - b[0] + 2}px;height:${b[3] - b[1]}px"></i>`).join('');
+  }
+  document.querySelectorAll('#pg .txt p').forEach(e => { const t = e.textContent, h = re ? esc(t).replace(re, '<mark>$1</mark>') : esc(t); if (h.includes('<mark>') || e.querySelector('mark')) e.innerHTML = h; });
 }
 function hint() { if (ls('raff-hint') || one('books', X?.id)?.lang === 'ar') return; ls('raff-hint', 1); toast('المس أي كلمة إنجليزية ليظهر معناها وتحفظها'); }
 let sel = '';
-document.addEventListener('selectionchange', () => { const s = getSelection(); if (s && !s.isCollapsed && s.anchorNode?.parentElement?.closest?.('.txt, .textLayer')) sel = String(s).trim().slice(0, 2000); });
+let sbt = 0;
+document.addEventListener('selectionchange', () => {
+  const s = getSelection(), on = s && !s.isCollapsed && !!s.anchorNode?.parentElement?.closest?.('.txt, .textLayer'); if (on) sel = String(s).replace(/([a-z])-\s*\n\s*([a-z])/g, '$1$2').replace(/\s+/g, ' ').trim().slice(0, 2000);
+  clearTimeout(sbt); sbt = setTimeout(() => { $('#selbar').hidden = !(on && X && sel.length > 1 && !dlg.open); }, on ? 250 : 700);
+});
 const aiErr = e => ({ not_granted: 'لم يُسمح للتطبيق باستخدام Claude.', rate_limited: 'بلغت حدّ الاستخدام الآن. حاول لاحقاً.', session_expired: 'انتهت الجلسة. سجّل الدخول من جديد.' }[e?.code] || 'تعذّر الحصول على إجابة. حاول مرة أخرى.');
 const okQ = q => Array.isArray(q) ? q.filter(x => x && x.q && Array.isArray(x.o) && x.o.length > 1 && Number.isInteger(x.a) && x.a >= 0 && x.a < x.o.length).map(x => ({ q: String(x.q), o: x.o.map(String), a: x.a, why: String(x.why || '') })) : [];
 const QF = '"q":[4 objects {"q":"question in English","o":["4 options of similar length"],"a":index of the correct option, varied,"why":"one-sentence explanation in Arabic"}]';
@@ -624,7 +707,10 @@ const dlg = $('#dlg');
 const acts = (t, x = '') => `<div class="row"><button class="pri" type="submit">${t}</button><button type="button" class="sec" data-a="x">إلغاء</button>${x}</div>`;
 const stSel = v => `<label>الحالة<select id="f-st" name="status">${Object.entries(STAT).map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
 const bookF = b => `<label>العنوان<input id="f-t" name="title" required maxlength="200" value="${esc(b.title)}"></label><label>المؤلف<input id="f-a" name="author" maxlength="120" value="${esc(b.author)}"></label>${b.kind === 'paper' ? `<label>عدد الصفحات<input id="f-n" name="total" type="number" inputmode="numeric" min="1" max="20000" required value="${b.total || ''}"></label>` : ''}${stSel(b.status || 'read')}`;
+const canMt = 'DecompressionStream' in window && 'WebAssembly' in window;
+const MTB = '<div class="empty" style="padding:14px" id="mtb"><p>للترجمة حسب سياق الجملة، نزّل المترجم مرة واحدة (نحو 30 ميغابايت). يعمل بعدها دون إنترنت.</p><button type="button" class="pri" data-a="getmt">نزّل المترجم</button></div>';
 const G = {
+  sel: a => `<div class="g"><h2>ترجمة المحدد</h2><p class="en">${esc(a.t)}</p><p id="star" role="status" style="font-size:18px">${mtOn() ? 'جارٍ الترجمة…' : ''}</p>${mtOn() ? '' : canMt ? MTB : '<p>هذا المتصفح لا يدعم المترجم.</p>'}<div class="row"><button class="sec" data-a="dlg" data-v="quote">احفظه اقتباساً</button><button data-a="x">إغلاق</button></div></div>`,
   add: () => `<div class="g"><h2>أضف كتاباً</h2><button class="pri" data-a="pick">اختر ملفاً (PDF أو EPUB أو TXT)</button><button class="sec" data-a="dlg" data-v="paper">كتاب ورقي أتابع صفحاته</button><button data-a="x">إلغاء</button></div>`,
   paper: () => `<form data-f="paper"><h2>كتاب ورقي</h2>${bookF({ kind: 'paper' })}${acts('أضف إلى الرف')}</form>`,
   wait: a => `<div class="g"><h2>جارٍ تجهيز الكتاب</h2><p>${esc(a)}</p></div>`,
@@ -637,12 +723,12 @@ const G = {
   qpage: () => `<form data-f="qpage"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى 604<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="604" required></label>${acts('انتقل')}</form>`,
   toc: () => `<div class="g"><h2>الفهرس</h2><div>${X.ch.map((c, i) => `<button class="li" data-a="toc" data-i="${i}" ${i === X.c ? 'style="font-weight:700"' : ''}><div dir="auto">${esc(c.t)}</div></button>`).join('')}</div><button data-a="x">إغلاق</button></div>`,
   wipe: () => `<form data-f="wipe"><h2>مسح كل البيانات؟</h2><p>ستُحذف كتبك وتقدّمك وكلماتك واقتباساتك من هذا الجهاز نهائياً، ولا يمكن استعادتها إلا من نسخة احتياطية.</p>${acts('امسح نهائياً')}</form>`,
-  word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.c ? `<p class="en">${mark(a.c, a.w)}</p><p id="ctr" hidden></p><button type="button" class="sec" style="justify-self:start" data-a="trs">ترجم الجملة</button>` : ''}${one('books', a.b) ? `<p class="mut">من كتاب: ${esc(one('books', a.b).title)}${a.p ? `، صفحة ${num(a.p)}` : ''}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p><p class="en" id="wen">${esc(a.en)}</p>${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
+  word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.c ? `<p class="en">${mark(a.c, a.w)}</p><p id="ctr" ${a.ct ? '' : 'hidden'}>${esc(a.ct)}</p>` : ''}${one('books', a.b) ? `<p class="mut">من كتاب: ${esc(one('books', a.b).title)}${a.p ? `، صفحة ${num(a.p)}` : ''}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p>${mtOn() || !canMt ? '' : MTB}<p id="wdc" class="mut" hidden></p><p class="en" id="wen">${esc(a.en)}</p>${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
   addw: () => `<form data-f="addw"><h2>كلمة جديدة</h2><label>الكلمة بالإنجليزية<input id="f-w" name="w" class="en" autocapitalize="off" autocomplete="off" maxlength="60" pattern="[A-Za-z][A-Za-z' \\-]*" required></label>${acts('التالي')}</form>`,
   newtext: () => `<div class="g"><h2>نص جديد</h2>${sample ? `<form data-f="gen"><label>موضوع يكتبه لك Claude<input id="f-topic" name="topic" maxlength="120" required placeholder="مثال: cloud reliability"></label><label>المستوى<select id="f-lv" name="lv"><option>B2</option><option selected>C1</option></select></label><button class="pri" type="submit">أنشئ النص مع أسئلته</button><p id="aim" role="status" class="mut"></p></form>` : ''}<form data-f="paste"><label>أو الصق نصاً لديك<textarea id="f-body" name="body" class="en" maxlength="30000" required></textarea></label><label>العنوان<input id="f-tt" name="title" dir="auto" maxlength="120" required></label><div class="row"><button class="sec" type="submit">أضف النص</button><button type="button" data-a="x">إغلاق</button></div></form></div>`
 };
 let A = null;
-function show(n, a) { dl = n; A = a; dlg.innerHTML = G[n](a); if (!dlg.open) dlg.showModal(); if (n === 'word') fillWord(a); }
+function show(n, a) { dl = n; A = a; dlg.innerHTML = G[n](a); if (!dlg.open) dlg.showModal(); if (n === 'word') fillWord(a); if (n === 'sel' && mtOn()) toAr([{ text: a.t, html: false }]).then(([t]) => t, () => 'تعذّرت الترجمة. أعد المحاولة.').then(t => { if (A === a && $('#star')) $('#star').textContent = t; }); }
 const hide = () => { dl = null; dlg.close(); };
 dlg.addEventListener('close', () => { if (!dlg.open) dl = null; });
 
@@ -720,7 +806,12 @@ const ACT = {
   rev: () => { go('review'); }, addw: () => show('addw'), lvf: d => { F.lv = d.v; render(); }, say: d => say(d.w),
   opt(d) { const w = one('words', R.q.id); R.q.c = +d.i; answer(R.q.o[+d.i] === w.m); }, self: d => answer(!!+d.v), giveup: () => answer(false), nextq() { R.q = null; render(); $('#main').scrollTop = 0; $('#ty')?.focus(); },
   pk(d) { const w = PACK.find(x => x.w === d.w), p = pst(), n = p.day === dayKey() ? p.n : 0; if (+d.v) save('words', uid(), { w: w.w, m: w.m, c: w.c, en: '', box: 0, due: dayKey(plus(1)), at: Date.now() }); save('state', 'pack', { known: +d.v ? p.known : [...p.known, w.w], day: dayKey(), n: +d.v ? n + 1 : n }); if (+d.v) log('w', 1); render(); },
-  async trs(d, el) { const a = A, p = $('#ctr'); el.disabled = true; p.hidden = false; p.textContent = 'جارٍ الترجمة…'; const t = await translate(a.c).catch(() => ''); if (A !== a || !p.isConnected) return; p.textContent = t || 'تعذّرت الترجمة الآن. حاول لاحقاً.'; el.hidden = !!t; el.disabled = false; },
+  async getmt(d, el) {
+    const n = dl, w = A; el.disabled = true; mtPart = p => { if (el.isConnected) el.textContent = `جارٍ التنزيل ${p}%`; };
+    try { await mtStart(); ls('raff-mt', 1); toast('المترجم جاهز'); if (n && dl === n && A === w) { if (n === 'word') w.m = $('#f-m').value === '' ? '' : w.id ? $('#f-m').value : ''; show(n, w); } else if (!n && !X && R.v === 'set') render(); backfill(); }
+    catch { if (el.isConnected) { el.disabled = false; el.textContent = 'تعذّر التنزيل، أعد المحاولة'; } } finally { mtPart = null; }
+  },
+  trsel: () => { const t = sel; $('#selbar').hidden = true; getSelection().removeAllRanges(); show('sel', { t: t.slice(0, 1200) }); sel = t; }, qsel: () => { const t = sel; $('#selbar').hidden = true; getSelection().removeAllRanges(); sel = t; show('quote'); },
   fin() { const t = textOf(X.id), c = t.body.join(' ').split(/\s+/).length, v = Math.round(c / ((Date.now() - X.st) / 60000)); X.fin = true; if (v >= 40 && v <= 500) X.wpm = v; hush(); delete X.say; if (!t.q?.length) { save('prog', X.id, { at: Date.now(), ...(X.wpm && { wpm: X.wpm }) }); closeRd(); toast('سُجّل النص مقروءاً'); return; } drawT(); $('#qs').scrollIntoView({ block: 'start' }); },
   listen() { if (X.say === undefined) readFrom(0); else { delete X.say; X.tok = null; hush(); drawT(); } },
   word: d => show('word', one('words', d.id)), delw() { const w = one('words', A.id); save('words', w.id, null); hide(); if (!X) render(); else markAll(); toast('حُذفت الكلمة', 'تراجع', () => { save('words', w.id, w); if (!X) render(); }); },
@@ -742,7 +833,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (b) { if (ready && !b.disabled) ACT[b.dataset.a](b.dataset, b); return; }
   if (!X || !getSelection().isCollapsed) return;
-  if (e.target.closest('.txt, .textLayer')) { const w = wordAt(e.clientX, e.clientY); if (w) return openWord(w); }
+  if (X.tx && e.target.closest('.sheet')) { const w = tapPdf(e.clientX, e.clientY); if (w) openWord(w); return; }
+  if (e.target.closest('.txt')) { const w = wordAt(e.clientX, e.clientY); if (w) return openWord(w); }
   if (X.scan && e.target.closest('.sheet')) scanAt(e.clientX, e.clientY);
 });
 document.addEventListener('change', e => {

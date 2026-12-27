@@ -1,5 +1,5 @@
 // Raise V whenever vendor/, fonts/, icons/ or quran.json change.
-const V = 'raff-5';
+const V = 'raff-6';
 const FILES = [
   "./",
   "index.html",
@@ -33,8 +33,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const fixed = /\/(vendor|fonts|icons)\/|quran\.json$/.test(u.pathname);
-  const net = () => fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(u.pathname.includes('/vendor/ocr/') ? 'raff-ocr' : V).then(c => c.put(e.request, k)); } return r; });
-  e.respondWith(caches.open(u.pathname.includes('/vendor/ocr/') ? 'raff-ocr' : V).then(async c => {
+  const net = () => fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(/\/vendor\/(ocr|mt)\//.test(u.pathname) ? 'raff-ocr' : V).then(c => c.put(e.request, k)); } return r; });
+  e.respondWith(caches.open(/\/vendor\/(ocr|mt)\//.test(u.pathname) ? 'raff-ocr' : V).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     if (fixed && hit) return hit;
     return net().catch(() => hit || c.match('index.html'));

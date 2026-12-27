@@ -2,7 +2,7 @@
 
 تطبيق قراءة شخصي (PWA) يعمل دون إنترنت: قارئ PDF وEPUB وTXT، وورد القرآن ومتابعة الختمة، ونصوص إنجليزية مع حفظ الكلمات ومراجعتها.
 
-HTML وCSS وJavaScript دون build step. تُحفظ البيانات في المتصفح (`localStorage` و`IndexedDB`) ولا تُرسل إلى أي خادم. عند تفعيل التذكيرات فقط، يُرسل عنوان الإشعارات والمواعيد وطول السلسلة إلى خادم `push`. وعند تفعيل جلب المعاني، تُرسل الكلمة التي تلمسها إلى dictionaryapi.dev وMyMemory.
+HTML وCSS وJavaScript دون build step. تُحفظ البيانات في المتصفح (`localStorage` و`IndexedDB`) ولا تُرسل إلى أي خادم. عند تفعيل التذكيرات فقط، يُرسل عنوان الإشعارات والمواعيد وطول السلسلة إلى خادم `push`. وعند تفعيل جلب المعاني، تُرسل الكلمة التي تلمسها إلى dictionaryapi.dev.
 
 ## التشغيل محلياً
 
@@ -24,5 +24,6 @@ python3 -m http.server 8000
 - نص القرآن: [quran-json](https://github.com/risan/quran-json) (CC BY 4.0)، مع تحويل رموز التنوين المتتابع إلى Unicode القياسي
 - ترقيم الصفحات والأجزاء: quran-meta (MIT)
 - القاموس الإنجليزي العربي `vendor/enar.json`: مشتق من [FreeDict eng-ara](https://github.com/freedict/fd-dictionaries) وArabeyes، رخصة GPL 2 أو أحدث (`vendor/enar-COPYING.txt`)
+- المترجم `vendor/mt`: نموذج [Firefox Translations](https://github.com/mozilla/firefox-translations-models) إنجليزي عربي (MPL 2.0) بمحرك bergamot-translator (MPL 2.0)، يعمل على الجهاز
 - PDF.js (Apache 2.0) وJSZip (MIT) وTesseract.js (Apache 2.0) لقراءة الكلمات من الكتب المصوّرة
 - الخطوط: Alexandria وNoto Naskh Arabic وLiterata وAmiri Quran (SIL OFL 1.1)
