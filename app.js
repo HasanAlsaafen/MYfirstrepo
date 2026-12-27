@@ -332,9 +332,9 @@ const V = {
     <section><h2>الأهداف اليومية</h2>${nm('gb', 'صفحات الكتب', 500)}${nm('gq', 'صفحات القرآن', 604)}${nm('ge', 'دقائق القراءة بالإنجليزية', 600)}${nm('nw', 'كلمات C1 الجديدة', 30)}</section>
     <section><h2 style="margin-bottom:8px">التذكيرات</h2>${remindH()}</section>
     <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}</section>
-    <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'جلب المعاني تلقائياً', 'تُرسل الكلمة التي تلمسها إلى قاموس وخدمة ترجمة على الإنترنت، وكذلك الجملة إن طلبت ترجمتها.', ui.dict !== false)}</section>
+    <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. المعنى العربي يأتي من قاموس داخل التطبيق.', ui.dict !== false)}</section>
     <section><h2>بياناتي</h2><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>
-    <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والترجمة من MyMemory.</p></section></div>`;
+    <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، وترجمة الجمل من MyMemory.</p></section></div>`;
   }
 };
 const GEAR = `<button class="gear" data-a="go" data-v="set" aria-label="الإعدادات">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>')}</button>`;
@@ -372,31 +372,43 @@ async function translate(q) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 12000);
   try { const j = await (await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q.slice(0, 480))}&langpair=en|ar`, { signal: c.signal })).json(), s = String(j.responseData?.translatedText || ''); return +j.responseStatus === 200 && /[\u0621-\u064a]/.test(s) ? s : ''; } finally { clearTimeout(t); }
 }
+// Built-in English to Arabic dictionary (FreeDict), works offline.
+let enar = null;
+const loadDict = () => enar ||= fetch('vendor/enar.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { enar = null; return {}; });
+async function local(w) {
+  const d = await loadDict(), k = w.toLowerCase(), get = x => Object.hasOwn(d, x) ? d[x] : '';
+  const t = [k, k.replace(/ies$/, 'y'), k.replace(/e?s$/, ''), k.replace(/s$/, ''), k.replace(/ied$/, 'y'), k.replace(/ed$/, ''), k.replace(/d$/, ''), k.replace(/ing$/, ''), k.replace(/ing$/, 'e'), k.replace(/(.)\1(ing|ed)$/, '$1'), k.replace(/ly$/, '')];
+  for (const x of t) if (x.length > 1 && get(x)) return get(x);
+  return '';
+}
 async function lookup(w) {
-  const c = ls('raff-dict') || {}, k = w.toLowerCase(); if (c[k]) return c[k];
+  const c = ls('raff-dict') || {}, k = w.toLowerCase(), loc = await local(k); if (c[k]) return { ...c[k], ar: loc || c[k].ar };
+  if (ui.dict === false) return { ph: '', en: '', ar: loc };
   const get = async u => { const a = new AbortController(), t = setTimeout(() => a.abort(), 9000); try { return await (await fetch(u, { signal: a.signal })).json(); } finally { clearTimeout(t); } };
-  const [d, m] = await Promise.allSettled([get('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(k)), get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(k)}&langpair=en|ar`)]);
+  const [d, m] = await Promise.allSettled([get('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(k)), loc ? null : get(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(k)}&langpair=en|ar`)]);
   const e = Array.isArray(d.value) ? d.value[0] : null, x = e?.meanings?.[0], df = x?.definitions?.[0]?.definition, tr = String(m.value?.responseData?.translatedText || '');
-  const r = { ph: String(e?.phonetic || e?.phonetics?.find(p => p.text)?.text || ''), en: df ? `${x.partOfSpeech}: ${df}`.slice(0, 300) : '', ar: +m.value?.responseStatus === 200 && /[\u0621-\u064a]/.test(tr) ? tr.slice(0, 120) : '' };
+  const r = { ph: String(e?.phonetic || e?.phonetics?.find(p => p.text)?.text || ''), en: df ? `${x.partOfSpeech}: ${df}`.slice(0, 300) : '', ar: loc || (+m.value?.responseStatus === 200 && /[\u0621-\u064a]/.test(tr) ? tr.slice(0, 120) : '') };
   if (r.en && r.ar) { const ks = Object.keys(c); if (ks.length > 400) delete c[ks[0]]; c[k] = r; ls('raff-dict', c); }
   return r;
 }
 // Words saved before their meaning arrived (slow or no connection) get it later.
 const tried = new Set();
 async function backfill() {
-  if (ui.dict === false || navigator.onLine === false) return;
   for (const w of words().filter(w => !w.m && !tried.has(w.id)).slice(0, 10)) {
     tried.add(w.id); const r = await lookup(w.w), n = one('words', w.id); if (n && !n.m && (r.ar || r.en)) save('words', w.id, { ...n, m: r.ar, en: n.en || r.en, ph: n.ph || r.ph });
   }
 }
 addEventListener('online', () => { tried.clear(); backfill(); });
 async function fillWord(a) {
-  if (ui.dict === false || (a.m && a.en)) return;
+  if (a.m && a.en) return;
+  const put = (t, note) => { const f = $('#f-m'); if (t && !f.value.trim()) { f.value = t; $('#aim').textContent = note; } }, same = () => A === a && dl === 'word';
   $('#aim').textContent = 'جارٍ البحث عن المعنى…';
-  const r = await lookup(a.w); if (A !== a || dl !== 'word') return;
+  const l = await local(a.w); if (!same()) return;
+  put(l, 'من القاموس المدمج. عدّل المعنى إن لم يناسب الجملة.'); if ($('#f-m').value.trim() && !l) $('#aim').textContent = '';
+  const r = await lookup(a.w); if (!same()) return;
   a.en ||= r.en; a.ph ||= r.ph; $('#wen').textContent = a.en || ''; $('#wph').textContent = a.ph || '';
-  const f = $('#f-m'), put = r.ar && !f.value.trim(); if (put) f.value = r.ar;
-  $('#aim').textContent = put ? 'ترجمة آلية، راجعها قبل الحفظ.' : f.value.trim() ? '' : 'لم تتوفر ترجمة الآن. اكتب المعنى بنفسك.';
+  put(r.ar, 'ترجمة آلية، راجعها قبل الحفظ.');
+  if (!$('#f-m').value.trim()) $('#aim').textContent = 'لم نجد ترجمة لهذه الكلمة. اكتب المعنى بنفسك.'; else if ($('#aim').textContent.startsWith('جارٍ')) $('#aim').textContent = '';
 }
 const quoteH = q => `<blockquote dir="auto">${esc(q.text)}<div class="row" style="font:14px Alexandria,sans-serif;direction:rtl"><span class="mut sp">${esc(one('books', q.book)?.title || 'كتاب محذوف')}${q.page ? `، صفحة ${num(q.page)}` : ''}</span><button data-a="copy" data-id="${esc(q.id)}">نسخ</button><button class="dan" data-a="delq" data-id="${esc(q.id)}">حذف</button></div></blockquote>`;
 const wordRows = (w, f) => w.filter(x => !f || (x.w + ' ' + (x.m || '')).toLowerCase().includes(f)).slice(0, 200).map(x => `<div class="wr"><button class="li" data-a="word" data-id="${esc(x.id)}"><div><b class="en">${esc(x.w)}</b><span class="mut">${esc(x.m || 'أضف المعنى')}${one('books', x.b) && R.v === 'words' ? `<br>${esc(one('books', x.b).title)}` : ''}</span></div><span class="dots" aria-label="الإتقان ${Math.min(5, x.box || 0)} من 5">${[1, 2, 3, 4, 5].map(i => `<i class="${(x.box || 0) >= i ? 'on' : ''}"></i>`).join('')}</span></button>${sayB(x.w)}</div>`).join('') || '<p style="padding:14px 0">لا توجد كلمة مطابقة.</p>';
