@@ -373,22 +373,22 @@ function answer(ok) {
 const MT = 'vendor/mt/'; let mt = null, mtIdle = 0, mtPart = null;
 const mtOn = () => !!ls('raff-mt');
 async function grab(name, size, seen) {
-  const r = await fetch(MT + name); if (!r.ok) throw Error('mt');
+  let r; try { r = await fetch(MT + name); } catch (e) { throw Error(name + ': ' + e.message); } if (!r.ok) throw Error(name + ': ' + r.status);
   const rs = r.body.getReader(), parts = []; for (;;) { const { done, value } = await rs.read(); if (done) break; parts.push(value); seen(value.length); }
   let b = new Blob(parts); const h = new Uint8Array(await b.slice(0, 2).arrayBuffer());
   if (h[0] === 31 && h[1] === 139) b = await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
-  if (b.size !== size) throw Error('mt size'); return b.arrayBuffer();
+  if (b.size !== size) throw Error(name + ': size ' + b.size); return b.arrayBuffer();
 }
 function mtStart() {
   if (mt) return mt;
-  let n = 0; const seen = k => { n += k; mtPart?.(Math.min(99, Math.round(n / 25.6e6 * 100))); };
+  let n = 0; const seen = k => { n += k; mtPart?.(Math.min(99, Math.round(n / 30.05e6 * 100))); };
   mt = (async () => {
-    const [model, shortlist, vocab] = await Promise.all([grab('model.bin.gz', 31561787, seen), grab('lex.bin.gz', 3139692, seen), grab('vocab.spm.gz', 863591, seen)]);
-    const w = new Worker(MT + 'worker-2.js'), wait = new Map(); let id = 0;
+    const [wasm, model, shortlist, vocab] = await Promise.all([grab('bergamot-translator-worker.wasm', 5174294, seen), grab('model.bin.gz', 31561787, seen), grab('lex.bin.gz', 3139692, seen), grab('vocab.spm.gz', 863591, seen)]);
+    const w = new Worker(MT + 'worker-3.js'), wait = new Map(); let id = 0;
     const fail = e => { wait.forEach(p => p[1](e)); wait.clear(); mt = null; w.terminate(); };
-    w.onmessage = ({ data }) => { const p = wait.get(data.id); wait.delete(data.id); if (p) data.error ? p[1](Error(data.error.message)) : p[0](data.result); }; w.onerror = fail;
+    w.onmessage = ({ data }) => { const p = wait.get(data.id); wait.delete(data.id); if (p) data.error ? p[1](Error(data.error.message)) : p[0](data.result); }; w.onerror = e => fail(Error('worker: ' + (e.message || 'load')));
     const call = (name, args, move = []) => new Promise((ok, no) => { wait.set(++id, [ok, no]); w.postMessage({ id, name, args }, move); });
-    try { await call('initialize', [{}]); await call('loadTranslationModel', [{ from: 'en', to: 'ar' }, { model, shortlist, vocabs: [vocab] }], [model, shortlist, vocab]); } catch (e) { fail(e); throw e; }
+    try { await call('initialize', [{ wasm }], [wasm]); await call('loadTranslationModel', [{ from: 'en', to: 'ar' }, { model, shortlist, vocabs: [vocab] }], [model, shortlist, vocab]); } catch (e) { fail(e); throw e; }
     return { run: texts => call('translate', [{ models: [{ from: 'en', to: 'ar' }], texts }]).then(r => r.map(x => x.target.text)), stop: () => fail(Error('idle')) };
   })().catch(e => { mt = null; throw e; });
   return mt;
