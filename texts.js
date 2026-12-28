@@ -213,3 +213,373 @@ TEXTS.push(
     { q: 'Speakers are usually most nervous at the beginning.', o: TF, a: 0, why: 'يقول النص إن التوتر في هذه المرحلة يبلغ ذروته.' },
     { q: 'A pause before speaking', o: ['makes the audience impatient.', 'shows that the speaker forgot the text.', 'should last at least ten seconds.', 'makes the speaker seem confident.'], a: 3, why: 'الصمت القصير غير مريح للمتحدث، لكنه يوحي بالثقة للآخرين.' }] }
 );
+
+// Phrasal verbs: base form | Arabic meaning
+const PHRASAL = Object.fromEntries(`account for|يفسّر، يشكّل نسبة من
+act on|يتصرف بناءً على
+act up|يتعطل، يسيء التصرف
+add up|يبدو منطقياً، يتراكم
+aim at|يستهدف
+back down|يتراجع عن موقفه
+back off|يبتعد، يتراجع
+back up|يدعم، ينسخ احتياطياً
+bear out|يؤكد صحة
+bear with|يصبر على
+blow over|يهدأ، ينقضي
+blow up|ينفجر، يضخّم
+boil down to|يتلخص في
+break away|ينفصل عن
+break down|يتعطل، ينهار، يحلّل إلى أجزاء
+break in|يقتحم، يقاطع
+break into|يقتحم
+break off|يقطع، ينهي فجأة
+break out|يندلع، يتفشى
+break through|يخترق، يتجاوز
+break up|ينفصل، يتفكك
+bring about|يُحدث، يتسبب في
+bring back|يعيد، يذكّر بـ
+bring down|يخفض، يُسقط
+bring forward|يقدّم موعداً
+bring in|يُدخل، يستحدث
+bring on|يسبب
+bring out|يُظهر، يُصدر
+bring up|يربّي، يطرح موضوعاً
+brush off|يتجاهل
+brush up on|يراجع ليستعيد مهارته
+build up|يتراكم، يبني تدريجياً
+burn out|يُنهَك، ينطفئ
+call for|يتطلب، يدعو إلى
+call off|يلغي
+call on|يناشد، يزور
+call up|يتصل بـ، يستدعي
+calm down|يهدأ، يهدّئ
+care for|يعتني بـ
+carry off|ينجح في أمر صعب
+carry on|يستمر، يواصل
+carry out|ينفّذ، يُجري
+carry over|يرحّل، يمتد إلى
+catch on|ينتشر، يفهم
+catch up|يلحق بـ، يعوّض ما فاته
+check in|يسجّل الوصول
+check out|يتفحص، يغادر الفندق
+cheer up|يبتهج، يُبهج
+clear up|يوضّح، يرتّب، يصحو الجو
+close down|يغلق نهائياً
+come about|يحدث
+come across|يصادف، يعطي انطباعاً
+come along|يرافق، يتقدم
+come apart|يتفكك
+come around|يغيّر رأيه، يستعيد وعيه
+come back|يعود
+come by|يحصل على
+come down to|يتوقف على، يتلخص في
+come down with|يُصاب بمرض
+come forward|يتقدّم لتقديم المساعدة أو المعلومات
+come from|ينحدر من، ينشأ عن
+come into|يرث، يدخل في
+come off|ينجح، ينفصل
+come out|يصدر، يظهر
+come over|يزور، ينتابه
+come through|ينجو من، يجتاز
+come up|يُطرح، يطرأ
+come up against|يواجه عقبة
+come up with|يبتكر، يتوصل إلى
+cope with|يتعامل مع، يتحمل
+count on|يعتمد على
+crack down on|يتشدد مع، يقمع
+cross out|يشطب
+cut back on|يقلل من
+cut down on|يقلل من
+cut off|يقطع، يعزل
+cut out|يستبعد، يتوقف عن
+deal with|يتعامل مع، يتناول
+die down|يهدأ تدريجياً
+die out|ينقرض
+do away with|يتخلص من، يلغي
+do without|يستغني عن
+drag on|يطول أكثر من اللازم
+draw on|يستند إلى، يستفيد من
+draw up|يصوغ، يُعدّ وثيقة
+dress up|يتأنق
+drop by|يمرّ زائراً
+drop off|يوصل، يغفو، ينخفض
+drop out|ينسحب من الدراسة
+dwell on|يطيل التفكير في
+ease off|يخفّ
+eat out|يأكل خارج المنزل
+embark on|يشرع في
+end up|ينتهي به الأمر إلى
+face up to|يواجه بشجاعة
+fall apart|ينهار، يتفكك
+fall back on|يلجأ إلى كبديل
+fall behind|يتخلف عن
+fall for|ينخدع بـ، يُغرم بـ
+fall out|يتخاصم مع، يتساقط
+fall through|يفشل، لا يتم
+figure out|يفهم، يكتشف الحل
+fill in|يملأ نموذجاً، ينوب عن
+fill out|يملأ نموذجاً
+fill up|يملأ تماماً
+find out|يكتشف، يعرف
+fit in|ينسجم، يجد وقتاً لـ
+follow through|يُتمّ حتى النهاية
+follow up|يتابع
+get across|يوصل فكرة
+get ahead|يتقدم، ينجح
+get along|ينسجم مع
+get around|يتجول، يتحايل على
+get at|يلمّح إلى، يصل إلى
+get away|يهرب، يأخذ إجازة
+get away with|يفلت من العقاب
+get back|يعود، يستعيد
+get by|يتدبر أمره
+get down to|يبدأ بجدية
+get into|يدخل في، يهتم بـ
+get off|ينزل من، يغادر
+get on|يركب، ينسجم مع
+get on with|يواصل، ينسجم مع
+get out of|يتملص من، يخرج من
+get over|يتعافى من، يتجاوز
+get rid of|يتخلص من
+get through|يجتاز، ينهي
+get together|يجتمع
+get up|ينهض من النوم
+give away|يهب مجاناً، يفشي
+give back|يعيد
+give in|يستسلم، يرضخ
+give off|يبعث رائحة أو حرارة
+give out|يوزّع، ينفد
+give rise to|يؤدي إلى، ينشأ عنه
+give up|يستسلم، يقلع عن
+go about|يباشر، يتناول أمراً
+go after|يسعى وراء
+go against|يخالف
+go ahead|يمضي قدماً
+go along with|يوافق على، يساير
+go back on|يتراجع عن وعد
+go by|يمرّ (الوقت)
+go down|ينخفض
+go for|يختار، يسعى إلى
+go into|يخوض في التفاصيل
+go off|ينفجر، يرنّ، يفسد
+go on|يستمر، يحدث
+go out|يخرج، ينطفئ
+go over|يراجع
+go through|يمرّ بتجربة، يفحص
+go through with|يُقدم على التنفيذ رغم الصعوبة
+go under|يفلس، يغرق
+go up|يرتفع
+grow apart|يتباعد عاطفياً
+grow out of|يتجاوز مع العمر
+grow up|يكبر، ينشأ
+hand down|يورّث
+hand in|يسلّم
+hand out|يوزّع
+hand over|يسلّم، يتنازل عن
+hang on|ينتظر، يتشبث
+hang out|يقضي وقتاً مع
+hang up|ينهي المكالمة، يعلّق
+hold back|يكبح، يتردد
+hold on|ينتظر، يتمسك
+hold on to|يتمسك بـ
+hold out|يصمد
+hold up|يؤخّر، يصمد
+iron out|يذلّل المشكلات
+jot down|يدوّن سريعاً
+jump at|يغتنم بحماس
+keep away|يبتعد عن
+keep off|يتجنب، يبتعد عن
+keep on|يستمر في
+keep to|يلتزم بـ
+keep up|يحافظ على، يواكب
+keep up with|يواكب، يجاري
+kick off|يبدأ
+lay off|يسرّح من العمل
+lay out|يعرض بوضوح، ينسّق
+lead to|يؤدي إلى
+leave behind|يترك وراءه
+leave out|يُغفل، يستثني
+let down|يخذل
+let go of|يتخلى عن، يفلت
+let off|يعفو عن
+let out|يُصدر صوتاً، يُخرج
+live on|يعيش على
+live up to|يرقى إلى مستوى
+look after|يعتني بـ
+look ahead|يفكر في المستقبل
+look back on|يستعيد ذكرى
+look down on|يحتقر
+look for|يبحث عن
+look forward to|يتطلع إلى
+look into|يحقق في، يبحث
+look out|ينتبه، يحذر
+look over|يتفحص سريعاً
+look through|يتصفح
+look up|يبحث عن معلومة، يتحسن
+look up to|يُكبر، يقتدي بـ
+lose out|يخسر الفرصة
+make for|يتجه نحو، يؤدي إلى
+make of|يفهم، يكوّن رأياً عن
+make out|يميّز بصعوبة، يفهم
+make up|يختلق، يشكّل، يتصالح
+make up for|يعوّض عن
+miss out on|يفوّت فرصة
+mix up|يخلط بين
+move on|يمضي قدماً، ينتقل إلى
+narrow down|يحصر الخيارات
+opt for|يختار
+opt out|يختار عدم المشاركة
+pass away|يتوفى
+pass by|يمرّ بـ
+pass down|يورّث
+pass on|ينقل إلى غيره
+pass out|يُغمى عليه
+pass up|يفوّت فرصة
+pay back|يسدّد، ينتقم
+pay off|يؤتي ثماره، يسدّد كاملاً
+phase out|يوقف تدريجياً
+pick on|يضايق، يستهدف
+pick out|ينتقي، يميّز
+pick up|يلتقط، يتعلم تلقائياً، يتحسن
+play down|يقلل من أهمية
+point out|يشير إلى، يلفت النظر إلى
+pull off|ينجح في أمر صعب
+pull out|ينسحب
+pull through|يتعافى، ينجو
+pull together|يتعاون، يتمالك نفسه
+put across|يوصل فكرة
+put aside|يدّخر، ينحّي جانباً
+put away|يعيد الشيء إلى مكانه، يدّخر
+put down|يضع، يدوّن، يقلل من شأن
+put forward|يقترح، يطرح
+put in|يبذل، يركّب
+put off|يؤجل، ينفّر
+put on|يرتدي، يزداد وزناً
+put out|يطفئ، يُصدر
+put through|يوصل بالهاتف، يعرّض لتجربة صعبة
+put together|يجمّع، يُعدّ
+put up|يشيّد، يعلّق، يستضيف
+put up with|يتحمل، يصبر على
+refer to|يشير إلى، يرجع إلى
+rely on|يعتمد على
+result in|يؤدي إلى
+rule out|يستبعد
+run away|يهرب
+run down|ينتقد، يستنزف
+run into|يصادف، يواجه
+run out|ينفد
+run out of|ينفد لديه
+run over|يدهس، يراجع سريعاً
+run through|يراجع سريعاً، يتخلل
+scale back|يقلّص
+see off|يودّع
+see through|يكشف حقيقة، يُتمّ
+see to|يتولى أمر
+sell out|تنفد بضاعته
+send out|يرسل، يوزّع
+set about|يشرع في
+set apart|يميّز عن
+set aside|يخصّص، ينحّي جانباً
+set back|يؤخّر، يعيق
+set in|يحلّ ويستمر
+set off|ينطلق، يفجّر، يُطلق
+set out|ينطلق، يعتزم، يعرض
+set up|يؤسس، يُعدّ
+settle down|يستقر، يهدأ
+settle for|يرضى بأقل من المطلوب
+show off|يتباهى
+show up|يحضر، يظهر
+shut down|يغلق، يوقف التشغيل
+sign up|يسجّل، يشترك
+single out|يخصّ بالذكر أو المعاملة
+sink in|يُستوعب تدريجياً
+slow down|يبطئ، يتمهل
+sort out|يحلّ، يرتّب
+speak out|يجاهر برأيه
+speak up|يرفع صوته، يعبّر عن رأيه
+spell out|يوضّح بالتفصيل
+stand by|يساند، يتأهب
+stand for|يرمز إلى، يؤيد
+stand in for|ينوب عن
+stand out|يبرز، يتميز
+stand up for|يدافع عن
+stand up to|يتصدى لـ
+start over|يبدأ من جديد
+stay up|يسهر
+stem from|ينبع من
+step down|يتنحى
+step in|يتدخل
+step up|يكثّف، يبادر
+stick out|يبرز
+stick to|يلتزم بـ
+stick up for|يدافع عن
+sum up|يلخّص
+switch off|يطفئ، يفقد التركيز
+switch on|يشغّل
+take aback|يفاجئ
+take advantage of|يستغل، يستفيد من
+take after|يشبه أحد والديه
+take apart|يفكك
+take away|يأخذ، يزيل
+take back|يستعيد، يسحب كلامه
+take care of|يعتني بـ، يتولى
+take down|يدوّن، يفكك
+take for granted|يعدّه أمراً مسلّماً به
+take in|يستوعب، يؤوي، يخدع
+take into account|يأخذ في الحسبان
+take off|يقلع، يخلع، ينجح سريعاً
+take on|يتولى، يوظّف، يواجه
+take out|يُخرج، يحصل على قرض
+take over|يتولى السيطرة، يستحوذ على
+take part in|يشارك في
+take place|يحدث، يُقام
+take to|يألف، يبدأ عادة
+take up|يبدأ هواية، يشغل حيزاً
+talk into|يقنع بـ
+talk out of|يثني عن
+talk over|يناقش
+tear down|يهدم
+tell apart|يميّز بين
+tell off|يوبّخ
+think over|يفكر ملياً
+think through|يفكر في كل جوانبه
+throw away|يرمي، يهدر
+throw out|يطرد، يرمي
+throw up|يتقيأ
+tie in with|يتوافق مع
+top up|يعيد التعبئة، يشحن الرصيد
+touch on|يتطرق إلى
+track down|يعثر بعد بحث
+trade off|يوازن بين أمرين
+try on|يقيس لباساً
+try out|يجرّب
+turn around|يستدير، يقلب الوضع إلى الأفضل
+turn away|يصدّ، يدير وجهه
+turn back|يعود أدراجه
+turn down|يرفض، يخفض الصوت
+turn in|يسلّم، يخلد إلى النوم
+turn into|يتحول إلى
+turn off|يطفئ، ينفّر
+turn on|يشغّل، ينقلب على
+turn out|يتبيّن، يتضح
+turn over|يقلب، يسلّم
+turn to|يلجأ إلى
+turn up|يظهر، يرفع الصوت
+use up|يستنفد
+wake up|يستيقظ، يوقظ
+ward off|يدرأ، يصدّ
+warm up|يسخّن، يتحمس
+wash up|يغسل الأطباق
+watch out|ينتبه، يحذر
+wear off|يزول تدريجياً
+wear out|يبلى، يُنهك
+weigh up|يوازن بين الخيارات
+wind up|ينتهي به المطاف، يصفّي
+wipe out|يمحو، يقضي على
+work on|يعمل على
+work out|يحلّ، ينجح، يتمرن
+work up|يثير، يطوّر
+wrap up|يختم، ينهي
+write down|يدوّن
+write off|يشطب، يعدّه خاسراً`.split('\n').map(l => l.split('|')));
+const IRREG = 'be is are am was were been being;bear bears bore borne bearing;blow blows blew blown blowing;break breaks broke broken breaking;bring brings brought bringing;build builds built building;burn burns burned burnt burning;catch catches caught catching;come comes came coming;cut cuts cutting;deal deals dealt dealing;do does did done doing;draw draws drew drawn drawing;dwell dwells dwelt dwelled dwelling;eat eats ate eaten eating;fall falls fell fallen falling;find finds found finding;get gets got gotten getting;give gives gave given giving;go goes went gone going;grow grows grew grown growing;hang hangs hung hanging;hold holds held holding;keep keeps kept keeping;lay lays laid laying;lead leads led leading;leave leaves left leaving;let lets letting;lose loses lost losing;make makes made making;pay pays paid paying;put puts putting;run runs ran running;see sees saw seen seeing;sell sells sold selling;send sends sent sending;set sets setting;show shows showed shown showing;shut shuts shutting;sink sinks sank sunk sinking;speak speaks spoke spoken speaking;spell spells spelled spelt spelling;stand stands stood standing;stick sticks stuck sticking;take takes took taken taking;tear tears tore torn tearing;tell tells told telling;think thinks thought thinking;throw throws threw thrown throwing;tie ties tied tying;die dies died dying;wake wakes woke woken waking;wear wears wore worn wearing;wind winds wound winding;write writes wrote written writing;refer refers referred referring;opt opts opted opting;drop drops dropped dropping;plan plans planned planning'.split(';').map(x => x.split(' '));

@@ -1,5 +1,5 @@
 // Raise V whenever vendor/, fonts/, icons/ or quran.json change.
-const V = 'raff-6';
+const V = 'raff-7';
 const FILES = [
   "./",
   "index.html",
