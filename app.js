@@ -294,7 +294,7 @@ const V = {
     const pr = [...D.prog.values()], sc = pr.filter(p => p.of), avg = sc.length ? Math.round(sc.reduce((a, p) => a + p.score / p.of, 0) / sc.length * 100) + '%' : '0', wp = pr.filter(p => p.wpm), spd = wp.length ? Math.round(wp.slice(-5).reduce((a, p) => a + p.wpm, 0) / Math.min(5, wp.length)) : 0;
     const ts = [...all('texts').sort((a, b) => b.at - a.at), ...TEXTS].filter(t => F.lv === 'mine' ? D.texts.has(t.id) : F.lv === 'new' ? !D.prog.has(t.id) : !F.lv || F.lv === 'all' || t.level === F.lv);
     return `<div class="hero big"><div><div class="in" style="padding-bottom:22px"><div class="row"><h1 class="sp">الإنجليزية</h1>${GEAR}</div>
-      <div class="duo"><div><p class="num">${n}</p><p class="mut">كلمات للمراجعة الآن</p><button class="pri" data-a="rev" ${n ? '' : 'disabled'}>ابدأ المراجعة</button></div>
+      <div class="duo"><div><p class="num">${n}</p><p class="mut">كلمات للمراجعة الآن</p>${n || hardest().length < 4 ? `<button class="pri" data-a="rev" ${n ? '' : 'disabled'}>ابدأ المراجعة</button>` : '<button class="pri" data-a="prac">تدريب حر</button>'}</div>
       <div><p class="num">${pk.left}</p><p class="mut">كلمات C1 جديدة لليوم</p><button class="pri" data-a="go" data-v="learn" ${pk.left ? '' : 'disabled'}>تعلّم الجديد</button></div></div></div></div></div>
     <div class="wrap"><section class="facts four"><div><b>${all0.length}</b><span class="mut">كلمة محفوظة</span></div><div><b>${mast}</b><span class="mut">كلمة متقنة</span></div><div><b>${avg}</b><span class="mut">متوسط الفهم</span></div><div><b>${spd}</b><span class="mut">كلمة في الدقيقة</span></div></section>
     <button class="li" data-a="go" data-v="words" style="border-top:1px solid var(--line)"><div><b>قائمة كلماتي</b><span class="mut">بحث، ونطق، وتعديل المعاني</span></div><span class="mut">${all0.length}</span></button>
@@ -315,14 +315,35 @@ const V = {
     <div class="row"><button style="background:var(--bg)" data-a="pk" data-w="${esc(w.w)}" data-v="0">أعرفها مسبقاً</button><button class="pri" data-a="pk" data-w="${esc(w.w)}" data-v="1">أضفها للمراجعة</button></div></section></div>`;
   },
   review() {
-    const q = R.q && one('words', R.q.id) ? R.q : (R.q = nextQ()), w = q && one('words', q.id);
-    if (!w) return `<div class="wrap"><h1>انتهت المراجعة</h1><p>${R.n ? `راجعت ${R.n}، وتذكّرت منها ${R.ok || 0}.` : 'لا توجد كلمات مستحقة اليوم.'}</p><button class="pri" style="justify-self:start" data-a="go" data-v="en">العودة إلى الإنجليزية</button></div>`;
-    const done = q.res !== undefined, gap = w.c ? wrapP(w.c, pieces(w), () => '<b>_____</b>') : '';
-    const ask = q.t === 'pick' ? `<p class="mut">ما معنى هذه الكلمة؟</p><p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div>${w.c ? `<p class="en" style="text-align:center">${mark(w)}</p>` : ''}<div class="opts">${q.o.map((o, i) => `<button data-a="opt" data-i="${i}" ${done ? 'disabled style="opacity:1"' : ''} class="${done ? (o === w.m ? 'ok' : i === q.c ? 'no' : '') : ''}">${esc(o)}</button>`).join('')}</div>`
-      : q.t === 'type' ? `<p class="mut">${w.w.includes(' ') ? 'اكتب العبارة الإنجليزية' : 'اكتب الكلمة الإنجليزية'}</p><p style="font-size:22px;font-weight:500">${esc(w.m)}</p>${gap.includes('_____') ? `<p class="en" style="text-align:center;font-size:18px">${gap}</p>` : ''}${done ? '' : `<form data-f="typed" style="width:100%;display:grid;gap:10px"><input id="ty" name="v" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="الكلمة الإنجليزية" placeholder="${esc(w.w[0])}…" required><button class="pri" type="submit">تحقّق</button><button type="button" data-a="giveup">لا أتذكرها</button></form>`}`
-      : `<p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div><p class="en" style="text-align:center">${esc(w.c || '')}</p>${done ? '' : '<div class="row"><button style="background:var(--bg)" data-a="self" data-v="0">لم أتذكرها</button><button class="pri" data-a="self" data-v="1">تذكرتها</button></div>'}`;
-    return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="en">إنهاء</button><span class="mut">المتبقي: ${due().length}</span></div>
-    <section class="empty card">${ask}${done ? `<p style="font-size:20px;font-weight:700" class="${q.res ? '' : 'dan'}">${q.res ? 'صحيح' : 'تحتاج إلى مراجعة أخرى'}</p>${q.t === 'pick' ? '' : `<p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div><p>${esc(w.m || 'لم تُسجّل معنى لهذه الكلمة')}</p>`}${w.ct ? `<p>${esc(w.ct)}</p>` : ''}${w.en ? `<p class="en mut">${esc(w.en)}</p>` : ''}<button class="pri" data-a="nextq" id="nx">التالي</button>` : ''}</section></div>`;
+    const s = R.s ||= session(); s.q = s.q.filter(x => one('words', x.id) || x === R.q); if (R.q && !one('words', R.q.id)) R.q = null;
+    if (!R.q && s.q.length) R.q = makeQ(s.q.shift()); const q = R.q, w = q && one('words', q.id);
+    if (!w) {
+      const left = due().length, tm = words().filter(x => x.due === dayKey(plus(1))).length, miss = [...new Set(s.miss)].map(id => one('words', id)).filter(Boolean);
+      return `<div class="wrap"><h1>${s.all ? 'انتهت الجلسة' : 'لا كلمات مستحقة الآن'}</h1>${s.all ? `<section class="facts"><div><b>${s.done}</b><span class="mut">راجعت</span></div><div><b>${s.done ? Math.round(s.ok / s.done * 100) : 0}%</b><span class="mut">تذكّرت من أول مرة</span></div><div><b>${tm}</b><span class="mut">موعدها غداً</span></div></section>` : `<p>${tm ? `موعد ${wordsAr(tm)} غداً.` : 'أضف كلمات من كتبك، أو تعلّم كلمات C1 الجديدة.'}</p>`}
+      ${miss.length ? `<section><h2 style="margin-bottom:6px">تحتاج إلى تركيز</h2>${wordRows(miss, '')}</section>` : ''}
+      <div class="row">${left ? `<button class="pri" data-a="rev">راجع ${wordsAr(Math.min(left, +ui.rn || 20))} أخرى</button>` : ''}${!left && miss.length ? '<button class="pri" data-a="again">تدرّب على ما نسيته</button>' : ''}${hardest().length > 3 ? `<button class="sec" data-a="prac">تدرّب على أصعب كلماتك</button>` : ''}<button class="${left || miss.length ? '' : 'sec'}" data-a="go" data-v="en">العودة إلى الإنجليزية</button></div></div>`;
+    }
+    const fin = q.res !== undefined, gap = w.c ? wrapP(w.c, pieces(w), () => '<b>_____</b>') : '', right = q.t === 'pick' || q.t === 'hear' ? w.m : w.w, en = q.t === 'gap' || q.t === 'back';
+    const opts = () => `<div class="opts">${q.o.map((o, i) => `<button data-a="opt" data-i="${i}" ${fin ? 'disabled style="opacity:1"' : ''} class="${en ? 'en ' : ''}${fin ? (o === right ? 'ok' : i === q.c ? 'no' : '') : ''}">${esc(o)}</button>`).join('')}${fin ? '' : '<button data-a="giveup" style="background:none">لا أعرف</button>'}</div>`;
+    const typing = `${fin ? '' : `${q.hint ? `<p class="en mut" style="letter-spacing:.12em;font-size:20px">${esc(w.w.split(' ').map(x => x[0] + ' _'.repeat(x.length - 1)).join('   '))}</p>` : ''}<form data-f="typed" style="width:100%;display:grid;gap:10px"><input id="ty" name="v" class="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="${w.w.includes(' ') ? 'العبارة' : 'الكلمة'} الإنجليزية" required><button class="pri" type="submit">تحقّق</button><div class="row" style="justify-content:center">${q.hint ? '' : '<button type="button" data-a="hint">تلميح</button>'}<button type="button" data-a="giveup">لا أتذكرها</button></div></form>`}`;
+    const play = `<button class="pri" data-a="say" data-w="${esc(w.w)}" style="padding:14px 26px;font-size:18px">استمع</button>`, noear = fin ? '' : '<button class="mut" data-a="mute">لا أستطيع الاستماع الآن</button>';
+    const ph = w.w.includes(' ') ? 'العبارة' : 'الكلمة', ask = {
+      pick: () => `<p class="mut">ما معنى هذه ${ph}؟</p><p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div>${w.c ? `<p class="en">${mark(w)}</p>` : ''}${opts()}`,
+      hear: () => `<p class="mut">استمع، ثم اختر المعنى</p>${play}${opts()}${noear}`,
+      gap: () => `<p class="mut">اختر ما يكمل الجملة</p><p class="en" style="font-size:20px">${fin ? mark(w) : gap}</p><p>${esc(w.m)}</p>${opts()}`,
+      back: () => `<p class="mut">كيف تقولها بالإنجليزية؟</p><p style="font-size:24px;font-weight:500">${esc(w.m)}</p>${opts()}`,
+      type: () => `<p class="mut">اكتب ${ph} الإنجليزية</p><p style="font-size:22px;font-weight:500">${esc(w.m)}</p>${!fin && gap.includes('_____') ? `<p class="en" style="font-size:18px">${gap}</p>` : ''}${typing}`,
+      dict: () => `<p class="mut">استمع، ثم اكتب ما تسمعه</p>${play}${typing}${noear}`,
+      flip: () => `<p class="en wd">${esc(w.w)}</p><div class="row">${sayB(w.w)}</div><p class="en">${esc(w.c || '')}</p>${fin ? '' : '<div class="row"><button style="background:var(--bg)" data-a="self" data-v="0">لم أتذكرها</button><button class="pri" data-a="self" data-v="2">تذكرتها</button></div>'}`,
+    }[q.t]();
+    const verdict = !fin ? '' : `<p style="font-size:20px;font-weight:700" class="${q.res ? '' : 'dan'}">${q.res ? (q.slip ? 'صحيح، مع خطأ إملائي' : 'صحيح') : 'ستعود بعد قليل'}</p>${q.v && (q.slip || !q.res) ? `<p class="mut">كتبت: <bdi class="en">${esc(q.v)}</bdi></p>` : ''}
+      ${q.t === 'pick' || q.t === 'flip' ? '' : `<div class="row"><p class="en wd">${esc(w.w)}</p>${sayB(w.w)}</div>`}${q.t !== 'dict' && q.t !== 'flip' ? '' : `<p style="font-size:18px">${esc(w.m || 'لم تُسجّل معنى لهذه الكلمة')}</p>`}${w.c && q.t !== 'pick' && q.t !== 'gap' && q.t !== 'flip' ? `<p class="en">${mark(w)}</p>` : ''}${w.ct ? `<p>${esc(w.ct)}</p>` : ''}${w.nt ? `<p class="mut">${esc(w.nt)}</p>` : ''}${w.en ? `<p class="en mut">${esc(w.en)}</p>` : ''}${w.mn ? `<p style="background:var(--bg);padding:10px 14px;border-radius:10px">${esc(w.mn)}</p>` : ''}
+      ${!q.res && (q.prev.lap || 0) >= 2 && !w.mn ? '<p class="mut">تنسى هذه الكلمة كثيراً. اضغط «تعديل» واكتب شيئاً يذكّرك بها.</p>' : ''}
+      ${q.res && q.sch ? `<div class="grade" role="group" aria-label="كيف كان تذكّرها؟">${[[1, 'صعبة'], [2, 'جيدة'], [3, 'سهلة']].map(([g, x]) => `<button ${g === q.g ? 'class="pri" id="nx"' : ''} data-a="grade" data-v="${g}"><b>${x}</b><small>${daysAr(sched(q.prev, g).iv)}</small></button>`).join('')}</div>` : '<button class="pri" data-a="nextq" id="nx" style="min-width:160px">التالي</button>'}
+      <div class="row" style="justify-content:center"><button data-a="word" data-id="${esc(w.id)}">تعديل</button>${!q.res && !q.re && q.t !== 'flip' && q.v ? '<button data-a="iwas">إجابتي صحيحة</button>' : ''}</div>`;
+    const n = s.done - (fin && !q.re ? 1 : 0);
+    return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="en">إنهاء</button><span class="mut sp">${s.free ? 'تدريب حر' : q.re ? 'إعادة كلمة نسيتها' : ''}</span><span class="mut">${Math.min(s.all, n + (q.re ? 0 : 1))} من ${s.all}</span></div><div class="bar" style="margin-top:-14px"><i style="width:${s.done / Math.max(1, s.all) * 100}%"></i></div>
+    <section class="empty card">${ask}${verdict}</section></div>`;
   },
   set() {
     const s = set(), sw = (id, t, d, on) => `<label class="opt"><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" id="${id}" data-o="${id.slice(2)}" ${on ? 'checked' : ''}></label>`;
@@ -334,6 +355,7 @@ const V = {
     <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}</section>
     <section><h2>القرآن</h2>${sw('o-tjm', 'تمييز كلمات التنبيهات', 'خط منقّط تحت الكلمات التي فيها وجهان أو سكت أو مقطوع وموصول أو تاء مفتوحة. وبلمس أي كلمة تظهر أحكامها.', ui.tjm !== false)}</section>
     <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك ما لم تفعّل Gemma.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>
+    <section><h2>مراجعة الكلمات</h2>${sl('rn', 'كلمات الجلسة الواحدة', [[10, '10'], [20, '20'], [30, '30'], [50, '50']], ui.rn || 20)}${canSay ? sw('o-hear', 'أسئلة الاستماع', 'لا يبدأ الصوت إلا حين تضغط زر الاستماع.', ui.hear !== false) + sw('o-asay', 'نطق الكلمة بعد الإجابة', '', !!ui.asay) : ''}</section>
     <section><h2>ترجمة Gemma 4</h2><div class="opt"><span><b>ترجمة أدق عبر الإنترنت</b><small>${gemOn() ? 'مفعّلة. تُرسل الجمل التي تلمسها إلى Google، وتبقى ترجمة الهاتف عند انقطاع الإنترنت.' : 'تفهم سياق الجملة وتشرح المعنى. تحتاج إلى مفتاح مجاني من Google.'}</small></span><button class="${gemOn() ? 'sec' : 'pri'}" data-a="dlg" data-v="gem" style="flex:none">${gemOn() ? 'إدارة' : 'تفعيل'}</button></div></section>
     <section><h2>بياناتي</h2><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>
     <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section></div>`;
@@ -405,19 +427,59 @@ function packToday() {
   return { left, rest: rest.length, next: left ? rest[0] : null };
 }
 const shuf = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-function nextQ() {
-  const l = due().sort((a, b) => (a.box || 0) - (b.box || 0)); if (!l.length) return null;
-  const pool = l.length > 1 ? l.filter(w => w.id !== R.lastId) : l, w = pool[Math.floor(Math.random() * Math.min(4, pool.length))];
-  if (!w.m) return { id: w.id, t: 'flip' };
-  if ((w.box || 0) >= 2) return { id: w.id, t: 'type' };
-  const o = shuf([...new Set([...words().map(x => x.m), ...PACK.map(x => x.m)].filter(m => m && m !== w.m))]).slice(0, 3);
-  return { id: w.id, t: 'pick', o: shuf([w.m, ...o]) };
+/* Review: spaced repetition. Every word keeps its own interval (iv, days) and ease (ef); box is the 0..6 mastery shown as dots. */
+const STEP = [0, 1, 3, 7, 14, 30, 60], daysAr = n => n === 1 ? 'غداً' : n === 2 ? 'بعد يومين' : n <= 10 ? `بعد ${n} أيام` : n < 60 ? `بعد ${n} يوماً` : `بعد ${Math.round(n / 30)} أشهر`.replace('بعد 2 أشهر', 'بعد شهرين');
+const wordsAr = n => n === 1 ? 'كلمة واحدة' : n === 2 ? 'كلمتان' : n <= 10 ? `${n} كلمات` : `${n} كلمة`;
+function sched(w, g) { // g: 0 forgot, 1 hard, 2 good, 3 easy. Returns only the fields that change.
+  const box = w.box || 0, ef = w.ef || 2.3, was = w.iv ?? STEP[box], late = w.due ? Math.max(0, Math.round((toDate(dayKey()) - toDate(w.due)) / 864e5)) : 0;
+  if (!g) return { box: Math.max(0, box - 2), ef: +Math.max(1.3, ef - .2).toFixed(2), iv: 0, lap: (w.lap || 0) + (was >= 3 ? 1 : 0), due: dayKey(plus(1)), rv: (w.rv || 0) + 1 };
+  const e = clamp(ef + [0, -.12, 0, .12][g], 1.3, 2.8), held = was + (was ? Math.min(late, was) / 2 : 0); // remembered later than planned: count part of the delay
+  let iv = was < 1 ? [0, 1, 1, 3][g] : was < 3 ? [0, 2, 3, 5][g] : g === 1 ? held * 1.2 : held * e * (g === 3 ? 1.3 : 1);
+  iv = clamp(Math.round(iv), 1, 180); return { box: clamp(box + (g === 1 ? (box < 1 ? 1 : 0) : g - 1), 0, 6), ef: +e.toFixed(2), iv, lap: w.lap || 0, due: dayKey(plus(iv)), rv: (w.rv || 0) + 1 };
 }
-function answer(ok) {
-  const q = R.q, w = one('words', q.id); if (!w || q.res !== undefined) return;
-  const b = ok ? Math.min(6, (w.box || 0) + 1) : Math.max(0, (w.box || 0) - 2);
-  q.res = ok; R.n = (R.n || 0) + 1; if (ok) R.ok = (R.ok || 0) + 1; R.lastId = w.id;
-  save('words', w.id, { ...w, box: b, due: dayKey(plus(ok ? [1, 1, 3, 7, 14, 30, 60][b] : 1)) }); log('w', 1); render(); $('#nx')?.focus({ preventScroll: true });
+const hardest = () => words().filter(w => w.m && (w.rv || w.box)).sort((a, b) => (b.lap || 0) - (a.lap || 0) || (a.ef || 2.3) - (b.ef || 2.3) || (a.box || 0) - (b.box || 0));
+function session(ids, free) { // ids given: free practice, which leaves the dates of remembered words alone
+  const n = +ui.rn || 20, l = ids ? ids.map(id => one('words', id)).filter(Boolean) : due().sort((a, b) => (a.due || '').localeCompare(b.due || '') || (a.box || 0) - (b.box || 0)).slice(0, n);
+  return { q: shuf(l).map(w => ({ id: w.id })), all: l.length, done: 0, ok: 0, miss: [], free: !!free };
+}
+const arKey = m => new Set(bareAr(m).split(/[،,؛;/()\s]+/).map(x => x.replace(/^(وال|بال|ال)/, '')).filter(x => x.length > 2));
+const sameAr = (a, b) => { const k = arKey(b); return bareAr(a) === bareAr(b) || [...arKey(a)].some(x => k.has(x)); };
+function near(w, key) { // three wrong options that look like the right one but do not mean the same
+  const verb = m => /^[يت]/.test(bareAr(m)), sfx = x => x.w.slice(-3), seen = new Set([w[key].toLowerCase()]);
+  const l = [...words(), ...PACK].filter(x => x.m && x.w.toLowerCase() !== w.w.toLowerCase() && !sameAr(x.m, w.m)).map(x => ({ v: x[key], s: Math.random() * 2 + (verb(x.m) === verb(w.m) ? 2 : 0) + (x.w.includes(' ') === w.w.includes(' ') ? 2 : 0) + (x.w[0].toLowerCase() === w.w[0].toLowerCase() ? 1 : 0) + (sfx(x) === sfx(w) ? 1.5 : 0) - Math.abs(x.w.length - w.w.length) * .2 }));
+  const o = []; for (const x of l.sort((a, b) => b.s - a.s)) { const k = x.v.toLowerCase(); if (!seen.has(k)) { seen.add(k); o.push(x.v); } if (o.length === 3) break; } return o;
+}
+function makeQ(it) {
+  const s = R.s, w = one('words', it.id), box = w.box || 0, turn = (w.rv || 0) % 3, hear = canSay && ui.hear !== false && !s.mute, gap = w.c && pieces(w).length; let k;
+  if (!w.m) k = 'flip';
+  else if (it.re) k = gap ? 'gap' : 'back';
+  else if (box < 1) k = 'pick';
+  else if (box === 1) k = hear && turn === 0 ? 'hear' : gap && turn === 1 ? 'gap' : 'pick';
+  else if (box === 2) k = gap && turn !== 2 ? 'gap' : 'back';
+  else k = hear && turn === 2 ? 'dict' : 'type';
+  const q = { ...it, t: k }; if (k === 'pick' || k === 'hear') q.o = shuf([w.m, ...near(w, 'm')]); if (k === 'gap' || k === 'back') q.o = shuf([w.w, ...near(w, 'w')]); return q;
+}
+const canon = s => s.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ').trim(), us = s => canon(s).replace(/([iy])s(e|ed|es|ing|ation|er)\b/g, '$1z$2').replace(/our/g, 'or').replace(/(\w\w)re\b/g, '$1er').replace(/ll/g, 'l').replace(/ogue\b/g, 'og').replace(/ence\b/g, 'ense');
+function slip(a, b) { // one letter missing, extra, wrong, or two swapped
+  if (a === b || Math.abs(a.length - b.length) > 1) return false; let i = 0; while (a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i);
+  return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2);
+}
+async function judge(w, v) { // 2 right, 1 right with a slip of spelling, 0 wrong
+  const a = canon(v), l = [w.w, w.c ? pieces(w).map(([s, e]) => w.c.slice(s, e)).join(' ') : ''].filter(Boolean).map(canon);
+  if (l.includes(a) || l.some(x => us(x) === us(a))) return 2;
+  if (!l.some(x => x.length >= 5 && slip(a, x))) return 0;
+  const d = await Promise.race([loadDict(), new Promise(ok => setTimeout(ok, 1500, {}))]); // "adopt" for "adapt" is another word, not a slip
+  return Object.hasOwn(d, a) || LEM.has(a) || PACK.some(x => x.w === a) ? 0 : 1;
+}
+const SF = ['box', 'ef', 'iv', 'lap', 'due', 'rv'];
+function setSched(id, prev, g) { const n = { ...one('words', id) }; SF.forEach(k => delete n[k]); save('words', id, { ...n, ...(g === null ? Object.fromEntries(SF.filter(k => k in prev).map(k => [k, prev[k]])) : sched(prev, g)) }); }
+function answer(g) { // g: 0 wrong, 1 right but hard, 2 right
+  const s = R.s, q = R.q, w = q && one('words', q.id); if (!w || q.res !== undefined) return;
+  if (g && q.hint) g = 1; q.res = !!g; q.g = g; q.prev = w; const free = s.free || q.re;
+  if (!q.re) { s.done++; log('w', 1); if (g) s.ok++; else s.miss.push(w.id); }
+  if (!free || !g && !q.re) setSched(w.id, w, g); q.sch = !free;
+  if (!g) s.q.splice(Math.min(3, s.q.length), 0, { id: w.id, re: 1 }); // ask again a little later, until it is remembered
+  render(); if (ui.asay && q.t !== 'hear' && q.t !== 'dict') say(w.w); $('#main').scrollTop = 0; $('#nx')?.focus({ preventScroll: true });
 }
 // Definition from Wiktionary and a machine translation, only for a word the reader taps.
 // Mozilla's Firefox Translations model, run on this device by the Bergamot engine.
@@ -908,7 +970,7 @@ const G = {
   tj: k => tjH(k),
   toc: () => `<div class="g"><h2>الفهرس</h2><div>${X.ch.map((c, i) => `<button class="li" data-a="toc" data-i="${i}" ${i === X.c ? 'style="font-weight:700"' : ''}><div dir="auto">${esc(c.t)}</div></button>`).join('')}</div><button data-a="x">إغلاق</button></div>`,
   wipe: () => `<form data-f="wipe"><h2>مسح كل البيانات؟</h2><p>ستُحذف كتبك وتقدّمك وكلماتك واقتباساتك من هذا الجهاز نهائياً، ولا يمكن استعادتها إلا من نسخة احتياطية.</p>${acts('امسح نهائياً')}</form>`,
-  word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.alt ? `<button type="button" class="sec" style="justify-self:start" data-a="alt">${a.alt.ix.length > 1 ? 'هل تقصد العبارة' : 'الكلمة وحدها:'} <bdi class="en" dir="ltr">${esc(a.alt.w)}</bdi>${a.alt.ix.length > 1 ? '؟' : ''}</button>` : ''}${a.c ? `<p class="en toks">${tokH(a)}</p><p class="mut">المس كلمات أخرى في الجملة لضمّها إلى العبارة.</p><p id="ctr" ${a.ct ? '' : 'hidden'}>${esc(a.ct)}</p>` : ''}${one('books', a.b) ? `<p class="mut">من كتاب: ${esc(one('books', a.b).title)}${a.p ? `، صفحة ${num(a.p)}` : ''}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p><p id="gnt" role="status" ${a.nt ? '' : 'hidden'}>${esc(a.nt)}</p>${mtOn() || !canMt ? '' : MTB}<p id="wdc" class="mut" hidden></p><p class="en" id="wen">${esc(a.en)}</p>${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
+  word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.alt ? `<button type="button" class="sec" style="justify-self:start" data-a="alt">${a.alt.ix.length > 1 ? 'هل تقصد العبارة' : 'الكلمة وحدها:'} <bdi class="en" dir="ltr">${esc(a.alt.w)}</bdi>${a.alt.ix.length > 1 ? '؟' : ''}</button>` : ''}${a.c ? `<p class="en toks">${tokH(a)}</p><p class="mut">المس كلمات أخرى في الجملة لضمّها إلى العبارة.</p><p id="ctr" ${a.ct ? '' : 'hidden'}>${esc(a.ct)}</p>` : ''}${one('books', a.b) ? `<p class="mut">من كتاب: ${esc(one('books', a.b).title)}${a.p ? `، صفحة ${num(a.p)}` : ''}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p><p id="gnt" role="status" ${a.nt ? '' : 'hidden'}>${esc(a.nt)}</p>${mtOn() || !canMt ? '' : MTB}<p id="wdc" class="mut" hidden></p><p class="en" id="wen">${esc(a.en)}</p>${a.id ? `<label>ما يذكّرك بها (اختياري)<input id="f-mn" name="mn" dir="auto" maxlength="200" value="${esc(a.mn)}"></label>` : ''}${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
   gem: () => `<form data-f="gem"><h2>ترجمة أدق بـ Gemma 4</h2><p>تُرسل الجملة التي تلمس كلمة فيها، والنص الذي تحدده للترجمة، إلى خدمة Google (نموذج Gemma 4، أو Gemini عند ازدحامه). في الخطة المجانية قد تستخدمها Google لتحسين منتجاتها، وقد يطّلع عليها مراجعون. فلا تستخدمها مع نصوص خاصة أو مستندات عمل.</p><p>أنشئ مفتاحاً مجانياً من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="color:var(--teal)">Google AI Studio</a> ثم الصقه هنا. يُحفظ على هذا الجهاز فقط، ولا يدخل في النسخة الاحتياطية.</p><label>المفتاح (API key)<input id="f-gk" name="k" type="password" class="en" autocomplete="off" autocapitalize="off" spellcheck="false" ${gemOn() ? 'placeholder="محفوظ. الصق مفتاحاً جديداً لاستبداله"' : 'required'}></label><p id="gst" role="status"></p>${acts(gemOn() ? 'اختبر' : 'اختبر واحفظ', gemOn() ? '<button type="button" class="dan" data-a="gemoff">احذف المفتاح</button>' : '')}</form>`,
   addw: () => `<form data-f="addw"><h2>كلمة أو عبارة جديدة</h2><label>بالإنجليزية<input id="f-w" name="w" class="en" placeholder="carry out" autocapitalize="off" autocomplete="off" maxlength="60" pattern="[A-Za-z][A-Za-z' \\-]*" required></label>${acts('التالي')}</form>`,
   newtext: () => `<div class="g"><h2>نص جديد</h2>${sample ? `<form data-f="gen"><label>موضوع يكتبه لك Claude<input id="f-topic" name="topic" maxlength="120" required placeholder="مثال: cloud reliability"></label><label>المستوى<select id="f-lv" name="lv"><option>B2</option><option selected>C1</option></select></label><button class="pri" type="submit">أنشئ النص مع أسئلته</button><p id="aim" role="status" class="mut"></p></form>` : ''}<form data-f="paste"><label>أو الصق نصاً لديك<textarea id="f-body" name="body" class="en" maxlength="30000" required></textarea></label><label>العنوان<input id="f-tt" name="title" dir="auto" maxlength="120" required></label><div class="row"><button class="sec" type="submit">أضف النص</button><button type="button" data-a="x">إغلاق</button></div></form></div>`
@@ -956,9 +1018,9 @@ const SUB = {
   jump(v) { X.p = +v.p; hide(); drawPdf(); soon(); },
   qpage(v) { hide(); if (X?.t === 'mus') { X.p = +v.p; drawMus(); } else openMus(+v.p); },
   async wipe() { if (rem().on) await Promise.race([remindOff(true), new Promise(r => setTimeout(r, 6000))]); Object.keys(localStorage).filter(k => k.startsWith('raff')).forEach(k => localStorage.removeItem(k)); await idbDo('readwrite', s => s.clear()); location.reload(); },
-  typed(v) { const w = one('words', R.q.id); answer(v.v.trim().toLowerCase().replace(/’/g, "'") === w.w.toLowerCase() || !!w.c && v.v.trim().toLowerCase() === pieces(w).map(([s, e]) => w.c.slice(s, e)).join(' ').toLowerCase()); },
+  async typed(v) { const q = R.q, w = one('words', q.id); if (q.busy) return; q.busy = 1; const g = await judge(w, v.v); if (R.q !== q || q.res !== undefined) return; q.v = v.v.trim(); q.slip = g === 1; answer(g); },
   addw(v) { const w = baseOf(toks(v.w)), old = words().find(x => x.w.toLowerCase() === w.toLowerCase()), p = PACK.find(x => x.w === w.toLowerCase()); show('word', old || { w, c: p?.c || '', m: p?.m || '', en: '', ...here() }); },
-  word(v) { const { alt, ...a } = A; save('words', a.id || uid(), { box: 0, due: dayKey(), at: Date.now(), ...a, m: v.m.trim() }); hide(); if (!X) render(); else markAll(); toast('حُفظت الكلمة'); if (!v.m.trim()) backfill(); },
+  word(v) { const { alt, ...a } = A; save('words', a.id || uid(), { box: 0, due: dayKey(), at: Date.now(), ...a, m: v.m.trim(), ...(v.mn !== undefined && { mn: v.mn.trim() }) }); hide(); if (!X) render(); else markAll(); toast('حُفظت الكلمة'); if (!v.m.trim()) backfill(); },
   paste(v) { const id = uid(); save('texts', id, { title: v.title.trim(), body: v.body.split(/\n+/).map(s => s.trim()).filter(Boolean), at: Date.now() }); hide(); render(); openText(id); },
   async gen(v, f) {
     const b = f.querySelector('button'), m = f.querySelector('#aim'); b.disabled = true; m.textContent = 'يُكتب النص الآن، وقد يستغرق ذلك دقيقة أو أكثر.';
@@ -1002,7 +1064,11 @@ const ACT = {
   rev: () => { go('review'); }, addw: () => show('addw'), wf: d => { F.wf = d.v; render(); }, lvf: d => { F.lv = d.v; render(); }, say: d => say(d.w),
   alt: () => { const { c, ix } = A.alt; const T = toks(c), back = pieces(A), cur = A.c === c ? T.map((t, i) => back.some(([s, e]) => t.s >= s && t.e <= e) ? i : -1).filter(i => i >= 0) : []; openSel(c, ix, cur.length && { ix: cur, c, w: A.w }); },
   tok(d) { const T = toks(A.c), ps = pieces(A), s = new Set(T.map((t, i) => ps.some(([x, y]) => t.s >= x && t.e <= y) ? i : -1).filter(i => i >= 0)), i = +d.i; s.has(i) ? s.delete(i) : s.add(i); if (!s.size || s.size > 6) return; openSel(A.c, [...s].sort((x, y) => x - y)); },
-  opt(d) { const w = one('words', R.q.id); R.q.c = +d.i; answer(R.q.o[+d.i] === w.m); }, self: d => answer(!!+d.v), giveup: () => answer(false), nextq() { R.q = null; render(); $('#main').scrollTop = 0; $('#ty')?.focus(); },
+  opt(d) { const q = R.q, w = one('words', q.id); q.c = +d.i; answer(q.o[+d.i] === (q.t === 'pick' || q.t === 'hear' ? w.m : w.w) ? 2 : 0); }, self: d => answer(+d.v), giveup: () => answer(0), nextq() { R.q = null; render(); $('#main').scrollTop = 0; $('#ty')?.focus(); },
+  hint() { const v = $('#ty').value; R.q.hint = 1; render(); $('#ty').value = v; $('#ty').focus(); }, mute() { const { id, re } = R.q; R.s.mute = 1; R.q = makeQ({ id, ...(re && { re }) }); render(); },
+  grade(d) { const q = R.q; if (+d.v !== q.g) setSched(q.id, q.prev, +d.v); ACT.nextq(); },
+  iwas() { const s = R.s, q = R.q; q.res = true; q.g = 2; q.slip = 0; q.v = ''; s.ok++; s.miss = s.miss.filter(x => x !== q.id); s.q = s.q.filter(x => !(x.re && x.id === q.id)); setSched(q.id, q.prev, s.free ? null : 2); render(); },
+  prac() { const l = hardest().slice(0, 12).map(w => w.id); R = { v: 'review', s: session(l, true) }; render(); $('#main').scrollTop = 0; }, again() { const l = [...new Set(R.s.miss)]; R = { v: 'review', s: session(l, true) }; render(); $('#main').scrollTop = 0; },
   pk(d) { const w = PACK.find(x => x.w === d.w), p = pst(), n = p.day === dayKey() ? p.n : 0; if (+d.v) save('words', uid(), { w: w.w, m: w.m, c: w.c, en: '', box: 0, due: dayKey(plus(1)), at: Date.now() }); save('state', 'pack', { known: +d.v ? p.known : [...p.known, w.w], day: dayKey(), n: +d.v ? n + 1 : n }); if (+d.v) log('w', 1); render(); },
   gemoff() { localStorage.removeItem('raff-gem'); gemSeen.clear(); gemLite = null; hide(); if (R.v === 'set') render(); toast('حُذف المفتاح، وعادت الترجمة إلى الهاتف وحده'); },
   async getmt(d, el) {
@@ -1043,7 +1109,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const t = e.target, g = t.dataset.g, o = t.dataset.o; if (!ready) return;
   if (g) { const v = clamp(Math.round(+t.value) || 1, +t.min, +t.max); t.value = v; save('state', 'settings', { ...set(), [g]: v }); if (D.days.has(dayKey())) saveDay({ ...D.days.get(dayKey()) }); toast('حُفظ الهدف'); }
-  if (o) { ui[o] = t.type === 'checkbox' ? t.checked : ['fs', 'rate'].includes(o) ? +t.value : t.value; if (o === 'theme') { delete ui.night; tint(); } ls('raff-ui', ui); if (o === 'accent' || o === 'rate') say('This is how words will sound.'); }
+  if (o) { ui[o] = t.type === 'checkbox' ? t.checked : ['fs', 'rate', 'rn'].includes(o) ? +t.value : t.value; if (o === 'theme') { delete ui.night; tint(); } ls('raff-ui', ui); if (o === 'accent' || o === 'rate') say('This is how words will sound.'); }
 });
 document.addEventListener('input', e => {
   const i = e.target.id, v = e.target.value;
