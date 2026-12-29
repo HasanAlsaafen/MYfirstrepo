@@ -1,5 +1,5 @@
 // Raise V whenever vendor/, fonts/, icons/ or quran.json change.
-const V = 'raff-7';
+const V = 'raff-8';
 const FILES = [
   "./",
   "index.html",
@@ -8,6 +8,8 @@ const FILES = [
   "manifest.webmanifest",
   "quran.json",
   "vendor/enar.json",
+  "vendor/tajwid.js",
+  "vendor/tajwid-notes.json",
   "vendor/jszip.min.js",
   "vendor/pdf.min.js",
   "vendor/pdf.worker.min.js",

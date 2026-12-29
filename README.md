@@ -27,3 +27,6 @@ python3 -m http.server 8000
 - المترجم `vendor/mt`: نموذج [Firefox Translations](https://github.com/mozilla/firefox-translations-models) إنجليزي عربي (MPL 2.0) بمحرك bergamot-translator (MPL 2.0)، يعمل على الجهاز
 - PDF.js (Apache 2.0) وJSZip (MIT) وTesseract.js (Apache 2.0) لقراءة الكلمات من الكتب المصوّرة
 - الخطوط: Alexandria وNoto Naskh Arabic وLiterata وAmiri Quran (SIL OFL 1.1)
+
+## أحكام التجويد
+`vendor/tajwid.js` يستخرج أحكام كل كلمة من الرسم والضبط، و`vendor/tajwid-notes.json` فيه تنبيهات المواضع (المقطوع والموصول، التاءات، أوجه حفص). يُبنى الثاني بـ `tools/tajwid/notes.py`، وتقارن بقية الملفات النتائج بمكتبة quranic-phonemizer كلمةً كلمة.

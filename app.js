@@ -332,9 +332,10 @@ const V = {
     <section><h2>الأهداف اليومية</h2>${nm('gb', 'صفحات الكتب', 500)}${nm('gq', 'صفحات القرآن', 604)}${nm('ge', 'دقائق القراءة بالإنجليزية', 600)}${nm('nw', 'كلمات C1 الجديدة', 30)}</section>
     <section><h2 style="margin-bottom:8px">التذكيرات</h2>${remindH()}</section>
     <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}</section>
+    <section><h2>القرآن</h2>${sw('o-tjm', 'تمييز كلمات التنبيهات', 'خط منقّط تحت الكلمات التي فيها وجهان أو سكت أو مقطوع وموصول أو تاء مفتوحة. وبلمس أي كلمة تظهر أحكامها.', ui.tjm !== false)}</section>
     <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>
     <section><h2>بياناتي</h2><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>
-    <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section></div>`;
+    <section><h2>عن التطبيق</h2><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section></div>`;
   }
 };
 const GEAR = `<button class="gear" data-a="go" data-v="set" aria-label="الإعدادات">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>')}</button>`;
@@ -348,6 +349,7 @@ function forms(v) {
   const y = /[^aeiou]y$/.test(v), e = /e$/.test(v), dbl = /^[^aeiou]*[aeiou][^aeiouwxy]$/.test(v) ? v + v.slice(-1) : v, st = y ? v.slice(0, -1) + 'i' : v;
   return [v, y ? st + 'es' : /(s|x|z|ch|sh)$/.test(v) ? v + 'es' : v + 's', y ? st + 'ed' : e ? v + 'd' : dbl + 'ed', /ee$/.test(v) ? v + 'ing' : e ? v.slice(0, -1) + 'ing' : dbl + 'ing'];
 }
+const fixedAr = w => { const k = w.toLowerCase(); return PHRASAL[k] || (Object.hasOwn(IDIOM, k) ? IDIOM[k] : '') || (Object.hasOwn(LINKS, k) ? LINKS[k] : ''); };
 const PVS = new Map(), LEM = new Map();
 Object.keys(PHRASAL).forEach(p => { const [v, ...rest] = p.split(' '); if (!PVS.has(v)) PVS.set(v, []); PVS.get(v).push(rest); });
 [...IRR.keys(), ...PVS.keys()].forEach(v => forms(v).forEach(f => LEM.has(f) && LEM.get(f) !== v && f !== v || LEM.set(f, v)));
@@ -357,7 +359,7 @@ const toks = c => [...c.matchAll(/[A-Za-z][A-Za-z'’-]*/g)].map(m => ({ t: m[0]
 function hits(text, w, gap = 3) {
   const p = w.toLowerCase().split(' '), q = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]");
   if (p.length < 2) return [...text.matchAll(new RegExp(rx(w).source, 'gi'))].map(m => [[m.index, m.index + m[0].length]]);
-  const verb = PART.has(p[1]) || PHRASAL[p.join(' ')], re = new RegExp(`(?<![A-Za-z])(${(verb ? forms(p[0]) : [p[0]]).map(q).join('|')})(${verb ? `(?:\\s+[A-Za-z'’-]+){0,${gap}}?` : ''}\\s+)(${p.slice(1).map(q).join('\\s+')})(?![A-Za-z])`, 'gi');
+  const verb = !Object.hasOwn(IDIOM, p.join(' ')) && PART.has(p[1]) || PHRASAL[p.join(' ')], re = new RegExp(`(?<![A-Za-z])(${(verb ? forms(p[0]) : [p[0]]).map(q).join('|')})(${verb ? `(?:\\s+[A-Za-z'’-]+){0,${gap}}?` : ''}\\s+)(${p.slice(1).map(q).join('\\s+')})(?![A-Za-z])`, 'gi');
   return [...text.matchAll(re)].map(m => { const a = m.index, b = a + m[1].length, c = b + m[2].length; return m[2].trim() ? [[a, b], [c, c + m[3].length]] : [[a, c + m[3].length]]; });
 }
 function pieces(w) {
@@ -365,11 +367,16 @@ function pieces(w) {
   const T = toks(w.c); if (w.ix?.length && w.ix.every(i => T[i])) { const o = []; w.ix.forEach((i, n) => { if (n && w.ix[n - 1] === i - 1 && !w.c.slice(T[i - 1].e, T[i].s).trim()) o[o.length - 1][1] = T[i].e; else o.push([T[i].s, T[i].e]); }); return o; }
   return hits(w.c, w.w, 3)[0] || [];
 }
-const wrapP = (c, ps, f) => { let o = '', at = 0; for (const [s, e] of ps) { o += esc(c.slice(at, s)) + f(esc(c.slice(s, e))); at = e; } return o + esc(c.slice(at)); };
+// The translator reads only these three entities; any other would show up as text.
+const escT = s => s.replace(/[&<>]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[x]));
+const wrapP = (c, ps, f, x = esc) => { let o = '', at = 0; for (const [s, e] of ps) { o += x(c.slice(at, s)) + f(x(c.slice(s, e))); at = e; } return o + x(c.slice(at)); };
 const mark = w => wrapP(w.c, pieces(w), m => `<b style="color:var(--teal)">${m}</b>`);
 // The phrasal verb that the word number i belongs to, if any: closest and longest first.
 function findPV(c, i) {
   const T = toks(c); let best = null;
+  for (let len = 6; len > 1; len--) for (let v = Math.max(0, i - len + 1); v <= i && v + len <= T.length; v++) { // idioms first, as written
+    const w = T.slice(v, v + len).map(x => x.t).join(' '); if (Object.hasOwn(IDIOM, w) && !/[^\s]/.test(c.slice(T[v].e, T[v + len - 1].s).replace(/[A-Za-z'’-]+/g, ''))) return { gap: 0, ix: T.slice(v, v + len).map((_, n) => v + n), w };
+  }
   for (let v = Math.max(0, i - 5); v <= i; v++) {
     const vb = T[v] && LEM.get(T[v].t), list = vb && PVS.get(vb); if (!list) continue;
     for (const rest of list) for (let g = 0; g <= 3; g++) {
@@ -383,7 +390,7 @@ function findPV(c, i) {
 }
 function baseOf(ts) {
   if (ts.length === 1) return /^[A-Z]{2,}$/.test(ts[0].raw) ? ts[0].raw : ts[0].t;
-  const p = ts.map(x => x.t), v = LEM.get(p[0]); if (v && (PART.has(p[1]) || PHRASAL[[v, ...p.slice(1)].join(' ')])) p[0] = v; return p.join(' ');
+  const p = ts.map(x => x.t), v = LEM.get(p[0]); if (Object.hasOwn(IDIOM, p.join(' '))) return p.join(' '); if (v && (PART.has(p[1]) || PHRASAL[[v, ...p.slice(1)].join(' ')])) p[0] = v; return p.join(' ');
 }
 const canSay = 'speechSynthesis' in window;
 const sayB = w => canSay ? `<button type="button" class="say" data-a="say" data-w="${esc(w)}" aria-label="نطق ${esc(w)}">${ic('<path d="M4 10v4h4l5 4V6L8 10zM16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>')}</button>` : '';
@@ -448,20 +455,24 @@ function mtStart() {
   })().catch(e => { mt = null; throw e; });
   return mt;
 }
+// Small repairs before translating: titles whose dot would end the sentence, headings in capitals.
+const prep = t => { const l = t.replace(/<[^>]*>/g, '').replace(/[^A-Za-z]/g, ''); if (l.length > 8 && l.replace(/[^A-Z]/g, '').length > l.length * .7) t = t.toLowerCase().replace(/[a-z](?![^<]*>)/, x => x.toUpperCase());
+  return t.replace(/\b(Mr|Mrs|Ms|Dr|Prof|St|vs|No|Fig)((?:<\/b>)?)\.(?=\s)/g, '$1$2').replace(/\be\.g\.,?/gi, 'for example').replace(/\bi\.e\.,?/gi, 'that is'); };
 async function toAr(texts) {
-  const e = await mtStart(); clearTimeout(mtIdle); mtIdle = setTimeout(() => e.stop(), 240000);
+  texts = texts.map(x => ({ ...x, text: prep(x.text) })); const e = await mtStart(); clearTimeout(mtIdle); mtIdle = setTimeout(() => e.stop(), 240000);
   return (await e.run(texts)).map(t => t.replace(/\s+([،.؛:؟!])/g, '$1'));
 }
-const FUNC = new Set('و في من إلى على عن أن إن إلا التي الذي الذين هو هي وهو وهي قد لقد مع كما ثم أو هذا هذه ذلك تلك كان كانت يكون'.split(' '));
+const FUNC = new Set('و في من إلى على عن أن إن إلا التي الذي الذين هو هي وهو وهي قد لقد مع كما ثم أو هذا هذه ذلك تلك كان كانت يكون وكان وكانت وقد ولقد'.split(' '));
 const bareAr = s => s.replace(/[\u064b-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا');
 // The translated sentence, plus the piece of it that stands for the tapped word.
 async function inContext(a) {
-  const ps = pieces(a), c = ps.length ? a.c : '', [h, one0] = await toAr([{ text: c ? wrapP(c, ps, m => `<b>${m}</b>`) : a.w, html: !!c }, { text: a.w, html: false }]);
-  const trim = s => { const w = s.replace(/[^\u0621-\u0652\u0670 ]/g, ' ').split(/\s+/).filter(Boolean); while (w.length && FUNC.has(w[0])) w.shift(); while (w.length && FUNC.has(w[w.length - 1])) w.pop(); return w.join(' ').replace(/^وال/, 'ال'); };
+  const ps = pieces(a), c = ps.length ? a.c : '', [h, one0] = await toAr([{ text: c ? wrapP(c, ps, m => `<b>${m}</b>`, escT) : a.w, html: !!c }, { text: a.w, html: false }]);
+  const trim = s => { const w = s.replace(/[^\u0621-\u0652\u0670 ]/g, ' ').split(/\s+/).filter(Boolean); while (w.length && FUNC.has(w[0])) w.shift(); while (w.length && FUNC.has(w[w.length - 1])) w.pop(); return w.join(' ').replace(/^وال/, 'ال').replace(/^و(?=(?:من|غير|لا|لم|لن) )/, ''); };
   const alone = trim(one0); if (!c) return { m: alone, ct: '' };
   const d = new DOMParser().parseFromString(h, 'text/html'), seg = [...d.querySelectorAll('b')].map(b => trim(b.textContent)).filter(Boolean), known = bareAr(alone + ' ' + await local(a.w)).split(/[ ،]+/).map(w => w.replace(/^(ال|ي|ت)/, '')).filter(w => w.length > 2);
   const m = seg.length > 1 ? seg.find(s => known.some(k => bareAr(s).includes(k.slice(0, 4)))) || seg.sort((x, y) => y.length - x.length)[0] : seg[0];
   const ct = d.body.textContent.trim(); let out = m && m.split(' ').length < 6 ? m : alone;
+  if (/^(غير|عدم|بلا|دون|لا)$/.test(out)) { const w = ct.split(/\s+/), k = w.findIndex(x => x.replace(/^و/, '') === out); if (w[k + 1]) out += ' ' + w[k + 1].replace(/[^\u0621-\u0652]/g, ''); }
   // Keep the negation of words like "unpredictable" when Arabic puts it in a separate word.
   if (out === m && /^(un|in|im|il|ir|dis|non)|less$/i.test(a.w)) { const n = ct.slice(0, ct.indexOf(m)).trim().split(/\s+/).pop()?.replace(/^[وف](?=لا$|غير$|عدم$|لم$|لن$|ليس)/, ''); if (/^(لا|غير|عدم|لم|لن|ليس|ليست)$/.test(n || '')) out = n + ' ' + m; }
   return { m: out, ct };
@@ -476,7 +487,7 @@ async function local(w) {
   return '';
 }
 async function lookup(w) {
-  const c = ls('raff-dict') || {}, k = w.toLowerCase(), loc = PHRASAL[k] || await local(k); if (c[k]) return { ...c[k], ar: loc || c[k].ar };
+  const c = ls('raff-dict') || {}, k = w.toLowerCase(), loc = fixedAr(k) || await local(k); if (c[k]) return { ...c[k], ar: loc || c[k].ar };
   if (ui.dict === false) return { ph: '', en: '', ar: loc };
   const get = async u => { const a = new AbortController(), t = setTimeout(() => a.abort(), 9000); try { return await (await fetch(u, { signal: a.signal })).json(); } finally { clearTimeout(t); } };
   const [d] = await Promise.allSettled([get('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(k))]);
@@ -489,15 +500,15 @@ async function lookup(w) {
 const tried = new Set();
 async function backfill() {
   for (const w of words().filter(w => !w.m && !tried.has(w.id)).slice(0, 10)) {
-    tried.add(w.id); const r = await lookup(w.w), ctx = mtOn() ? await inContext(w).catch(() => null) : null, n = one('words', w.id); if (n && !n.m && (ctx?.m || r.ar || r.en)) save('words', w.id, { ...n, m: PHRASAL[w.w.toLowerCase()] || ctx?.m || r.ar, ct: n.ct || ctx?.ct || '', en: n.en || r.en, ph: n.ph || r.ph });
+    tried.add(w.id); const r = await lookup(w.w), ctx = mtOn() ? await inContext(w).catch(() => null) : null, n = one('words', w.id); if (n && !n.m && (ctx?.m || r.ar || r.en)) save('words', w.id, { ...n, m: fixedAr(w.w) || ctx?.m || r.ar, ct: n.ct || ctx?.ct || '', en: n.en || r.en, ph: n.ph || r.ph });
   }
 }
 addEventListener('online', () => { tried.clear(); backfill(); });
 async function fillWord(a) {
   const f = $('#f-m'), same = () => A === a && dl === 'word', say1 = t => { $('#aim').textContent = t; }; let auto = '';
   const put = (t, n) => { if (t && (!f.value.trim() || f.value === auto)) { f.value = auto = t; say1(n); } };
-  const pv = PHRASAL[a.w.toLowerCase()];
-  if (pv) put(pv, 'المعاني الشائعة للعبارة. أبقِ ما يناسب الجملة.');
+  const pv = fixedAr(a.w);
+  if (pv) put(pv, 'المعاني الشائعة. أبقِ ما يناسب الجملة.');
   const dict = Promise.resolve(pv || local(a.w)).then(l => { if (pv) return l; if (!same()) return; if (l) { $('#wdc').textContent = 'من القاموس: ' + l; $('#wdc').hidden = false; } if (!mtOn()) put(l, 'عدّل المعنى إن لم يناسب الجملة.'); return l; });
   lookup(a.w).then(r => { if (!same()) return; a.en ||= r.en; a.ph ||= r.ph; $('#wen').textContent = a.en || ''; $('#wph').textContent = a.ph || ''; });
   if (!mtOn()) { const l = await dict; if (same() && !l && !f.value.trim()) say1('لم نجد هذه الكلمة في القاموس. اكتب معناها، أو نزّل المترجم.'); return; }
@@ -610,15 +621,31 @@ const loadQ = () => qp ||= (async () => {
   return Q = JSON.parse(await new Blob(parts).text());
 })().catch(e => { qp = null; throw e; });
 async function openMus(p) {
+  loadTj().then(() => { if (X?.t === 'mus' && Q && $('.mus')) { const y = $('#pg').scrollTop; drawMus(); $('#pg').scrollTop = y; } }).catch(() => {});
   openRd({ t: 'mus', p }, 'المصحف', '<p id="ql" style="padding:30px;text-align:center">جارٍ تحميل المصحف…</p>');
   const me = X; try { await loadQ(); if (X === me) drawMus(); } catch { if (X === me) $('#pg').textContent = 'تعذّر تحميل نص المصحف. تحقّق من الاتصال ثم أعد المحاولة.'; }
 }
+// Tajweed notes for a tapped word: the rules engine and the notes by place, loaded once.
+let tjN = null, tjp = null, AY = null;
+const loadTj = () => tjp ||= Promise.all([globalThis.TJ ? 0 : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'vendor/tajwid.js'; s.onload = ok; s.onerror = no; document.head.append(s); }), fetch('vendor/tajwid-notes.json').then(r => { if (!r.ok) throw 0; return r.json(); })]).then(([, n]) => { tjN = n; }).catch(e => { tjp = null; throw e; });
+const ayah = (s, a) => (AY ||= new Map(Q.p.flat().map(x => [x[0] + ':' + x[1], x[2].split(' ')]))).get(s + ':' + a);
+function tjAt(k, d = 0) { // the word d places away, crossing ayahs and surahs
+  let [s, a, i] = k.split(':').map(Number); i += d;
+  if (i < 0) { if (--a < 1) { if (--s < 1) return null; a = Q.s[s - 1][2]; } i = ayah(s, a).length - 1; }
+  else if (i >= ayah(s, a).length) { if (++a > Q.s[s - 1][2]) { if (++s > 114) return null; a = 1; } i = 0; }
+  return { k: `${s}:${a}:${i}`, s, a, i, raw: ayah(s, a)[i] };
+}
+function tjH(k) {
+  const o = tjAt(k), p = tjAt(k, -1), n = tjAt(k, 1), same = n && n.s === o.s;
+  return `<div class="g tjs"><div class="row"><button type="button" class="sec" data-a="tj" data-k="${p?.k || ''}" ${p ? '' : 'disabled'} aria-label="الكلمة السابقة">السابقة</button><span class="sp mut" style="text-align:center">سورة ${esc(Q.s[o.s - 1][0])}، الآية ${o.a}</span><button type="button" class="sec" data-a="tj" data-k="${n?.k || ''}" ${n ? '' : 'disabled'} aria-label="الكلمة التالية">التالية</button></div><h2 class="tjw">${esc(o.raw)}</h2>${TJ.sheet({ ...o, prev: p && p.s === o.s ? p.raw : null, next: n ? (same || o.s === 8 ? n.raw : ayah(1, 1)[0]) : null, end: o.i === ayah(o.s, o.a).length - 1, muq: TJ.MUQAT.has(k), notes: (tjN.n[k] || []).map(x => tjN.t[x]) })}<button type="button" class="pri" data-a="x">إغلاق</button></div>`;
+}
 function drawMus() {
   const pg = Q.p[X.p - 1], BS = Q.p[0][0][2], done = qst().done; let h = '', open = false;
+  const wd = (s, n, t) => t.split(' ').map((w, i) => `<i data-a="tj" data-k="${s}:${n}:${i}"${tjN && ui.tjm !== false && tjN.n[`${s}:${n}:${i}`]?.some(x => !tjN.t[x][3]) ? ' class="al"' : ''}>${esc(w)}</i>`).join(' ');
   for (const [s, n, t] of pg) {
-    if (n === 1) { if (open) h += '</p>'; h += `<h2>سورة ${esc(Q.s[s - 1][0])}</h2>${s !== 1 && s !== 9 ? `<p class="bs">${esc(BS)}</p>` : ''}<p>`; open = true; }
+    if (n === 1) { if (open) h += '</p>'; h += `<h2>سورة ${esc(Q.s[s - 1][0])}</h2>${s !== 1 && s !== 9 ? `<p class="bs">${wd(1, 1, BS)}</p>` : ''}<p>`; open = true; }
     if (!open) { h += '<p>'; open = true; }
-    h += `${esc(t)}\u00a0<span>\u06dd${east(n)}</span> `;
+    h += `${wd(s, n, t)}\u00a0<span>\u06dd${east(n)}</span> `;
   }
   const jz = Q.j.filter(a => a <= X.p).length;
   rd.querySelector('.top b').textContent = `${Q.s[pg[0][0] - 1][0]}، الجزء ${jz}`;
@@ -676,10 +703,23 @@ function flat(root, node, off) {
   }
   return [s, at];
 }
+const ABBR = /^(?:mr|mrs|ms|dr|prof|st|jr|sr|vs|etc|no|vol|fig|eq|ch|sec|pp?|ed|eds|al|inc|ltd|co|corp|dept|approx|est|gen|col|sgt|capt|rev|hon|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|[a-z]|(?:[a-z]\.)+[a-z])$/i;
+// The sentence around s[a..z]: skips abbreviations, initials, decimals and footnote numbers; a line break ends it.
 function sentence(s, a, z) {
-  const i = Math.max(0, ...['. ', '? ', '! ', '." ', '.” '].map(m => { const k = s.lastIndexOf(m, a - 1); return k < 0 ? 0 : k + m.length; })), e = s.slice(z).search(/[.!?](["”’')]*\s|["”’')]*$)/);
+  const cuts = [0]; for (const m of s.matchAll(/\n+|[.!?…]+(\d{1,3})?["”’')\]]*(?=\s|$)/g)) {
+    const end = m.index + m[0].length; if (m[0][0] !== '\n') {
+      const next = s.slice(end).trimStart()[0] || '', prev = s.slice(Math.max(0, m.index - 14), m.index);
+      if (/[a-z,;]/.test(next) || m[1] && !/[a-z”"’')]$|(?<!\d)\d{4}$/.test(prev)) continue;
+      if (/^\.(?!\.)/.test(m[0]) && !m[1] && ABBR.test(prev.match(/[A-Za-z][A-Za-z.]*$/)?.[0] || '')) continue;
+    }
+    cuts.push(end);
+  }
+  let i = Math.max(...cuts.filter(x => x <= a)), e = Math.min(...cuts.filter(x => x >= z), s.length);
+  if (e - i > 420) { // very long: keep the clauses nearest to the word
+    const l = [...s.slice(i, a).matchAll(/[;:,—]\s|\s/g)].map(m => i + m.index + m[0].length).filter(x => a - x <= 200)[0], rr = [...s.slice(z, e).matchAll(/[;:,—](?=\s)|(?=\s)/g)].map(m => z + m.index).filter(x => x - z <= 200).pop(); if (a - i > 200 && l) i = l; if (e - z > 200 && rr) e = rr;
+  }
   const n = x => x.normalize('NFKC').replace(/\s+/g, ' ').trimStart();
-  return { c: n(s.slice(i, e < 0 ? s.length : z + e + 1)).trimEnd().slice(0, 400), at: n(s.slice(i, a)).length };
+  return { c: n(s.slice(i, e)).trimEnd().replace(/([.!?…]["”’')]*)\d{1,3}$/, (m, p, k, all) => /\d$/.test(all.slice(0, k)) && !/(?<!\d)\d{4}$/.test(all.slice(0, k)) ? m : p), at: n(s.slice(i, a)).length };
 }
 const tidy = w => w.normalize('NFKC').replace(/’/g, "'").replace(/^['-]+|['-]+$/g, '').replace(/'s$/, '');
 function wordAt(x, y) {
@@ -698,14 +738,16 @@ function pickWord(s, at) {
 async function layout(pg, tc, vp) {
   const W = {}, O = pdfjsLib.OPS, ops = await pg.getOperatorList(); let f = '';
   ops.fnArray.forEach((fn, i) => { const g = ops.argsArray[i]; if (fn === O.setFont) f = g[0]; else if (fn === O.showText) for (const c of g[0]) if (c?.unicode && c.width) (W[f] ||= {})[c.unicode] = c.width; });
-  let s = ''; const box = [];
+  let s = ''; const box = []; let last = null, eol = false;
   for (const it of tc.items) {
     const t = pdfjsLib.Util.transform(vp.transform, it.transform), m = W[it.fontName] || {}, vs = Object.values(m), avg = vs.length ? vs.reduce((p, c) => p + c, 0) / vs.length : 500;
     const ch = [...(it.str || '')], w = ch.map(c => m[c] ?? (c === ' ' ? 250 : avg)), sum = w.reduce((p, c) => p + c, 0), fs = Math.hypot(it.transform[0], it.transform[1]) || 1, h = Math.hypot(t[2], t[3]);
     const real = it.width / fs * 1000, sp = ch.filter(c => c === ' ').length, gap = sp ? (real - sum) / sp : 0, just = sp && gap > -150 && gap < 600, k = just ? 1 : sum ? real / sum : 1, u = fs / 1000 * vp.scale, flat = Math.abs(t[1]) < Math.abs(t[0]) * .02 && it.dir !== 'rtl';
+    // A new paragraph or heading: other letter size, or a wide gap after the line above.
+    if (ch.some(c => c.trim())) { if (eol && last && (Math.abs(h - last[1]) > last[1] * .15 || Math.abs(t[5] - last[0]) > Math.max(h, last[1]) * 2.1) && s) { s += '\n'; box.push(null); } last = [t[5], h]; eol = false; }
     let x = t[4];
     ch.forEach((c, i) => { const v = (w[i] * k + (just && c === ' ' ? gap : 0)) * u; for (let q = 0; q < c.length; q++) box.push(flat ? [x, t[5] - h * .8, x + v, t[5] + h * .24] : null); s += c; x += v; });
-    if (it.hasEOL) { if (/[a-z]-$/.test(s)) { s = s.slice(0, -1); box.pop(); } else { s += ' '; box.push(null); } }
+    if (it.hasEOL) { eol = true; if (/[a-z]-$/.test(s)) { s = s.slice(0, -1); box.pop(); } else { s += ' '; box.push(null); } }
   }
   return { s, box };
 }
@@ -788,6 +830,7 @@ const G = {
   quote: () => { const b = one('books', X?.id || R.id); return `<form data-f="quote"><h2>اقتباس جديد</h2><label>النص<textarea id="f-q" name="text" dir="auto" required maxlength="2000">${esc(X ? sel : '')}</textarea></label><label>الصفحة<input id="f-qp" name="page" type="number" inputmode="numeric" min="0" value="${X?.doc ? X.p : X?.ch ? pageOf() : b.page || ''}"></label>${acts('احفظ الاقتباس')}</form>`; },
   jump: () => `<form data-f="jump"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى ${X.doc.numPages}<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="${X.doc.numPages}" required></label>${acts('انتقل')}</form>`,
   qpage: () => `<form data-f="qpage"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى 604<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="604" required></label>${acts('انتقل')}</form>`,
+  tj: k => tjH(k),
   toc: () => `<div class="g"><h2>الفهرس</h2><div>${X.ch.map((c, i) => `<button class="li" data-a="toc" data-i="${i}" ${i === X.c ? 'style="font-weight:700"' : ''}><div dir="auto">${esc(c.t)}</div></button>`).join('')}</div><button data-a="x">إغلاق</button></div>`,
   wipe: () => `<form data-f="wipe"><h2>مسح كل البيانات؟</h2><p>ستُحذف كتبك وتقدّمك وكلماتك واقتباساتك من هذا الجهاز نهائياً، ولا يمكن استعادتها إلا من نسخة احتياطية.</p>${acts('امسح نهائياً')}</form>`,
   word: a => `<form data-f="word"><div class="row"><h2 class="en sp" style="font-size:28px;overflow-wrap:anywhere">${esc(a.w)}</h2>${sayB(a.w)}</div><p class="en mut" id="wph">${esc(a.ph)}</p>${a.alt ? `<button type="button" class="sec" style="justify-self:start" data-a="alt">${a.alt.ix.length > 1 ? 'هل تقصد العبارة' : 'الكلمة وحدها:'} <bdi class="en" dir="ltr">${esc(a.alt.w)}</bdi>${a.alt.ix.length > 1 ? '؟' : ''}</button>` : ''}${a.c ? `<p class="en toks">${tokH(a)}</p><p class="mut">المس كلمات أخرى في الجملة لضمّها إلى العبارة.</p><p id="ctr" ${a.ct ? '' : 'hidden'}>${esc(a.ct)}</p>` : ''}${one('books', a.b) ? `<p class="mut">من كتاب: ${esc(one('books', a.b).title)}${a.p ? `، صفحة ${num(a.p)}` : ''}</p>` : ''}<label>المعنى<textarea id="f-m" name="m" dir="auto" maxlength="500" style="min-height:70px">${esc(a.m)}</textarea></label><p id="aim" role="status" class="mut"></p>${mtOn() || !canMt ? '' : MTB}<p id="wdc" class="mut" hidden></p><p class="en" id="wen">${esc(a.en)}</p>${acts(a.id ? 'حفظ' : 'أضف إلى كلماتي', a.id ? '<button type="button" class="dan" data-a="delw">حذف</button>' : '')}</form>`,
@@ -855,6 +898,7 @@ $('#rest').onchange = async e => {
 
 /* ---------- actions ---------- */
 const ACT = {
+  tj: async d => { try { await loadTj(); } catch { return toast('تعذّر تحميل أحكام التجويد. تحقّق من الاتصال ثم أعد المحاولة.'); } if (X?.t !== 'mus') return; show('tj', d.k); dlg.scrollTop = 0; document.querySelectorAll('.mus .on').forEach(x => x.classList.remove('on')); document.querySelector(`.mus [data-k="${d.k}"]`)?.classList.add('on'); },
   roff: () => remindOff(), rtest: () => remindTest(), rlater: () => { ls('raff-offer', dayKey()); render(); },
   restore: () => $('#rest').click(),
   backup() { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'raff', at: new Date().toISOString(), data: dump() })], { type: 'application/json' })); l.download = `raff-${dayKey()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 10000); },
