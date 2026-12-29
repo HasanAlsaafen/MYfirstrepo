@@ -773,3 +773,176 @@ const LINKS = {
   'thereby': 'وبذلك',
   'notwithstanding': 'على الرغم من'
 };
+
+/* Expressions to learn. v: phrase|meaning|s (object may stand in the middle), n (never), i (no object)|example|translation */
+const EXPR_V = `carry out|ينفّذ، يُجري|s|The team carried out a survey last week.|أجرى الفريق استطلاعاً الأسبوع الماضي.
+put off|يؤجّل|s|Stop putting off the difficult tasks.|توقّف عن تأجيل المهام الصعبة.
+look into|يبحث في، يحقّق في|n|We will look into the problem today.|سنبحث في المشكلة اليوم.
+come up with|يبتكر، يتوصّل إلى|n|She came up with a clever solution.|توصّلت إلى حل ذكي.
+turn down|يرفض (عرضاً)|s|He turned down the job offer.|رفض عرض العمل.
+set up|يؤسّس، يُعدّ|s|They set up a small company in 2020.|أسّسوا شركة صغيرة عام 2020.
+bring up|يطرح (موضوعاً)|s|Nobody wanted to bring up the subject of money.|لم يرغب أحد في طرح موضوع المال.
+break down|يتعطّل|i|Our car broke down on the way home.|تعطّلت سيارتنا في طريق العودة إلى البيت.
+call off|يلغي|s|They called off the match because of the rain.|ألغوا المباراة بسبب المطر.
+figure out|يفهم، يكتشف الحل|s|I cannot figure out how this works.|لا أستطيع أن أفهم كيف يعمل هذا.
+find out|يكتشف، يعرف|s|We found out the truth much later.|عرفنا الحقيقة بعد وقت طويل.
+get along with|ينسجم مع|n|She gets along with all her colleagues.|تنسجم مع جميع زملائها.
+get over|يتجاوز، يتعافى من|n|It took him weeks to get over the flu.|استغرق أسابيع حتى تعافى من الإنفلونزا.
+give up|يتخلّى عن، يُقلع عن|s|My uncle gave up smoking last year.|أقلع عمي عن التدخين العام الماضي.
+go over|يراجع|n|Let us go over the main points again.|لنراجع النقاط الرئيسية مرة أخرى.
+keep up with|يواكب|n|It is hard to keep up with new technology.|من الصعب مواكبة التقنيات الجديدة.
+look forward to|يتطلّع إلى|n|I look forward to meeting you.|أتطلّع إلى لقائك.
+look up|يبحث عن معلومة|s|I looked up the word in a dictionary.|بحثت عن الكلمة في القاموس.
+look up to|يحترم ويقتدي بـ|n|Many students look up to their teachers.|يقتدي كثير من الطلاب بمعلميهم.
+make up|يختلق|s|He made up an excuse for being late.|اختلق عذراً لتأخره.
+make up for|يعوّض عن|n|Hard work can make up for a lack of experience.|يمكن للعمل الجاد أن يعوّض عن نقص الخبرة.
+point out|يلفت النظر إلى|s|She pointed out two mistakes in the report.|لفتت النظر إلى خطأين في التقرير.
+put up with|يتحمّل، يصبر على|n|I cannot put up with this noise.|لا أستطيع تحمّل هذه الضوضاء.
+rule out|يستبعد|s|The doctors ruled out an infection.|استبعد الأطباء وجود عدوى.
+run into|يصادف|n|I ran into an old friend at the station.|صادفت صديقاً قديماً في المحطة.
+run out of|ينفد منه|n|We ran out of time before the last question.|نفد وقتنا قبل السؤال الأخير.
+sort out|يحلّ، يرتّب|s|We need to sort out this problem quickly.|علينا أن نحلّ هذه المشكلة بسرعة.
+take on|يتولّى (مسؤولية)|s|She took on more responsibility this year.|تولّت مسؤولية أكبر هذا العام.
+take over|يتسلّم الإدارة|s|A new manager will take over the department.|سيتسلّم مدير جديد إدارة القسم.
+take up|يبدأ ممارسة (هواية)|s|He took up photography after he retired.|بدأ ممارسة التصوير بعد تقاعده.
+turn up|يحضر، يصل|i|Only ten people turned up for the lecture.|لم يحضر المحاضرة سوى عشرة أشخاص.
+turn out|يتبيّن|i|The exam turned out to be easy.|تبيّن أن الامتحان سهل.
+work out|يحسب، يتوصّل إلى|s|We need to work out the total cost.|علينا أن نحسب التكلفة الإجمالية.
+back up|يحفظ نسخة احتياطية|s|Back up your files before the update.|احفظ نسخة احتياطية من ملفاتك قبل التحديث.
+bring about|يُحدث، يتسبّب في|s|The internet brought about major changes in education.|أحدث الإنترنت تغييرات كبيرة في التعليم.
+build up|يبني تدريجياً|s|Reading builds up your vocabulary over time.|تبني القراءة مفرداتك تدريجياً مع الوقت.
+catch up with|يلحق بـ|n|Start now, and I will catch up with you later.|ابدأ الآن، وسألحق بك لاحقاً.
+check out|يتفقّد، يلقي نظرة على|s|Check out the new library near the park.|ألقِ نظرة على المكتبة الجديدة قرب الحديقة.
+come across|يصادف، يعثر على|n|I came across an interesting article yesterday.|صادفت مقالاً شيّقاً أمس.
+cut down on|يقلّل من|n|You should cut down on sugar.|عليك أن تقلّل من السكر.
+deal with|يتعامل مع|n|Good leaders deal with conflict calmly.|يتعامل القادة الجيدون مع الخلاف بهدوء.
+do without|يستغني عن|n|I cannot do without my morning coffee.|لا أستطيع الاستغناء عن قهوتي الصباحية.
+drop out of|ينسحب من (الدراسة)|n|He dropped out of college in his first year.|انسحب من الكلية في سنته الأولى.
+end up|ينتهي به الأمر|i|We got lost and ended up in a small village.|ضللنا الطريق وانتهى بنا الأمر في قرية صغيرة.
+fall behind|يتأخّر عن غيره|i|If you miss classes, you will fall behind.|إن تغيّبت عن الدروس فستتأخّر عن غيرك.
+fill in|يملأ (نموذجاً)|s|Please fill in the form and sign it.|يرجى ملء النموذج وتوقيعه.
+follow up on|يتابع (أمراً)|n|I am writing to follow up on our meeting.|أكتب إليك لمتابعة ما جرى في اجتماعنا.
+go through|يمرّ بـ (تجربة صعبة)|n|The company went through a difficult year.|مرّت الشركة بعام صعب.
+hand in|يسلّم (واجباً)|s|Hand in your essays by Thursday.|سلّموا مقالاتكم قبل نهاية يوم الخميس.
+hold back|يكبح، يعيق|s|Fear of failure holds many people back.|يعيق الخوف من الفشل كثيراً من الناس.
+lay off|يسرّح من العمل|s|The factory laid off fifty workers.|سرّح المصنع خمسين عاملاً.
+leave out|يُغفل، يحذف|s|You left out an important detail.|أغفلت تفصيلاً مهماً.
+let down|يخذل|s|I promised to help, and I will not let you down.|وعدت بالمساعدة، ولن أخذلك.
+live up to|يرقى إلى مستوى|n|The film did not live up to my expectations.|لم يرقَ الفيلم إلى مستوى توقعاتي.
+narrow down|يحصر (الخيارات)|s|We narrowed down the list to three names.|حصرنا القائمة في ثلاثة أسماء.
+phase out|يوقف تدريجياً|s|The city will phase out old buses.|ستوقف المدينة استخدام الحافلات القديمة تدريجياً.
+pick up|يلتقط، يكتسب (مهارة)|s|Children pick up languages quickly.|يكتسب الأطفال اللغات بسرعة.
+roll out|يطلق على مراحل|s|The bank rolled out a new app in May.|أطلق البنك تطبيقاً جديداً على مراحل في مايو.
+scale up|يوسّع نطاق|s|They plan to scale up production next year.|يخططون لتوسيع نطاق الإنتاج العام المقبل.
+settle down|يستقرّ|i|After years of travel, he settled down in Amman.|بعد سنوات من السفر، استقرّ في عمّان.
+speak up|يتكلّم بصراحة، يرفع صوته|i|Speak up if you disagree with the plan.|تكلّم بصراحة إن كنت لا توافق على الخطة.
+stand for|يرمز إلى|n|What do these letters stand for?|إلامَ ترمز هذه الحروف؟
+stand out|يبرز، يتميّز|i|Her work stands out from the rest.|يتميّز عملها عن غيره.
+step down|يتنحّى|i|The director stepped down after ten years.|تنحّى المدير بعد عشر سنوات.
+think over|يفكّر ملياً في|s|Take a day to think it over.|خذ يوماً لتفكّر في الأمر ملياً.
+wrap up|يُنهي، يختتم|s|Let us wrap up the meeting by noon.|لنُنهِ الاجتماع قبل الظهر.`;
+/* i: phrase|meaning|note|example|translation */
+const EXPR_I = `break the ice|يكسر حاجز الصمت|حرفياً: يكسر الجليد. يقال عند بدء حديث بين أناس لا يعرف بعضهم بعضاً.|He told a funny story to break the ice.|روى قصة طريفة ليكسر حاجز الصمت.
+a piece of cake|أمر سهل جداً|حرفياً: قطعة كعك. تعبير غير رسمي.|The first exam was a piece of cake.|كان الامتحان الأول سهلاً جداً.
+hit the nail on the head|يصيب كبد الحقيقة|حرفياً: يضرب المسمار على رأسه. يقال لمن وصف الأمر بدقة.|You hit the nail on the head with that remark.|أصبت كبد الحقيقة بتلك الملاحظة.
+once in a blue moon|نادراً جداً|حرفياً: مرة في القمر الأزرق.|We eat out once in a blue moon.|نأكل خارج البيت نادراً جداً.
+under the weather|متوعّك قليلاً|تعبير لطيف عن مرض خفيف.|I feel a bit under the weather today.|أشعر بتوعّك خفيف اليوم.
+cost an arm and a leg|يكلّف ثروة|حرفياً: يكلّف ذراعاً وساقاً.|That watch must cost an arm and a leg.|لا بد أن تلك الساعة تكلّف ثروة.
+bite the bullet|يُقدم على أمر صعب لا مفرّ منه|حرفياً: يعضّ الرصاصة.|I had to bite the bullet and tell him the truth.|كان عليّ أن أُقدم على الأمر الصعب وأخبره بالحقيقة.
+burn the midnight oil|يسهر في العمل أو الدراسة|حرفياً: يحرق زيت منتصف الليل، من زمن مصابيح الزيت.|She had to burn the midnight oil before the exam.|اضطرت إلى السهر في الدراسة قبل الامتحان.
+hit the books|يذاكر بجد|تعبير غير رسمي، أكثر شيوعاً في الإنجليزية الأمريكية.|It is time to hit the books.|حان وقت المذاكرة الجادة.
+cut corners|يختصر على حساب الجودة|يقال لمن يوفّر الوقت أو المال بطريقة تُفسد النتيجة.|Never cut corners when safety is involved.|لا تختصر على حساب الجودة حين يتعلق الأمر بالسلامة.
+get the ball rolling|يبدأ العمل|حرفياً: يجعل الكرة تتدحرج.|Let us get the ball rolling with a short introduction.|لنبدأ العمل بمقدمة قصيرة.
+on the same page|متفقون في الفهم|شائع جداً في الاجتماعات.|Before we start, let us make sure we are on the same page.|قبل أن نبدأ، لنتأكد أننا متفقون في الفهم.
+back to square one|العودة إلى نقطة الصفر|يقال بعد فشل محاولة.|The plan failed, so we are back to square one.|فشلت الخطة، فعدنا إلى نقطة الصفر.
+the ball is in your court|القرار بيدك الآن|حرفياً: الكرة في ملعبك.|I made my offer, and now the ball is in your court.|قدّمت عرضي، والقرار بيدك الآن.
+think outside the box|يفكّر بطريقة مبتكرة|حرفياً: يفكّر خارج الصندوق.|We need people who think outside the box.|نحتاج إلى أشخاص يفكّرون بطريقة مبتكرة.
+go the extra mile|يبذل أكثر من المطلوب|حرفياً: يمشي الميل الإضافي.|Good teachers always go the extra mile.|المعلمون الجيدون يبذلون دائماً أكثر من المطلوب.
+call it a day|يكتفي بهذا القدر من العمل|يقال عند إنهاء العمل.|We are all tired, so let us call it a day.|كلنا متعبون، فلنكتفِ بهذا القدر اليوم.
+kill two birds with one stone|يصيب عصفورين بحجر واحد|يحقق هدفين بعمل واحد، وله مقابل مطابق في العربية.|Cycling to work lets me kill two birds with one stone.|يتيح لي الذهاب إلى العمل بالدراجة أن أصيب عصفورين بحجر واحد.
+let the cat out of the bag|يفشي سراً دون قصد|حرفياً: يُخرج القطة من الكيس.|Do not let the cat out of the bag before the party.|لا تُفشِ السر قبل الحفلة.
+spill the beans|يبوح بالسر|حرفياً: يسكب الفاصولياء. تعبير غير رسمي.|Come on, spill the beans!|هيا، بُح بالسر!
+beat around the bush|يلفّ ويدور في الكلام|في الإنجليزية البريطانية: beat about the bush.|Please do not beat around the bush. What happened?|أرجوك لا تلفّ وتدور. ماذا حدث؟
+bite off more than you can chew|يتحمّل فوق طاقته|حرفياً: يقضم أكثر مما يستطيع مضغه.|Do not bite off more than you can chew this term.|لا تتحمّل فوق طاقتك هذا الفصل.
+a blessing in disguise|خير جاء في صورة شر|يقال لأمر بدا سيئاً ثم تبيّن نفعه.|Losing that job was a blessing in disguise.|كان فقدان تلك الوظيفة خيراً جاء في صورة شر.
+by the skin of your teeth|بشقّ الأنفس|يقال لمن نجح أو نجا بفارق ضئيل جداً.|You passed the test by the skin of your teeth.|نجحت في الاختبار بشقّ الأنفس.
+keep an eye on|يراقب، ينتبه إلى|حرفياً: يُبقي عيناً على الشيء.|Could you keep an eye on my bag?|هل يمكنك أن تنتبه إلى حقيبتي؟
+get out of hand|يخرج عن السيطرة|يقال عن موقف أو مشكلة.|We must act before things get out of hand.|علينا أن نتصرف قبل أن تخرج الأمور عن السيطرة.
+in hot water|في ورطة|غالباً بسبب خطأ ارتكبه الشخص.|He is in hot water for missing the deadline.|هو في ورطة لأنه لم يلتزم بالموعد النهائي.
+cut to the chase|يدخل في صلب الموضوع|تعبير غير رسمي أصله من السينما.|Let me cut to the chase: we need more money.|دعني أدخل في صلب الموضوع: نحتاج إلى مال أكثر.
+hang in there|اصمد، لا تستسلم|يقال لتشجيع من يمر بوقت صعب.|Hang in there, the exams are almost over.|اصمد، فقد أوشكت الامتحانات على الانتهاء.
+miss the boat|يفوّت الفرصة|حرفياً: يفوته القارب.|Apply today or you will miss the boat.|قدّم طلبك اليوم وإلا فاتتك الفرصة.
+on thin ice|في وضع خطر|حرفياً: على جليد رقيق.|After two warnings, he is on thin ice.|بعد إنذارين، أصبح في وضع خطر.
+pull your leg|يمازحك|حرفياً: يشدّ ساقك. ويتغير الضمير: pull my leg.|Relax, he likes to pull your leg.|لا تقلق، فهو يحب أن يمازحك.
+play it by ear|يتصرف حسب الظروف|أصله العزف سماعاً دون نوتة.|We have no fixed plan, so let us play it by ear.|ليس لدينا خطة ثابتة، فلنتصرف حسب الظروف.
+rule of thumb|قاعدة تقريبية|قاعدة عملية من التجربة، وليست دقيقة.|As a rule of thumb, drink water before you feel thirsty.|كقاعدة تقريبية، اشرب الماء قبل أن تشعر بالعطش.
+see eye to eye|يتفق في الرأي|يأتي كثيراً منفياً، ومعه حرف الجر with.|My brother and I rarely see eye to eye on politics.|نادراً ما نتفق أنا وأخي في السياسة.
+sit on the fence|يقف على الحياد|حرفياً: يجلس على السياج. فيه لوم على التردد.|You cannot sit on the fence forever.|لا يمكنك أن تقف على الحياد إلى الأبد.
+with a grain of salt|بشيء من الشك|في الإنجليزية البريطانية: with a pinch of salt. ويأتي مع take.|Take online reviews with a grain of salt.|خذ التقييمات على الإنترنت بشيء من الشك.
+the last straw|القشة التي قصمت ظهر البعير|آخر إزعاج يُفقد المرء صبره.|His rude reply was the last straw.|كان رده الوقح القشة التي قصمت ظهر البعير.
+the tip of the iceberg|جزء صغير ظاهر من مشكلة كبيرة|حرفياً: قمة جبل الجليد.|These complaints are only the tip of the iceberg.|هذه الشكاوى ليست إلا جزءاً صغيراً من مشكلة كبيرة.
+turn a blind eye|يتغاضى، يغضّ الطرف|يأتي بعده to.|We cannot turn a blind eye to cheating.|لا يمكننا أن نغضّ الطرف عن الغش.
+up in the air|لم يُحسم بعد|يقال عن الخطط والقرارات.|Our travel plans are still up in the air.|لم تُحسم خطط سفرنا بعد.
+weather the storm|يتجاوز الأزمة|حرفياً: يصمد أمام العاصفة.|Small shops struggled to weather the storm.|كافحت المتاجر الصغيرة لتجاوز الأزمة.
+a drop in the ocean|قطرة في بحر|مقدار ضئيل جداً مقارنة بالحاجة.|Our donation is a drop in the ocean, but it helps.|تبرعنا قطرة في بحر، لكنه يساعد.
+learn the ropes|يتعلم أصول العمل|يقال عن الموظف الجديد. أصله من عمل البحّارة.|It takes a month to learn the ropes.|يستغرق تعلم أصول العمل شهراً.
+out of the blue|فجأة ودون توقع|حرفياً: من السماء الزرقاء.|She called me out of the blue last night.|اتصلت بي فجأة ليلة أمس.
+raise the bar|يرفع مستوى التوقعات|أصله من رياضة القفز العالي.|This design will raise the bar for everyone.|سيرفع هذا التصميم مستوى التوقعات من الجميع.
+ring a bell|يبدو مألوفاً|يقال عن اسم تظن أنك سمعته من قبل.|Does the name Sami ring a bell?|هل يبدو لك اسم سامي مألوفاً؟
+touch base|يتواصل سريعاً|شائع في رسائل العمل، ويأتي بعده with.|Let us touch base next week.|لنتواصل سريعاً الأسبوع المقبل.
+the elephant in the room|مشكلة واضحة يتجاهلها الجميع|حرفياً: الفيل الذي في الغرفة.|Money was the elephant in the room.|كان المال المشكلة الواضحة التي تجاهلها الجميع.
+a double-edged sword|سلاح ذو حدين|له نفع وضرر معاً. مفيد في مقالات IELTS.|Social media is a double-edged sword.|وسائل التواصل الاجتماعي سلاح ذو حدين.
+in the long run|على المدى البعيد|تعبير محايد يصلح للكتابة الرسمية.|Healthy habits save money in the long run.|توفّر العادات الصحية المال على المدى البعيد.
+food for thought|فكرة تستحق التأمل|تعبير محايد يصلح للنقاش والكتابة.|Your talk gave us food for thought.|قدّم لنا حديثك فكرة تستحق التأمل.
+a steep learning curve|بداية تعلّم صعبة|يقال عن مهارة أو عمل يحتاج إلى تعلم الكثير بسرعة.|The new job comes with a steep learning curve.|في الوظيفة الجديدة بداية تعلّم صعبة.
+jump on the bandwagon|يركب الموجة|ينضم إلى أمر لأنه رائج.|Many companies jump on the bandwagon without a plan.|تركب شركات كثيرة الموجة دون خطة.
+read between the lines|يقرأ ما بين السطور|يفهم المعنى غير المصرّح به.|If you read between the lines, he is not happy.|إن قرأت ما بين السطور، فستجد أنه غير سعيد.`;
+/* p: proverb|meaning|Arabic counterpart (may be empty)|example|translation */
+const EXPR_P = `Actions speak louder than words|العبرة بالأفعال لا بالكلام|الأفعال أبلغ من الأقوال|He promises a lot, but actions speak louder than words.|يعد بالكثير، لكن الأفعال أبلغ من الأقوال.
+Better late than never|التأخر أفضل من عدم الفعل|أن تأتي متأخراً خير من ألا تأتي أبداً|You finally replied! Better late than never.|رددت أخيراً! أن تأتي متأخراً خير من ألا تأتي أبداً.
+Practice makes perfect|التكرار طريق الإتقان||Keep speaking every day, because practice makes perfect.|واصل التحدث كل يوم، فالتكرار طريق الإتقان.
+The early bird catches the worm|من يبكّر يسبق إلى الفرصة|البركة في البكور|I start work at six. The early bird catches the worm.|أبدأ العمل في السادسة، فمن يبكّر يسبق إلى الفرصة.
+Don't judge a book by its cover|لا تحكم على الشيء من مظهره||The shop looks old, but don't judge a book by its cover.|يبدو المتجر قديماً، لكن لا تحكم على الشيء من مظهره.
+A bird in the hand is worth two in the bush|المضمون القليل خير من الكثير المأمول|عصفور في اليد خير من عشرة على الشجرة|Take the job you have. A bird in the hand is worth two in the bush.|اقبل الوظيفة المتاحة، فعصفور في اليد خير من عشرة على الشجرة.
+Birds of a feather flock together|يميل المتشابهون إلى بعضهم|الطيور على أشكالها تقع|All his friends love chess. Birds of a feather flock together.|كل أصدقائه يحبون الشطرنج، فالطيور على أشكالها تقع.
+When in Rome, do as the Romans do|اتبع عادات المكان الذي تزوره||I took off my shoes. When in Rome, do as the Romans do.|خلعت حذائي، فعلى المرء أن يتبع عادات المكان الذي يزوره.
+There is no smoke without fire|للإشاعة أصل في الغالب|لا دخان بلا نار|People say he will resign, and there is no smoke without fire.|يقول الناس إنه سيستقيل، ولا دخان بلا نار.
+Don't count your chickens before they hatch|لا تبنِ على نتيجة لم تتحقق بعد||Wait for the contract. Don't count your chickens before they hatch.|انتظر العقد، ولا تبنِ على نتيجة لم تتحقق بعد.
+Don't put all your eggs in one basket|لا تعتمد على خيار واحد|لا تضع البيض كله في سلة واحدة|Apply to several universities. Don't put all your eggs in one basket.|قدّم إلى عدة جامعات، ولا تضع البيض كله في سلة واحدة.
+Rome wasn't built in a day|الإنجاز الكبير يحتاج إلى وقت||Be patient with your English. Rome wasn't built in a day.|اصبر على تعلم الإنجليزية، فالإنجاز الكبير يحتاج إلى وقت.
+Strike while the iron is hot|اغتنم الفرصة في وقتها|اطرق الحديد وهو ساخن|They liked your idea, so strike while the iron is hot.|أعجبتهم فكرتك، فاطرق الحديد وهو ساخن.
+Necessity is the mother of invention|الحاجة تدفع إلى الابتكار|الحاجة أم الاختراع|We built it from old parts. Necessity is the mother of invention.|صنعناه من قطع قديمة، فالحاجة أم الاختراع.
+Too many cooks spoil the broth|كثرة المتدخلين تفسد العمل|كثرة الطباخين تفسد الطبخة|Let one person lead. Too many cooks spoil the broth.|ليتولَّ شخص واحد القيادة، فكثرة الطباخين تفسد الطبخة.
+Look before you leap|فكّر في العواقب قبل أن تُقدم||Read the contract first. Look before you leap.|اقرأ العقد أولاً، وفكّر في العواقب قبل أن تُقدم.
+Honesty is the best policy|الصدق أفضل نهج|الصدق منجاة|I told her everything, because honesty is the best policy.|أخبرتها بكل شيء، لأن الصدق منجاة.
+All that glitters is not gold|المظهر البرّاق قد يخدع|ليس كل ما يلمع ذهباً|The offer looks great, but all that glitters is not gold.|يبدو العرض رائعاً، لكن ليس كل ما يلمع ذهباً.
+Every cloud has a silver lining|في كل محنة جانب حسن|رُبّ ضارّة نافعة|I missed the bus but met Omar. Every cloud has a silver lining.|فاتتني الحافلة لكني التقيت عمر، ورُبّ ضارّة نافعة.
+The pen is mightier than the sword|الكلمة أقوى من القوة||His articles changed the law. The pen is mightier than the sword.|غيّرت مقالاته القانون، فالكلمة أقوى من القوة.
+Slow and steady wins the race|الثبات يغلب السرعة||Read ten pages a day. Slow and steady wins the race.|اقرأ عشر صفحات في اليوم، فالثبات يغلب السرعة.
+Out of sight, out of mind|البعيد يُنسى|بعيد عن العين، بعيد عن القلب|He never calls since he moved. Out of sight, out of mind.|لم يتصل منذ انتقاله. بعيد عن العين، بعيد عن القلب.
+Absence makes the heart grow fonder|البعد يزيد الشوق||We talk more now that he is abroad. Absence makes the heart grow fonder.|نتحدث أكثر منذ سافر، فالبعد يزيد الشوق.
+No pain, no gain|لا مكسب بلا تعب||Training is hard, but no pain, no gain.|التدريب شاق، لكن لا مكسب بلا تعب.
+You reap what you sow|تنال نتيجة عملك|كما تزرع تحصد|She studied all year and came first. You reap what you sow.|درست طوال العام فجاءت الأولى. كما تزرع تحصد.
+Prevention is better than cure|تجنّب المشكلة أسهل من حلّها|الوقاية خير من العلاج|Check the car before the trip. Prevention is better than cure.|افحص السيارة قبل الرحلة، فالوقاية خير من العلاج.
+Once bitten, twice shy|من تأذّى مرة صار أشد حذراً|من لدغته الحية يخاف من الحبل|I will not lend him money again. Once bitten, twice shy.|لن أقرضه المال ثانية. من لدغته الحية يخاف من الحبل.
+Easy come, easy go|ما يأتي بسهولة يذهب بسهولة||He won a prize and spent it in a week. Easy come, easy go.|فاز بجائزة وأنفقها في أسبوع. ما يأتي بسهولة يذهب بسهولة.
+It takes two to tango|المسؤولية مشتركة بين الطرفين||Do not blame only her for the argument. It takes two to tango.|لا تلُمها وحدها على الشجار، فالمسؤولية مشتركة بين الطرفين.
+Two heads are better than one|رأي اثنين أفضل من رأي واحد||Let us solve it together. Two heads are better than one.|لنحلّها معاً، فرأي اثنين أفضل من رأي واحد.
+Many hands make light work|التعاون يخفّف العمل||We cleaned the hall in an hour. Many hands make light work.|نظفنا القاعة في ساعة، فالتعاون يخفّف العمل.
+Don't cry over spilt milk|لا تندم على ما لا يمكن إصلاحه|ما فات مات|The phone is broken, so don't cry over spilt milk.|انكسر الهاتف، فلا تندم على ما لا يمكن إصلاحه.
+A friend in need is a friend indeed|الصديق الحقيقي يظهر وقت الشدة|الصديق وقت الضيق|She stayed with me in hospital. A friend in need is a friend indeed.|بقيت معي في المستشفى، والصديق وقت الضيق.
+When the cat's away, the mice will play|يتسيّب الناس إذا غاب الرقيب|إن غاب القط العب يا فار|The office is noisy today. When the cat's away, the mice will play.|المكتب صاخب اليوم. إن غاب القط العب يا فار.
+Don't bite the hand that feeds you|لا تُسئ إلى من يُحسن إليك||Do not insult your sponsor. Don't bite the hand that feeds you.|لا تُهن من يدعمك، ولا تُسئ إلى من يُحسن إليك.
+Beggars can't be choosers|المحتاج لا يشترط||The free room is small, but beggars can't be choosers.|الغرفة المجانية صغيرة، لكن المحتاج لا يشترط.
+If it ain't broke, don't fix it|لا تغيّر ما يعمل جيداً||Keep the old system. If it ain't broke, don't fix it.|أبقِ على النظام القديم، ولا تغيّر ما يعمل جيداً.
+The grass is always greener on the other side|يبدو حال غيرك أفضل دائماً||He envies my job, but the grass is always greener on the other side.|يحسدني على وظيفتي، لكن حال غيرك يبدو أفضل دائماً.
+Curiosity killed the cat|الفضول الزائد قد يؤذي صاحبه|من تدخّل فيما لا يعنيه لقي ما لا يرضيه|Do not open that letter. Curiosity killed the cat.|لا تفتح تلك الرسالة، فالفضول الزائد قد يؤذي صاحبه.
+Where there's a will, there's a way|الإرادة تصنع الطريق||She learned to code at sixty. Where there's a will, there's a way.|تعلمت البرمجة في الستين، فالإرادة تصنع الطريق.
+You can't teach an old dog new tricks|يصعب تغيير العادات القديمة|من شبّ على شيء شاب عليه|Grandpa refuses to use a smartphone. You can't teach an old dog new tricks.|يرفض جدي استخدام الهاتف الذكي. من شبّ على شيء شاب عليه.
+Don't look a gift horse in the mouth|لا تعِب الهدية||The laptop is old, but don't look a gift horse in the mouth.|الحاسوب قديم، لكن لا تعِب الهدية.
+Better safe than sorry|الحذر خير من الندم||Take an umbrella. Better safe than sorry.|خذ مظلة، فالحذر خير من الندم.
+Haste makes waste|العجلة تفسد العمل|في العجلة الندامة|Check your answers slowly. Haste makes waste.|راجع إجاباتك بتمهّل، ففي العجلة الندامة.
+Knowledge is power|المعرفة قوة||Read the rules first, because knowledge is power.|اقرأ القواعد أولاً، لأن المعرفة قوة.
+Time is money|الوقت ثمين كالمال|الوقت من ذهب|Let us start at once, because time is money.|لنبدأ حالاً، فالوقت من ذهب.`;
+const EXPR = Object.entries({ v: EXPR_V, i: EXPR_I, p: EXPR_P }).flatMap(([k, s]) => s.split('\n').map(l => { const [w, m, n, c, ct] = l.split('|'); return { k, w, m, n, c, ct }; }));
+EXPR.forEach(x => { if (x.k === 'i' && !Object.hasOwn(IDIOM, x.w)) IDIOM[x.w] = x.m; if (x.k === 'v') PHRASAL[x.w] ||= x.m; });
