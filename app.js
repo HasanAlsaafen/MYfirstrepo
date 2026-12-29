@@ -946,6 +946,10 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]');
   if (b) { if (ready && !b.disabled) ACT[b.dataset.a](b.dataset, b); return; }
   if (!X || !getSelection().isCollapsed) return;
+  if (X.t === 'mus' && e.target.closest('.mus p') && !e.target.closest('[data-a]')) { // a tap between lines or words takes the nearest word
+    let best = 30, hit = null; for (const w of document.querySelectorAll('.mus i')) for (const r of w.getClientRects()) { const d = Math.max(r.left - e.clientX, 0, e.clientX - r.right) + Math.max(r.top - e.clientY, 0, e.clientY - r.bottom); if (d < best) { best = d; hit = w; } }
+    if (hit) ACT.tj({ k: hit.dataset.k }); return;
+  }
   if (X.tx && e.target.closest('.sheet')) { const w = tapPdf(e.clientX, e.clientY); if (w) openWord(w); return; }
   if (e.target.closest('.txt')) { const w = wordAt(e.clientX, e.clientY); if (w) return openWord(w); }
   if (X.scan && e.target.closest('.sheet')) scanAt(e.clientX, e.clientY);
