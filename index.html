@@ -27,8 +27,11 @@
 <style>
 :root{color-scheme:dark;--bg:#063f46;--deep:#042d33;--line:#1c5c63;--ink:#fff3ee;--dim:#a9cbcb;--pink:#ffd9cf;--hot:#ff5a3c;--dark:#0a2226}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding-top:env(safe-area-inset-top,0px);height:100%;display:flex;flex-direction:column;overflow:hidden}
+body{margin:0;background:#031f23;position:relative;color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;padding-top:env(safe-area-inset-top,0px);height:100%;display:flex;flex-direction:column;overflow:hidden}
 html{height:100%;overflow:hidden;background:#031f23}
+/* installed on an iPhone: as tall as the screen itself, set by the script below */
+html.ip{height:var(--full);overflow:visible}.ip body{overflow:visible}
+#main,#top0{background:var(--bg)}[data-p=lib] :is(#main,#top0){background:var(--deep)}#top0{position:absolute;inset:0 0 auto;height:env(safe-area-inset-top,0px)}
 #main{flex:1;overflow-y:auto;overflow-x:clip;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding-bottom:16px}#main>*{flex:none;width:100%}
 button,input,select{font:inherit;color:inherit}
 button{background:none;border:0;min-height:44px;min-width:44px;cursor:pointer;padding:0;touch-action:manipulation}
@@ -38,7 +41,6 @@ svg.f{fill:currentColor}
 .wrap{max-width:760px;margin:auto;padding-inline:16px}
 .on{color:var(--hot)!important}
 [hidden]{display:none!important}
-body[data-p=lib]{background:var(--deep)}
 [data-p=play] :is(#lib,#ai,.top),[data-p=lib] :is(#deck,#ai),[data-p=ai] :is(#deck,#lib,.top){display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -54,7 +56,7 @@ h1{font:400 34px/1.05 Lalezar,Tahoma,sans-serif;margin:0}
 #file:focus-visible+.add{outline:3px solid var(--pink);outline-offset:2px}
 </style>
 <style>
-#splash{position:fixed;inset:0;z-index:9;background:#063f46;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 24px;transition:opacity .35s,visibility .35s;animation:sgo .3s 6s forwards}
+#splash{position:absolute;inset:0;z-index:9;background:#063f46;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 24px;transition:opacity .35s,visibility .35s;animation:sgo .3s 6s forwards}
 #splash svg{width:min(62vw,250px);display:block;animation:sin .7s cubic-bezier(.2,.9,.3,1) both}
 #splash strong{font:400 64px/1 Lalezar,Tahoma,sans-serif;margin-top:26px}
 #splash p{margin:12px 0 0;min-height:52px;max-width:300px;color:var(--dim);line-height:1.6}#splash p b{display:block;color:var(--pink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -63,6 +65,7 @@ h1{font:400 34px/1.05 Lalezar,Tahoma,sans-serif;margin:0}
 @keyframes sin{from{transform:translateY(26px)}}@keyframes sgo{to{opacity:0;visibility:hidden}}
 </style>
 <div id="splash" role="status" aria-label="يُفتح شريط"><svg viewBox="0 0 348 232" aria-hidden="true"><rect width="348" height="232" rx="22" fill="#12262a"/><rect x="22" y="20" width="304" height="160" rx="12" fill="#ffd9cf"/><path d="M22 66h304v102a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#ff5a3c"/><rect x="58" y="72" width="232" height="100" rx="50" fill="#12262a"/><circle cx="110" cy="122" r="44" fill="#fff3ee"/><g class="sr"><circle cx="110" cy="122" r="27" fill="#12262a"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(0 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(60 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(120 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(180 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(240 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(300 110 122)"/></g><circle cx="238" cy="122" r="44" fill="#fff3ee"/><g class="sr"><circle cx="238" cy="122" r="27" fill="#12262a"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(0 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(60 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(120 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(180 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(240 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(300 238 122)"/></g><path d="M76 232l14-34h168l14 34z" fill="#0a181b"/></svg><strong>شريط</strong><p id="sl"></p></div>
+<div id="top0"></div>
 <div id="main">
 <header class="wrap">
 <h1>شريط</h1>
@@ -207,7 +210,7 @@ li.cur strong{color:#ff8a72;font-weight:600}
 </div></section>
 
 <style>
-#dock{position:relative;flex:none;z-index:3;display:flex;flex-direction:column}
+#dock{position:relative;flex:none;touch-action:none;z-index:3;display:flex;flex-direction:column}
 #dock>*{width:100%}
 #job{background:var(--ink);color:var(--dark);padding:10px 0 12px}#job .pb{background:#e3cfc8;height:8px;border-radius:4px;position:relative}#job .pb i{border-radius:4px}
 #job .pb::after{content:"";position:absolute;inset:0;width:35%;background:linear-gradient(90deg,transparent,#ffffffb0,transparent);animation:sh 1.5s linear infinite}@keyframes sh{from{transform:translateX(300%)}to{transform:translateX(-120%)}}
@@ -217,7 +220,7 @@ li.cur strong{color:#ff8a72;font-weight:600}
 #mini .wrap{display:flex;align-items:center;gap:4px;min-height:60px}
 #mini #mt{flex:1;display:flex;align-items:center;gap:10px;text-align:start;min-height:60px}#mt .th{width:42px;height:42px}#mt div{flex:1}#mt strong,#mt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}#mt strong{font-weight:600}#mt small{font-size:14px;color:#5b3d38}
 #mini i.p{position:absolute;top:0;left:0;height:3px;background:var(--hot);width:0}
-:root{--sab:env(safe-area-inset-bottom,0px)}.strip{--sab:6px}
+:root{--sab:max(0px,env(safe-area-inset-bottom,0px) - 8px)}
 #nav{background:#031f23;padding-bottom:var(--sab)}#nav div{display:grid;grid-template-columns:repeat(3,1fr);max-width:520px;margin:auto}
 #nav button{min-height:58px;display:grid;align-content:center;justify-items:center;gap:2px;font-size:14px;line-height:1.3;color:var(--dim)}#nav [aria-current=page]{color:var(--ink);font-weight:600}#nav [aria-current=page] svg{color:var(--hot)}
 #bulk{background:var(--pink);color:var(--dark);padding-bottom:var(--sab)}#bulk .wrap{display:flex;align-items:center;justify-content:space-between;min-height:64px}#bulk button{font-weight:600;padding:0 6px}#bulk span{font-weight:600;min-width:28px}
@@ -871,7 +874,7 @@ $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;return}sheet('<h2>تثبي�
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* Raise VER with every release: an open app then offers the update by itself. */
-const VER='10';let asked=0;
+const VER='11';let asked=0;
 const news=async()=>{if(job||document.hidden||Date.now()-asked<6e5)return;asked=Date.now();try{const x=(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const VER='(\d+)'/);if(x&&+x[1]>+VER)say('وصل تحديث جديد',()=>{leave();location.reload()},true,'تحديث')}catch{}};
 document.addEventListener('visibilitychange',news);setInterval(news,36e5);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)add(e.dataTransfer.files)});
@@ -904,8 +907,9 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName)||
 /* opening screen: at least a second, and gone as soon as the library is ready or it is tapped */
 const born=Date.now(),lift=()=>$('splash').classList.add('off');$('splash').onclick=lift;
 const greet=()=>{const h=new Date().getHours(),t=byId(S.cur);$('sl').innerHTML=(h<4?'ليلة هادئة':h<12?'صباح الخير':'مساء الخير')+(t?`<b dir="auto">${esc(t.title)}${S.pos>1?' · '+fmt(S.pos):''}</b>`:'')};
-/* An installed iPhone app may get a page shorter than the screen. Nothing can be drawn in the strip left under it, but the strip takes the page's own dark colour, so the bar only drops its extra padding there. */
-const strip=()=>document.documentElement.classList.toggle('strip',!!alone&&innerHeight>innerWidth&&Math.max(screen.width,screen.height)-innerHeight>20);strip();addEventListener('resize',strip);
+/* An installed iPhone app gets a page shorter than the screen by the status bar's height, which left an empty strip under the bottom bar. The screen's own height is used instead, and the page is kept from sliding by the difference. */
+if(alone&&/iPhone/.test(navigator.userAgent)){const R=document.documentElement,full=()=>{const up=matchMedia('(orientation:portrait)').matches,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height);R.classList.add('ip');R.style.setProperty('--full',(up?a:b)+'px')},still=()=>{if(scrollY&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))scrollTo(0,0)};
+ full();addEventListener('resize',full);addEventListener('orientationchange',()=>setTimeout(full,300));addEventListener('scroll',still,{passive:true});addEventListener('focusout',()=>setTimeout(still,120))}
 const spot={};
 function page(p,top){if(S.page!==p){spot[S.page]=$('main').scrollTop;S.page=p;save()}document.body.dataset.p=p;document.querySelector('h1').textContent={play:'شريط',lib:'المكتبة',ai:'المساعد'}[p];
  for(const b of $('nav').querySelectorAll('button'))b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
