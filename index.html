@@ -9,6 +9,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="رفّ القراءة"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start-1320x2868.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#190a11);--ink:light-dark(#2a0f1a,#f7e9ed);--mut:light-dark(#75505e,#c39aa8);--wine:light-dark(#6d1a36,#4d1026);--soft:light-dark(#f8e6ea,#2c131d);--line:light-dark(#e9cbd3,#48222f);--teal:light-dark(#00766f,#4fd6cb);--onteal:light-dark(#fff,#06201e)}
@@ -77,6 +88,12 @@ form.g{display:grid;gap:14px}
 .bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;height:170px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}.badge{background:var(--soft);border-radius:12px;padding:14px;display:grid;gap:6px;justify-items:center;text-align:center;align-content:start;font-size:14px}.badge b{font-weight:500;font-size:16px}.badge svg{width:46px;height:46px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;opacity:.55}.badge.ok{background:var(--wine);color:#fff}.badge.ok svg{stroke:#7fe5dc;opacity:1}.badge .bar{width:100%;height:6px;background:var(--bg)}.badge .mut{font-size:13px}
 @media(max-width:420px){nav button{font-size:13px}.rank{grid-template-columns:minmax(0,1fr) 120px}}
+/* launch screen: the start-up images in icons/ are its first frame (class "still") */
+#spl{position:fixed;inset:0;z-index:20;background:#6d1a36;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;transition:opacity .32s ease-out}#spl.bye{opacity:0;pointer-events:none}
+.sb{display:flex;align-items:flex-end;justify-content:center;gap:5px;width:min(250px,72vw);height:170px;border-bottom:7px solid #d98ba0;border-radius:0 0 3px 3px}
+.sb i{flex:none;position:relative;border-radius:4px 4px 0 0;box-shadow:inset 5px 0 7px #0003,inset -3px 0 4px #ffffff26;transform-origin:100% 100%;animation:rise .5s cubic-bezier(.2,.9,.3,1.15) both}.sb i:before,.sb i:after{content:"";position:absolute;inset-inline:0;height:3px;background:#ffffff70;top:12px}.sb i:after{top:auto;bottom:18px}
+.sb i:last-child{transform:rotate(9deg);animation-name:lean;margin-inline-start:17px}@keyframes rise{from{transform:translateY(-46px);opacity:0}}@keyframes lean{from{transform:translateY(-46px);opacity:0}60%{transform:none;opacity:1}to{transform:rotate(9deg)}}
+#spl b{font-size:36px;line-height:1.2}#spl p{color:#f7d9e1;min-height:1.7em;opacity:0;transition:opacity .3s}#spl.go p{opacity:1}#spl.still i{visibility:hidden}
 /* readers */
 #rd{position:fixed;inset:0;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;z-index:5}
 .dark{color-scheme:dark}.lite{color-scheme:light}
@@ -104,10 +121,15 @@ dialog form,dialog .g{display:grid;gap:14px}
 #toast button{color:light-dark(#7fe5dc,#00665f);font-weight:700}
 #note{background:var(--soft);padding:10px 16px;font-size:14px}
 @media(max-width:420px){.bot{gap:4px}.bot button{padding:6px 9px;font-size:15px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.sb i:last-child{transform:rotate(9deg)}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="spl" aria-hidden="true"><div class="sb"><i style="width:34px;height:132px;background:#14574f;animation-delay:0.05s"></i><i style="width:26px;height:150px;background:#b5475f;animation-delay:0.11s"></i><i style="width:38px;height:118px;background:#2f3e6e;animation-delay:0.17s"></i><i style="width:24px;height:140px;background:#c98a2b;animation-delay:0.23s"></i><i style="width:30px;height:126px;background:#3d1524;animation-delay:0.29s"></i><i style="width:28px;height:134px;background:#00766f;animation-delay:0.35s"></i></div><b>رفّ القراءة</b><p id="spt"></p></div>
+<script>
+// Once per launch: not on a reload, not when a reminder opened the app, not when switched off in the settings.
+try { if (sessionStorage.raffOn || location.search || JSON.parse(localStorage.getItem('raff-ui') || '{}').spl === false) document.getElementById('spl').remove(); sessionStorage.raffOn = 1; } catch (e) {}
+</script>
 <div id="note" role="status" hidden></div>
 <main id="main"><div class="hero"><div><h1>رفّ القراءة</h1><p class="mut" id="boot">جارٍ تحميل بياناتك…</p><div class="shelf"></div></div><div class="board"></div></div></main>
 <nav id="nav" aria-label="الأقسام"></nav>

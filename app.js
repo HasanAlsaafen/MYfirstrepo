@@ -369,7 +369,7 @@ const V = {
     return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="today">رجوع</button><h1 class="sp" style="font-size:28px">الإعدادات</h1></div>
     <section><h2>الأهداف اليومية</h2>${nm('gb', 'صفحات الكتب', 500)}${nm('gq', 'صفحات القرآن', 604)}${nm('ge', 'دقائق القراءة بالإنجليزية', 600)}${nm('nw', 'كلمات C1 الجديدة', 30)}</section>
     <section><h2 style="margin-bottom:8px">التذكيرات</h2>${remindH()}</section>
-    <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}</section>
+    <section><h2>المظهر</h2>${sl('theme', 'الألوان', [['', 'حسب الهاتف'], ['light', 'فاتح'], ['dark', 'داكن']], ui.theme || '')}${sl('fs', 'حجم خط القراءة', [[.8, 'صغير'], [1, 'متوسط'], [1.2, 'كبير'], [1.4, 'كبير جداً']], ui.fs)}${sw('o-spl', 'شاشة الافتتاح', 'تظهر لحظة عند فتح التطبيق، ولمسها يتخطاها.', ui.spl !== false)}</section>
     <section><h2>القرآن</h2>${sw('o-tjm', 'تمييز كلمات التنبيهات', 'خط منقّط تحت الكلمات التي فيها وجهان أو سكت أو مقطوع وموصول أو تاء مفتوحة. وبلمس أي كلمة تظهر أحكامها.', ui.tjm !== false)}</section>
     <section><h2>الإنجليزية</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك ما لم تفعّل Gemma.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>
     <section><h2>مراجعة الكلمات</h2>${sl('rn', 'كلمات الجلسة الواحدة', [[10, '10'], [20, '20'], [30, '30'], [50, '50']], ui.rn || 20)}${canSay ? sw('o-hear', 'أسئلة الاستماع', 'لا يبدأ الصوت إلا حين تضغط زر الاستماع.', ui.hear !== false) + sw('o-asay', 'نطق الكلمة بعد الإجابة', '', !!ui.asay) : ''}</section>
@@ -1333,10 +1333,17 @@ let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() 
 let back = null;
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ R, F, x: X && { t: X.t, id: X.id, p: X.p, ans: X.ans, fin: X.fin }, dl: ['file', 'wait'].includes(dl) ? null : dl, A, f: [...dlg.querySelectorAll('input,textarea,select')].map(e => [e.id, e.value]) }));
+const pagesAr = n => n === 1 ? 'صفحة واحدة' : n === 2 ? 'صفحتان' : n <= 10 ? `${n} صفحات` : `${n} صفحة`;
+function launch() { // the launch screen says what is left for today, then opens onto the shelf; a tap skips it
+  const e = $('#spl'); if (!e) return; const d = (D.days.get(dayKey()) || {}).b || 0, left = set().gb - d, n = due().length;
+  $('#spt').textContent = left > 0 ? (d ? `بقي من هدف اليوم ${pagesAr(left)}` : `هدف اليوم ${pagesAr(left)}`) : n ? `أتممت هدف اليوم، وتنتظرك ${wordsAr(n)} للمراجعة` : 'أتممت هدف اليوم';
+  e.classList.add('go'); const end = () => { if (e.classList.contains('bye')) return; e.classList.add('bye'); setTimeout(() => e.remove(), 340); };
+  e.onclick = end; setTimeout(end, Math.max(800, 1700 - performance.now()));
+}
 function start() {
   if (back?.R) { R = back.R; Object.assign(F, back.F); }
   if (!D.state.has('game')) { const g = game(); save('state', 'game', { lv: g.lv, b: g.b.filter(x => x.ok).map(x => x.id) }); }
-  render(); pushSync(); backfill();
+  render(); launch(); pushSync(); backfill();
   const x = back?.x;
   if (x) { if (x.t === 'mus') openMus(x.p); else if (x.t === 'text') { openText(x.id); if (X) { X.ans = x.ans || {}; X.fin = x.fin; drawT(); } } else openBook(x.id); }
   if (back?.dl && !['jump', 'toc', 'opt'].includes(back.dl)) try { show(back.dl, back.A); back.f?.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; }); } catch { dl = null; }
