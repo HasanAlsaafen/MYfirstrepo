@@ -234,7 +234,8 @@ app.post('/api/jobs', (req, res) => {
   }[format] ?? [
     '-f', 'bv*+ba/b',
     // The iPhone opens H.264 with AAC, not VP9 or AV1, so the codec comes before the resolution.
-    '-S', `vcodec:h264,${quality === 'best' ? 'res' : `res:${quality}`},acodec:aac`,
+    // When a site does not name the codec, an MP4 file is the safe one (not AVI or OGV).
+    '-S', `vcodec:h264,vext,${quality === 'best' ? 'res' : `res:${quality}`},acodec:aac`,
     '--merge-output-format', 'mp4',
     '--remux-video', 'mp4',
   ];
