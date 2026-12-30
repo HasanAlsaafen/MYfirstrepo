@@ -68,8 +68,8 @@ h1{font:400 34px/1.05 Lalezar,Tahoma,sans-serif;margin:0}
 .keys #pp:active{transform:translateY(4px);box-shadow:0 1px 0 #d79b8c}
 .keys #pp svg{width:32px;height:32px}
 #rep{position:relative}#rep b{position:absolute;top:4px;right:6px;font-size:13px;line-height:1}
-.extra{flex-wrap:wrap;display:flex;justify-content:center;gap:8px;margin-top:14px}
-.extra button{border:1px solid var(--line);border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:8px;font-size:15px}
+.extra{max-width:520px;margin-inline:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.extra button{border:1px solid var(--line);border-radius:8px;padding:8px 2px 6px;display:grid;gap:4px;justify-items:center;font-size:14px;line-height:1.3}
 #inst{display:block;margin:12px auto 0;padding:0 14px;color:var(--pink);text-decoration:underline;text-underline-offset:5px}
 .extra svg{width:20px;height:20px}
 </style>
@@ -107,6 +107,7 @@ h1{font:400 34px/1.05 Lalezar,Tahoma,sans-serif;margin:0}
 <button id="fav"><svg class="i" viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg>مفضلة</button>
 <button id="opt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="optl">المؤقّت</span></button>
 <button id="up"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>التالي</button>
+<button id="lyr"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg>الكلمات</button>
 </div>
 <button id="inst" hidden>تثبيت التطبيق على الهاتف</button>
 <audio id="au" preload="auto"></audio>
@@ -169,6 +170,13 @@ dialog::backdrop{background:#021a1ecc}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{border:1px solid var(--line);border-radius:8px;padding:0 14px}
 .opts [aria-pressed=true]{background:var(--pink);color:var(--dark)}
 .sheet p{margin:0 0 12px}
+.sheet textarea{width:100%;min-height:180px;background:var(--deep);color:inherit;border:1px solid var(--line);border-radius:8px;padding:12px;font:16px/1.6 inherit;font-family:inherit;resize:vertical}
+.ly button{display:block;width:100%;text-align:start;font-size:22px;line-height:1.45;font-weight:500;padding:8px 0;color:#7fa9aa;overflow-wrap:anywhere;transition:color .2s}.ly button.now{color:var(--ink)}.ly.plain button{color:var(--ink);font-size:18px;min-height:0;padding:4px 0;cursor:default}
+.ft{position:sticky;bottom:0;background:var(--bg);padding:8px 0;display:flex;gap:8px}.ft .go{margin:0;flex:1;min-height:56px}.ft button:not(.go){border:1px solid var(--line);border-radius:8px;padding:0 14px}
+.big{font:400 44px/1.1 Lalezar,Tahoma;display:block;margin-top:12px}.big+p{color:var(--dim)}
+.days{display:flex;align-items:flex-end;gap:3px;height:110px;margin:8px 0 4px}.days i{flex:1;background:var(--hot);border-radius:3px 3px 0 0;min-height:2px}.days i.z{background:var(--line)}
+.ax{display:flex;justify-content:space-between;color:var(--dim);font-size:13px}
+.rk{margin:0 0 12px}.rk div{display:flex;justify-content:space-between;gap:12px;margin-top:10px}.rk span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rk span+span{flex:none;color:var(--dim);font-size:14px}.rk i{display:block;height:6px;border-radius:3px;background:var(--pink)}
 .cov{display:flex!important;align-items:center;gap:12px;min-height:72px;cursor:pointer;color:var(--ink)!important}.cov span{width:72px;height:72px;border-radius:6px;background:var(--line) center/cover;flex:none}.cov input{position:absolute;opacity:0;width:1px;height:1px}
 .fix{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-top:1px solid var(--line);padding:10px 0}.fix>div{flex:1;overflow-wrap:anywhere}.fix .ck{flex:none;margin:0}.fix s{display:block;color:var(--dim);font-size:14px}.fix b{font-weight:500}
 .q li{gap:8px;border-color:var(--line);background:var(--bg)}.q div{flex:1;padding:8px 0}.q strong,.q small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.q strong{font-weight:500}.q small{color:var(--dim);font-size:14px}.q .hd{touch-action:none;cursor:grab;color:var(--dim)}.q li.mv{background:var(--line);position:relative}
@@ -207,11 +215,11 @@ let T=[],L=[],queue=[],source=[],shown=200,sleep=null,counted=false;
 const byId=id=>T.find(t=>t.id===id);
 
 /* ---------- tag reading ---------- */
-const text=(b,enc)=>{let d;
+const text=(b,enc,i=0)=>{let d;
  if(enc===1||enc===2){const be=enc===2||(b[0]===254&&b[1]===255);d=new TextDecoder(be?'utf-16be':'utf-16le').decode(b)}
  else if(enc===3)d=new TextDecoder().decode(b);
  else{const hi=b.filter(x=>x>127).length;try{d=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{d=new TextDecoder(hi>b.length*.35?'windows-1256':'windows-1252').decode(b)}}
- return d.replace(/^\uFEFF/,'').split('\0')[0].trim()};
+ return(d.split('\0')[i]||'').replace(/^[\uFEFF\uFFFE]/,'').trim()};
 const id3=u=>{const o={};if(u[0]!==73||u[1]!==68||u[2]!==51)return o;const v=u[3],sy=p=>u[p]<<21|u[p+1]<<14|u[p+2]<<7|u[p+3],end=Math.min(u.length,10+sy(6));let p=10;
  if(u[5]&64&&v>2)p+=v===4?sy(10):4+((u[10]<<24|u[11]<<16|u[12]<<8|u[13])>>>0);
  const h=v===2?6:10;
@@ -219,12 +227,13 @@ const id3=u=>{const o={};if(u[0]!==73||u[1]!==68||u[2]!==51)return o;const v=u[3
   if(n<=0||p+h+n>end)break;const b=u.subarray(p+h,p+h+n);p+=h+n;
   const k={TIT2:'title',TT2:'title',TPE1:'artist',TP1:'artist',TALB:'album',TAL:'album',TRCK:'no',TRK:'no'}[id];
   if(k)o[k]=text(b.subarray(1),b[0]);
+  else if(id==='USLT'||id==='ULT')o.lrc=text(b.subarray(4),b[0],1);
   else if(id==='APIC'||id==='PIC'){let q=id==='PIC'?4:b.indexOf(0,1)+1;q++;if(b[0]===1||b[0]===2){while(q+1<b.length&&(b[q]||b[q+1]))q+=2;q+=2}else q=b.indexOf(0,q)+1;if(!o.pic)o.pic=b.slice(q)}}
  return o};
 const mp4=u=>{const o={},d=new DataView(u.buffer,u.byteOffset,u.byteLength);
  const walk=(s,e)=>{while(s+8<=e){let n=d.getUint32(s),h=8;const id=String.fromCharCode(...u.subarray(s+4,s+8));if(n===1&&s+16<=e){n=Number(d.getBigUint64(s+8));h=16}if(n===0)n=e-s;if(n<h||s+n>e)return;
   if(['moov','udta','ilst'].includes(id))walk(s+h,s+n);else if(id==='meta')walk(s+h+4,s+n);
-  else{const k={'\u00a9nam':'title','\u00a9ART':'artist','\u00a9alb':'album',covr:'pic',trkn:'no'}[id];if(k&&n>24){const m=d.getUint32(s+8),b=u.slice(s+24,s+8+m);o[k]=k==='pic'?b:k==='no'?b[3]:new TextDecoder().decode(b).trim()}}
+  else{const k={'\u00a9nam':'title','\u00a9ART':'artist','\u00a9alb':'album',covr:'pic',trkn:'no','\u00a9lyr':'lrc'}[id];if(k&&n>24){const m=d.getUint32(s+8),b=u.slice(s+24,s+8+m);o[k]=k==='pic'?b:k==='no'?b[3]:new TextDecoder().decode(b).trim()}}
   s+=n}};walk(0,u.length);return o};
 const thumb=async b=>{const url=URL.createObjectURL(new Blob([b]));try{const im=new Image;im.src=url;await im.decode();const c=document.createElement('canvas'),z=300,k=Math.max(z/im.width,z/im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(z-im.width*k)/2,(z-im.height*k)/2,im.width*k,im.height*k);return c.toDataURL('image/jpeg',.82)}catch{return''}finally{URL.revokeObjectURL(url)}};
 const length=blob=>new Promise(r=>{const a=new Audio,u=URL.createObjectURL(blob);let done=x=>{done=()=>{};clearTimeout(k);a.removeAttribute('src');URL.revokeObjectURL(u);r(x)};const k=setTimeout(()=>done(0),5000);a.preload='metadata';a.onloadedmetadata=()=>done(isFinite(a.duration)?a.duration:0);a.onerror=()=>done(-1);a.src=u});
@@ -257,7 +266,7 @@ async function add(files){
    const dur=await length(new Blob([buf],{type}));if(dur<0){bad++;continue}
    let g={};try{g=u[4]===102&&u[5]===116?mp4(u):id3(u)}catch{}
    const base=f.name.replace(/\.[^.]+$/,'').replace(/\s*\[[\w-]{11}\]$/,'').replace(/_/g,' ').trim(),m=base.match(/^(.+?)\s+-\s+(.+)$/);
-   const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),file:f.name,size:buf.byteLength,orig:f.size,type,dur,title:g.title||(m&&!g.artist?m[2]:base),artist:g.artist||(m?m[1]:''),album:g.album||'',no:parseInt(g.no)||0,art:g.pic?await thumb(g.pic):art,fav:false,plays:0,added:Date.now()+n};
+   const t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),file:f.name,size:buf.byteLength,orig:f.size,type,dur,title:g.title||(m&&!g.artist?m[2]:base),artist:g.artist||(m?m[1]:''),album:g.album||'',no:parseInt(g.no)||0,lrc:g.lrc||'',art:g.pic?await thumb(g.pic):art,fav:false,plays:0,added:Date.now()+n};
    const a={id:t.id,buf};
    if(idb)await tx(['tracks','audio'],'readwrite',x=>{x.objectStore('tracks').put(t);x.objectStore('audio').put(a)});else{mem.tracks.set(t.id,t);mem.audio.set(t.id,a)}
    T.push(t);ok++;
@@ -299,20 +308,25 @@ au.onended=()=>{if(sleep==='end'){sleep=null;optLabel();tick();return}if(S.rep==
 au.onplay=au.onpause=()=>{const p=!au.paused;document.body.classList.toggle('playing',p);$('pp').innerHTML=$('mp').innerHTML=p?PAUSE:PLAY;$('pp').setAttribute('aria-label',p?'إيقاف مؤقت':'تشغيل');if('mediaSession'in navigator)navigator.mediaSession.playbackState=p?'playing':'paused';S.pos=at();save2()};
 au.onerror=()=>{if(au.getAttribute('src'))say('تعذّر تشغيل هذا الملف')};
 let last=0,drag=false;
+/* listening log: seconds per song per day, kept beside the songs */
+let ST={},beat=0,heard=0;
+const dkey=(d=new Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const keepLog=()=>{heard=0;if(idb)put('audio',{id:'_stats',d:ST}).catch(()=>{})};
+const listen=()=>{const n=Date.now(),x=(n-beat)/1000;beat=n;if(au.paused||!S.cur||x<=0||x>5)return;const d=ST[dkey()]??={};d[S.cur]=(d[S.cur]||0)+x;heard+=x;if(heard>15)keepLog()};
 const total=()=>isFinite(au.duration)&&au.duration||byId(S.cur)?.dur||0;
 function tick(){const d=total(),c=at(),p=d?Math.min(1,c/d):0;
  if(!drag){$('seek').value=p*1000;$('seek').style.setProperty('--p',p*100+'%');$('now').textContent=fmt(c)}
  $('dur').textContent=fmt(d);$('mini').firstChild.style.width=p*100+'%';
  const r=x=>Math.sqrt(24*24+x*(62*62-24*24));$('r1').setAttribute('r',r(1-p));$('r2').setAttribute('r',r(p));
  $('seek').setAttribute('aria-valuetext',fmt(c)+' من '+fmt(d))}
-au.ontimeupdate=()=>{settle();tick();const t=byId(S.cur),c=at();
- if(t&&!counted&&!au.paused&&c>Math.min(30,total()/2)){counted=true;t.plays++;put('tracks',t).catch(()=>{})}
+au.ontimeupdate=()=>{listen();settle();tick();follow();const t=byId(S.cur),c=at();
+ if(t&&!counted&&!au.paused&&c>Math.min(30,total()/2)){counted=true;t.plays++;t.last=Date.now();put('tracks',t).catch(()=>{})}
  if(S.cur&&Math.floor(c)!==last){last=Math.floor(c);S.pos=c;last%5?save():save2();try{navigator.mediaSession.setPositionState({duration:total(),position:Math.min(c,total()),playbackRate:au.playbackRate})}catch{}}
  snooze()};
 au.onloadedmetadata=tick;
 const snooze=()=>{if(typeof sleep==='number'&&Date.now()>=sleep){sleep=null;au.pause();say('انتهى المؤقّت وتوقّف التشغيل')}optLabel()};
 setInterval(()=>{if(typeof sleep==='number')snooze()},5000);
-function optLabel(){const s=sleep==='end'?'حتى نهاية الأغنية':sleep?`يتوقف بعد ${Math.max(1,Math.ceil((sleep-Date.now())/60000))} د`:S.rate!==1?`السرعة ${S.rate}`:'المؤقّت';if($('optl').textContent!==s)$('optl').textContent=s;$('opt').classList.toggle('on',!!sleep)}
+function optLabel(){const s=sleep==='end'?'نهاية الأغنية':sleep?`بعد ${Math.max(1,Math.ceil((sleep-Date.now())/60000))} د`:S.rate!==1?`×${S.rate}`:'المؤقّت';if($('optl').textContent!==s)$('optl').textContent=s;$('opt').classList.toggle('on',!!sleep)}
 
 function fit(el,s,w){el.textContent=s;let n=s.length;while(n>1&&el.getComputedTextLength()>w)el.textContent=s.slice(0,--n).trim()+'…'}
 function face(){const t=byId(S.cur),art=t?.art,x=art?304:364;
@@ -320,6 +334,7 @@ function face(){const t=byId(S.cur),art=t?.art,x=art?304:364;
  $('tt').setAttribute('x',x);$('ta').setAttribute('x',x);
  fit($('tt'),t?t.title:'شريطك فارغ',x-40);fit($('ta'),t?(t.artist||'فنان غير معروف'):'أضف أغانيك من الهاتف',x-40);
  $('stripe').setAttribute('fill',t?color(t):COL[0]);$('fav').classList.toggle('on',!!t?.fav);$('fav').firstChild.classList.toggle('f',!!t?.fav);$('fav').setAttribute('aria-pressed',!!t?.fav);
+ if(ly&&ly.id!==S.cur){t?lyrics():dlg.close()}
  $('mt').textContent=t?t.title+(t.artist?' · '+t.artist:''):'';tick();
  if(t&&'mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:t.album,artwork:art?[{src:art,sizes:'300x300',type:'image/jpeg'}]:[]})}catch{}}
 if('mediaSession'in navigator)for(const [a,f] of [['play',start],['pause',()=>au.pause()],['nexttrack',next],['previoustrack',prev],['seekto',e=>go2(e.seekTime)]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
@@ -329,9 +344,14 @@ const norm=s=>s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أ�
 const gkey=(t,k)=>norm((k==='a'?t.artist:t.album).trim());
 const group=()=>/^[ab]:/.test(S.view)?[S.view[0],S.view.slice(2)]:null;
 const title=()=>{const g=group();if(!g)return'';const t=T.find(t=>gkey(t,g[0])===g[1]);return t&&(g[0]==='a'?t.artist:t.album)||(g[0]==='a'?'فنان غير معروف':'بلا ألبوم')};
+const FIX=['top','mix','rec'];
+/* 25 songs a day: favourites, much-played ones, new ones, and ones not heard for a while */
+function mixDay(fresh){const k=dkey();if(fresh||S.mix?.k!==k||!S.mix.ids.some(byId)){const n=Date.now();
+  S.mix={k,ids:T.map(t=>{const away=t.last?Math.min(30,(n-t.last)/864e5):20,w=1+(t.fav?3:0)+Math.min(3,Math.sqrt(t.plays))+away/8+(n-t.added<7*864e5?1:0)-(away<1?2:0);return[Math.random()**(1/Math.max(.2,w)),t.id]}).sort((a,b)=>b[0]-a[0]).slice(0,25).map(x=>x[1])};save()}
+ return S.mix.ids.map(byId).filter(Boolean)}
 function visible(){const l=L.find(l=>l.id===S.view),q=norm($('q').value.trim()),g=group();
- let a=l?l.ids.map(byId).filter(Boolean):S.view==='fav'?T.filter(t=>t.fav):S.view==='top'?T.filter(t=>t.plays).sort((a,b)=>b.plays-a.plays):g?T.filter(t=>gkey(t,g[0])===g[1]):[...T];
- if(!l&&S.view!=='top')a.sort(S.sort==='new'?(a,b)=>b.added-a.added:(a,b)=>(a[S.sort]||'\uffff').localeCompare(b[S.sort]||'\uffff','ar')||a.title.localeCompare(b.title,'ar'));
+ let a=l?l.ids.map(byId).filter(Boolean):S.view==='fav'?T.filter(t=>t.fav):S.view==='mix'?mixDay():S.view==='rec'?T.filter(t=>t.last).sort((a,b)=>b.last-a.last).slice(0,100):S.view==='top'?T.filter(t=>t.plays).sort((a,b)=>b.plays-a.plays):g?T.filter(t=>gkey(t,g[0])===g[1]):[...T];
+ if(!l&&!FIX.includes(S.view))a.sort(S.sort==='new'?(a,b)=>b.added-a.added:(a,b)=>(a[S.sort]||'\uffff').localeCompare(b[S.sort]||'\uffff','ar')||a.title.localeCompare(b.title,'ar'));
  if(g&&g[0]==='b')a.sort((a,b)=>(a.no||999)-(b.no||999)||a.added-b.added);
  return q?a.filter(t=>norm(t.title+' '+t.artist+' '+t.album).includes(q)):a}
 const num=n=>n===0?'لا أغاني':n===1?'أغنية واحدة':n===2?'أغنيتان':n<11?n+' أغانٍ':n+' أغنية';
@@ -343,30 +363,30 @@ function groups(){const k=S.view==='artists'?'a':'b',m=new Map;for(const t of vi
 function render(){
  const l=L.find(l=>l.id===S.view),g=group(),gs=S.view==='artists'||S.view==='albums';
  if(g&&!T.some(t=>gkey(t,g[0])===g[1])){S.view=g[0]==='a'?'artists':'albums';return render()}
- if(!l&&!g&&!['all','fav','top','artists','albums'].includes(S.view)){S.view='all';return render()}
+ if(!l&&!g&&!['all','fav','top','mix','rec','artists','albums'].includes(S.view)){S.view='all';return render()}
  const tab=g?(g[0]==='a'?'artists':'albums'):S.view,x=$('tabs').scrollLeft;
- $('tabs').innerHTML=[['all','كل الأغاني'],['fav','المفضلة'],['artists','الفنانون'],['albums','الألبومات'],['top','الأكثر سماعًا'],...L.map(l=>[l.id,l.name])].map(([i,n])=>`<button data-v="${esc(i)}" aria-pressed="${i===tab}">${esc(n)}</button>`).join('')+'<button data-v="+">قائمة جديدة +</button>';$('tabs').scrollLeft=x;
+ $('tabs').innerHTML=[['all','كل الأغاني'],['mix','مزيج اليوم'],['fav','المفضلة'],['artists','الفنانون'],['albums','الألبومات'],['rec','سُمعت مؤخرًا'],['top','الأكثر سماعًا'],...L.map(l=>[l.id,l.name])].map(([i,n])=>`<button data-v="${esc(i)}" aria-pressed="${i===tab}">${esc(n)}</button>`).join('')+'<button data-v="+">قائمة جديدة +</button>';$('tabs').scrollLeft=x;
  if(gs)sel=null;
  const v=gs?groups():visible();
  $('grp').hidden=!g;$('grp').lastElementChild.textContent=title();
  if(gs)$('count').textContent=v.length?(S.view==='artists'?'الفنانون: ':'الألبومات: ')+v.length:'';
  else{const s=v.reduce((a,t)=>a+t.dur,0);$('count').textContent=v.length?num(v.length)+'، '+(s<3600?Math.max(1,Math.round(s/60))+' دقيقة':(s/3600).toFixed(1)+' ساعة'):''}
- $('ledit').hidden=!l||!!sel;$('pick').hidden=gs||!v.length;$('pick').textContent=sel?'تحديد الكل':'تحديد';$('pall').hidden=$('shall').hidden=!g||!!sel;
- $('sort').disabled=!!l||S.view==='top'||gs||g?.[0]==='b';
+ $('ledit').hidden=!l||!!sel;$('pick').hidden=gs||!v.length;$('pick').textContent=sel?'تحديد الكل':'تحديد';$('pall').hidden=!(g||l||S.view==='mix'||S.view==='fav')||!!sel||!v.length;$('shall').hidden=S.view!=='mix'&&$('pall').hidden||!v.length||!!sel;$('shall').textContent=S.view==='mix'?'مزيج جديد':'خلط';
+ $('sort').disabled=!!l||FIX.includes(S.view)||gs||g?.[0]==='b';
  $('list').innerHTML=v.slice(0,shown).map(t=>gs?`<li class="g ${S.view==='albums'?'al':''}" data-g="${esc(t.i)}"><button class="row"><span class="th" style="background-color:${t.c};${t.art?`background-image:url(${t.art})`:''}">${t.art?'':esc([...t.name][0])}</span><div><strong>${esc(t.name)}</strong><small>${esc(t.sub)}</small></div></button></li>`
   :`<li data-id="${t.id}"><button class="row"><span class="th" style="background-color:${color(t)};${t.art?`background-image:url(${t.art})`:''}">${t.art?'':NOTE}</span><div><strong dir="auto" style="text-align:right">${esc(t.title)}</strong><small>${esc(t.artist||'فنان غير معروف')}</small></div><time>${fmt(t.dur)}</time></button>${sel?`<button class="dots" aria-label="تحديد ${esc(t.title)}" aria-pressed="${sel.has(t.id)}">${TICK}</button>`:`<button class="dots" aria-label="خيارات ${esc(t.title)}">${DOTS}</button>`}</li>`).join('');
  mark();$('more').hidden=v.length<=shown;$('bulk').hidden=!sel;if(sel)$('bulk').querySelector('span').textContent=num(sel.size).replace('لا أغاني','حدّد أغاني');
- $('set').lastElementChild.hidden=T.length<5||!!backupAt();
- const e=$('empty');e.hidden=!!v.length;const m=$('q').value.trim()?['لا نتائج','جرّب كلمة أخرى من اسم الأغنية أو الفنان.']:!T.length?['ابدأ بأول أغنية','اضغط «إضافة» واختر ملفات صوت أو فيديو من هاتفك. يُحفظ من الفيديو صوته فقط ليعمل في الخلفية، ولا يُرفع أي ملف إلى أي مكان. إن كانت لديك نسخة احتياطية، فاستعدها من زر إدارة المكتبة في الأعلى.']:S.view==='fav'?['لا مفضلة بعد','اضغط «مفضلة» أثناء تشغيل أغنية تحبها.']:S.view==='top'?['لا إحصاء بعد','تظهر هنا الأغاني التي تستمع إليها أكثر من غيرها.']:S.view==='albums'?['لا ألبومات بعد','اضغط «تحديد» في كل الأغاني، واختر أغاني الألبوم، ثم اكتب اسمه من «تعديل».']:['القائمة فارغة','افتح خيارات أي أغنية وأضفها إلى هذه القائمة.'];
+ $('set').lastElementChild.hidden=T.filter(t=>t.added>backupAt()).length<5;
+ const e=$('empty');e.hidden=!!v.length;const m=$('q').value.trim()?['لا نتائج','جرّب كلمة أخرى من اسم الأغنية أو الفنان.']:!T.length?['ابدأ بأول أغنية','اضغط «إضافة» واختر ملفات صوت أو فيديو من هاتفك. يُحفظ من الفيديو صوته فقط ليعمل في الخلفية، ولا يُرفع أي ملف إلى أي مكان. إن كانت لديك نسخة احتياطية، فاستعدها من زر إدارة المكتبة في الأعلى.']:S.view==='fav'?['لا مفضلة بعد','اضغط «مفضلة» أثناء تشغيل أغنية تحبها.']:S.view==='top'?['لا إحصاء بعد','تظهر هنا الأغاني التي تستمع إليها أكثر من غيرها.']:S.view==='rec'?['لم تسمع شيئًا بعد','تظهر هنا آخر الأغاني التي استمعت إليها.']:S.view==='albums'?['لا ألبومات بعد','اضغط «تحديد» في كل الأغاني، واختر أغاني الألبوم، ثم اكتب اسمه من «تعديل».']:['القائمة فارغة','افتح خيارات أي أغنية وأضفها إلى هذه القائمة.'];
  e.children[0].textContent=m[0];e.children[1].textContent=m[1]}
 
 let tk,undo=null;
-function say(s,u,stay){clearTimeout(tk);undo=u||null;$('toast').hidden=false;$('toast').firstChild.textContent=s;$('toast').lastChild.hidden=!u;if(!stay)tk=setTimeout(()=>{$('toast').hidden=true},u?7000:3500)}
+function say(s,u,stay,name='تراجع'){$('toast').lastChild.textContent=name;clearTimeout(tk);undo=u||null;$('toast').hidden=false;$('toast').firstChild.textContent=s;$('toast').lastChild.hidden=!u;if(!stay&&name==='تراجع')tk=setTimeout(()=>{$('toast').hidden=true},u?7000:3500)}
 $('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo?.()};
 
 /* ---------- sheets ---------- */
-const dlg=$('dlg');let acts={};
-const sheet=(html,a)=>{acts=a;$('sheet').innerHTML=html+'<button class="act" data-a="x">إغلاق</button>';if(!dlg.open)dlg.showModal()};
+const dlg=$('dlg');let acts={},ly=null;dlg.addEventListener('close',()=>{ly=null});
+const sheet=(html,a)=>{ly=null;acts=a;dlg.scrollTop=0;$('sheet').innerHTML=html+'<button class="act" data-a="x">إغلاق</button>';if(!dlg.open)dlg.showModal()};
 $('sheet').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='x')return dlg.close();acts[b.dataset.a]?.(b.dataset.v)};
 $('sheet').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('sheet').querySelector('.go')?.click()};
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
@@ -387,7 +407,7 @@ function editSheet(ts){const one=ts.length===1&&ts[0],same=k=>ts.every(t=>t[k]==
  $('ec').onchange=async e=>{const x=e.target.files[0];if(!x)return;art=await thumb(await x.arrayBuffer());if(art)$('sheet').querySelector('.cov span').style.backgroundImage=`url(${art})`;else say('تعذّرت قراءة الصورة')}}
 const revert=async old=>{for(const o of old){const t=byId(o.id);if(t)Object.assign(t,o)}await putAll(old.map(o=>byId(o.id)).filter(Boolean));render();face()};
 /* The files themselves are erased only when the chance to undo has passed (or at the next start). */
-const sweep=()=>idb&&new Promise(r=>{const x=idb.transaction(['tracks','audio'],'readwrite'),a=x.objectStore('tracks').getAllKeys();a.onsuccess=()=>{const keep=new Set(a.result),b=x.objectStore('audio').getAllKeys();b.onsuccess=()=>{for(const k of b.result)if(k!=='_state'&&!keep.has(k))x.objectStore('audio').delete(k)}};x.oncomplete=x.onerror=x.onabort=()=>r()});
+const sweep=()=>idb&&new Promise(r=>{const x=idb.transaction(['tracks','audio'],'readwrite'),a=x.objectStore('tracks').getAllKeys();a.onsuccess=()=>{const keep=new Set(a.result),b=x.objectStore('audio').getAllKeys();b.onsuccess=()=>{for(const k of b.result)if(k[0]!=='_'&&!keep.has(k))x.objectStore('audio').delete(k)}};x.oncomplete=x.onerror=x.onabort=()=>r()});
 let swT;
 async function remove(ts){const ids=new Set(ts.map(t=>t.id)),had=L.filter(l=>l.ids.some(i=>ids.has(i))).map(l=>[l,[...l.ids]]);
  T=T.filter(t=>!ids.has(t.id));if(idb)await tx('tracks','readwrite',x=>{for(const i of ids)x.objectStore('tracks').delete(i)});else ids.forEach(i=>mem.tracks.delete(i));
@@ -425,7 +445,7 @@ async function makeZip(step){
   c.setUint32(42,pos,true);parts.push(new Blob([h,n,u]));dir.push(c,n);pos+=30+n.length+u.length};
  const list=[];
  for(const [i,t] of T.entries()){const a=await get('audio',t.id);if(!a)continue;const ext=(t.file.split('.').pop().toLowerCase()),x=MIME[ext]?ext:'m4a',b=((t.artist?t.artist+' - ':'')+t.title).replace(/[\\/:*?"<>|\x00-\x1f]/g,' ').slice(0,90).trim()||'song';let n=b,k=2;while(used.has(n.toLowerCase()))n=b+' '+k++;used.add(n.toLowerCase());const path=`songs/${n}.${x}`;file(path,new Uint8Array(a.buf));list.push({...t,path});step((i+1)/T.length)}
- file('library.json',enc.encode(JSON.stringify({app:'shareet',v:1,made:Date.now(),tracks:list,lists:L})));
+ file('library.json',enc.encode(JSON.stringify({app:'shareet',v:1,made:Date.now(),tracks:list,lists:L,stats:ST})));
  if(pos>4e9)throw new Error('big');
  const size=dir.reduce((s,x)=>s+(x.byteLength),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x504b0506);e.setUint16(8,dir.length/2,true);e.setUint16(10,dir.length/2,true);e.setUint32(12,size,true);e.setUint32(16,pos,true);
  const p=x=>String(x).padStart(2,'0');return new File([...parts,...dir,e],`shareet-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.zip`,{type:'application/zip'})}
@@ -446,14 +466,44 @@ async function restore(f){
  let ok=0,had=0,bad=0,full=false;const map={};
  for(const [i,x] of lib.tracks.entries()){say(`تُستعاد ${i+1} من ${lib.tracks.length}`,null,true);
   const old=T.find(t=>t.id===x.id||(t.file===x.file&&(t.orig||t.size)===(x.orig||x.size)));if(old){map[x.id]=old.id;had++;continue}
-  try{const buf=await read(x.path);if(!buf)throw 0;const s=k=>String(x[k]??''),t={id:/^[a-z0-9]+$/i.test(x.id)?x.id:Date.now().toString(36)+i,file:s('file'),size:buf.byteLength,orig:+x.orig||+x.size,type:s('type'),dur:+x.dur||0,title:s('title'),artist:s('artist'),album:s('album'),no:+x.no||0,art:/^data:image\/jpeg;base64,[\w+/=]+$/.test(x.art)?x.art:'',fav:!!x.fav,plays:+x.plays||0,added:+x.added||Date.now()},a={id:t.id,buf};
+  try{const buf=await read(x.path);if(!buf)throw 0;const s=k=>String(x[k]??''),t={id:/^[a-z0-9]+$/i.test(x.id)?x.id:Date.now().toString(36)+i,file:s('file'),size:buf.byteLength,orig:+x.orig||+x.size,type:s('type'),dur:+x.dur||0,title:s('title'),artist:s('artist'),album:s('album'),no:+x.no||0,art:/^data:image\/jpeg;base64,[\w+/=]+$/.test(x.art)?x.art:'',fav:!!x.fav,plays:+x.plays||0,last:+x.last||0,lrc:s('lrc'),added:+x.added||Date.now()},a={id:t.id,buf};
    if(idb)await tx(['tracks','audio'],'readwrite',z=>{z.objectStore('tracks').put(t);z.objectStore('audio').put(a)});else{mem.tracks.set(t.id,t);mem.audio.set(t.id,a)}
    T.push(t);queue.push(t.id);source.push(t.id);map[x.id]=t.id;ok++}catch(e){if(e&&e.name==='QuotaExceededError'){full=true;break}bad++}}
  for(const l of lib.lists||[]){const ids=(l.ids||[]).map(i=>map[i]).filter(Boolean),o=L.find(z=>z.id===l.id);if(o)o.ids.push(...ids.filter(i=>!o.ids.includes(i)));else if(/^l[a-z0-9]+$/.test(l.id))L.push({id:l.id,name:String(l.name),ids});const z=L.find(z=>z.id===l.id);if(z)await put('lists',z)}
+ for(const d in lib.stats||{})if(/^\d{4}-\d\d-\d\d$/.test(d))for(const k in lib.stats[d]){const i=map[k];if(i){const o=ST[d]??={};o[i]=Math.max(o[i]||0,+lib.stats[d][k]||0)}}keepLog();
  render();prep();say(full?`امتلأت المساحة، استُعيد ${ok}`:[`استُعيد ${ok}`,had&&`موجود من قبل ${had}`,bad&&`تعذّر ${bad}`].filter(Boolean).join('، '))}
 function manage(){const b=backupAt(),days=Math.floor((Date.now()-b)/864e5);
- sheet(`<h2>إدارة المكتبة</h2><p>${num(T.length)}، ${(T.reduce((a,t)=>a+t.size,0)/1048576).toFixed(0)} ميغابايت على جهازك. ${b?`آخر نسخة احتياطية: ${days<1?'اليوم':days===1?'أمس':'قبل '+days+' يومًا'}.`:'لم تحفظ نسخة احتياطية بعد، وحذف التطبيق يمحو أغانيك.'}</p><button class="go" data-a="b" style="margin:0 0 12px">حفظ نسخة احتياطية</button>`+act('r','استعادة من نسخة')+act('t','ترتيب الأسماء تلقائيًا')+'<input type="file" id="zip" accept=".zip,application/zip" hidden>',{b:backup,t:tidySheet,r(){$('zip').click()}});
+ sheet(`<h2>إدارة المكتبة</h2><p>${num(T.length)}، ${(T.reduce((a,t)=>a+t.size,0)/1048576).toFixed(0)} ميغابايت على جهازك. ${b?`آخر نسخة احتياطية: ${days<1?'اليوم':days===1?'أمس':'قبل '+days+' يومًا'}.`:'لم تحفظ نسخة احتياطية بعد، وحذف التطبيق يمحو أغانيك.'}</p><button class="go" data-a="b" style="margin:0 0 12px">حفظ نسخة احتياطية</button>`+act('st','إحصاءات الاستماع')+act('r','استعادة من نسخة')+act('t','ترتيب الأسماء تلقائيًا')+'<input type="file" id="zip" accept=".zip,application/zip" hidden>',{b:backup,t:tidySheet,st(){stats(7)},r(){$('zip').click()}});
  $('zip').onchange=e=>{const f=e.target.files[0];if(f)restore(f)}}
+
+/* ---------- lyrics: plain text or LRC, given by the listener ---------- */
+const parse=x=>{let off=0;const a=[],plain=[];for(const l of String(x||'').split(/\r?\n/)){const o=l.match(/^\[offset:\s*([+-]?\d+)/i);if(o){off=+o[1]/1000;continue}if(/^\[[a-z#]+:.*\]$/i.test(l.trim()))continue;
+ const m=[...l.matchAll(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g)],w=l.replace(/\[\d+:\d+(?:[.:]\d+)?\]|<\d+:\d+(?:\.\d+)?>/g,'').trim();
+ if(m.length)for(const k of m)a.push({t:Math.max(0,+k[1]*60+ +k[2].replace(':','.')-off),w});else if(w)plain.push({w})}
+ return a.length?{timed:true,a:a.sort((x,y)=>x.t-y.t)}:{timed:false,a:plain}};
+function lyrics(){const t=byId(S.cur);if(!t)return say('شغّل أغنية أولًا');const p=parse(t.lrc);if(!p.a.length)return editLyrics(t);
+ sheet(`<h2>${esc(t.title)}</h2><div class="ly ${p.timed?'':'plain'}">${p.a.map((l,i)=>`<button dir="auto" data-a="go" data-v="${i}">${esc(l.w)||'♪'}</button>`).join('')}</div>`+(p.timed?'':'<button class="go" data-a="sync" style="margin:12px 0">مزامنة الكلمات مع الأغنية</button>')+(p.timed?act('sync','إعادة المزامنة'):'')+act('ed','تعديل الكلمات'),{go(i){if(p.timed){go2(p.a[i].t);if(au.paused)start()}},sync(){syncLyrics(t,p.a.map(l=>l.w).filter(Boolean))},ed(){editLyrics(t)}});
+ if(p.timed){ly={id:t.id,a:p.a,i:-1,hold:0,el:[...$('sheet').querySelectorAll('.ly button')]};follow()}else ly={id:t.id}}
+function follow(){if(!ly?.a||document.hidden)return;const c=at()+.15;let i=-1;while(i+1<ly.a.length&&ly.a[i+1].t<=c)i++;if(i===ly.i)return;ly.el[ly.i]?.classList.remove('now');ly.i=i;const e=ly.el[i];if(!e)return;e.classList.add('now');if(Date.now()>ly.hold)dlg.scrollTo({top:e.offsetTop-dlg.clientHeight/2+e.offsetHeight/2,behavior:'smooth'})}
+for(const e of['touchmove','wheel'])dlg.addEventListener(e,()=>{if(ly)ly.hold=Date.now()+4000},{passive:true});
+function editLyrics(t){sheet(`<h2>كلمات الأغنية</h2><p>الصق الكلمات هنا، أو اختر ملف LRC. إن كانت بلا توقيت، يمكنك مزامنتها بعد الحفظ.</p><textarea id="lt" dir="auto" aria-label="الكلمات">${esc(t.lrc)}</textarea><button class="go" data-a="ok">حفظ</button>`+act('f','اختيار ملف LRC أو نص')+'<input type="file" id="lf" accept=".lrc,.txt,text/plain" hidden>',{f(){$('lf').click()},async ok(){t.lrc=$('lt').value.trim();await put('tracks',t);if(t.lrc&&t.id===S.cur)lyrics();else{dlg.close();say(t.lrc?'حُفظت الكلمات':'حُذفت الكلمات')}}});
+ $('lf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=new Uint8Array(await f.arrayBuffer());$('lt').value=b[0]>253?new TextDecoder(b[0]===254?'utf-16be':'utf-16le').decode(b):text(b,0)}}
+function syncLyrics(t,w){const at0=[];
+ sheet(`<h2>مزامنة الكلمات</h2><p>ستبدأ الأغنية من أولها. اضغط الزر الكبير لحظة بداية كل سطر.</p><div class="ly">${w.map(x=>`<button dir="auto" tabindex="-1">${esc(x)}</button>`).join('')}</div><div class="ft"><button data-a="bk">رجوع سطر</button><button class="go" data-a="hit">ابدأ</button></div>`,{
+ async hit(){const b=$('sheet').querySelector('.go');if(!b.dataset.on){b.dataset.on=1;b.textContent='هذا السطر الآن';go2(0);start();return show()}
+  at0.push(at());if(at0.length===w.length){const f=x=>`[${String(Math.floor(x/60)).padStart(2,'0')}:${(x%60).toFixed(2).padStart(5,'0')}]`;t.lrc=w.map((l,i)=>f(at0[i])+l).join('\n');await put('tracks',t);lyrics();return say('تمت المزامنة')}show()},
+ bk(){at0.pop();go2(Math.max(0,(at0.at(-1)??0)-2));show()}});
+ const el=[...$('sheet').querySelectorAll('.ly button')],show=()=>{const i=at0.length;el.forEach((e,j)=>e.classList.toggle('now',j===i));const e=el[i];if(e)dlg.scrollTo({top:e.offsetTop-dlg.clientHeight/2,behavior:'smooth'})};ly={id:t.id}}
+
+/* ---------- statistics ---------- */
+const span=s=>s<60?'أقل من دقيقة':s<3600?Math.round(s/60)+' د':`${Math.floor(s/3600)} س${Math.round(s%3600/60)?' '+Math.round(s%3600/60)+' د':''}`;
+function stats(n){n=+n||7;const days=[],by={};for(let i=n-1;i>=0;i--){const d=new Date;d.setHours(12);d.setDate(d.getDate()-i);days.push([d,ST[dkey(d)]||{}])}
+ for(const [,o] of days)for(const k in o)by[k]=(by[k]||0)+o[k];
+ const tot=Object.values(by).reduce((a,b)=>a+b,0),sum=days.map(([d,o])=>Object.values(o).reduce((a,b)=>a+b,0)),max=Math.max(...sum,1),art={};
+ for(const k in by){const t=byId(k);if(t){const a=t.artist||'فنان غير معروف';art[a]=(art[a]||0)+by[k]}}
+ let run=0;for(let i=0;i<999;i++){const d=new Date;d.setHours(12);d.setDate(d.getDate()-i);if(Object.values(ST[dkey(d)]||{}).reduce((a,b)=>a+b,0)>=60)run++;else if(i)break}
+ const rank=a=>{a=a.sort((x,y)=>y[1]-x[1]).slice(0,5);return`<div class="rk">${a.map(([k,v])=>`<div><span dir="auto">${esc(k)}</span><span>${span(v)}</span></div><i style="width:${v/a[0][1]*100}%"></i>`).join('')}</div>`},f=d=>d.getDate()+'/'+(d.getMonth()+1);
+ sheet(`<h2>إحصاءات الاستماع</h2><div class="opts">${[[7,'7 أيام'],[30,'30 يومًا'],[365,'سنة']].map(([v,x])=>`<button data-a="n" data-v="${v}" aria-pressed="${v===n}">${x}</button>`).join('')}</div>`+(tot<1?'<p style="margin-top:16px">لا يوجد استماع مسجّل في هذه المدة. يبدأ التسجيل من هذا التحديث، ويبقى على جهازك وحده.</p>':`<strong class="big">${span(tot)}</strong><p>${num(Object.keys(by).length)} مختلفة${run>1?`، وتستمع يوميًا منذ ${run===2?'يومين':run<11?run+' أيام':run+' يومًا'}`:''}</p>`+(n<100?`<div class="days" dir="ltr" role="img" aria-label="الاستماع في كل يوم">${sum.map(v=>`<i class="${v?'':'z'}" style="height:${v/max*100}%"></i>`).join('')}</div><div class="ax" dir="ltr"><span>${f(days[0][0])}</span><span>أعلى يوم: ${span(max)}</span><span>${f(days.at(-1)[0])}</span></div>`:'')+`<h3>أكثر الفنانين</h3>${rank(Object.entries(art))}<h3>أكثر الأغاني</h3>${rank(Object.entries(by).filter(([k])=>byId(k)).map(([k,v])=>[byId(k).title,v]))}`),{n:stats})}
 
 /* ---------- up next ---------- */
 function nextSheet(){const i=queue.indexOf(S.cur),up=queue.slice(i+1).filter(byId),t=byId(S.cur);
@@ -488,6 +538,10 @@ $('inst').hidden=!!alone;addEventListener('beforeinstallprompt',e=>{e.preventDef
 $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;return}sheet('<h2>تثبيت التطبيق</h2><p>على iPhone: افتح هذه الصفحة في Safari، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p><p>على Android: افتح قائمة Chrome، ثم اختر «تثبيت التطبيق».</p><p>ثبّته قبل إضافة أغانيك، لأن التطبيق المثبّت على iPhone له مكتبة منفصلة عن Safari.</p>',{})};
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Raise VER with every release: an open app then offers the update by itself. */
+const VER='4';let asked=0;
+const news=async()=>{if(document.hidden||Date.now()-asked<6e5)return;asked=Date.now();try{const x=(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const VER='(\d+)'/);if(x&&+x[1]>+VER)say('وصل تحديث جديد',()=>{leave();location.reload()},true,'تحديث')}catch{}};
+document.addEventListener('visibilitychange',news);setInterval(news,36e5);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)add(e.dataTransfer.files)});
 $('pp').onclick=$('mp').onclick=toggle;$('next').onclick=$('mn').onclick=next;$('prev').onclick=prev;
 const modes=()=>{$('shuf').classList.toggle('on',S.shuffle);$('shuf').setAttribute('aria-pressed',S.shuffle);$('rep').classList.toggle('on',!!S.rep);$('rep').lastChild.hidden=S.rep!==2;$('rep').setAttribute('aria-label',['التكرار متوقف','تكرار الكل','تكرار الأغنية'][S.rep])};
@@ -503,10 +557,10 @@ const peek=v=>{$('seek').value=v*1000;$('seek').style.setProperty('--p',v*100+'%
 $('seek').oninput=e=>{if(S.cur)go2(e.target.value/1000*total())};
 const skip=d=>{if(S.cur)go2(Math.min(at()+d,Math.max(0,total()-1)))};
 $('bk').onclick=()=>skip(-10);$('fw').onclick=()=>skip(10);
-$('set').onclick=manage;$('up').onclick=nextSheet;$('back').onclick=()=>{S.view=group()?.[0]==='b'?'albums':'artists';save();render()};
+$('set').onclick=manage;$('up').onclick=nextSheet;$('lyr').onclick=lyrics;$('back').onclick=()=>{S.view=group()?.[0]==='b'?'albums':'artists';save();render()};
 $('pick').onclick=()=>{if(!sel)sel=new Set;else for(const t of visible())sel.add(t.id);render()};
 const playAll=m=>{const v=visible().map(t=>t.id);if(!v.length)return;S.shuffle=m;modes();const id=m?v[Math.floor(Math.random()*v.length)]:v[0];resetQueue(id,v);load(id,true)};
-$('pall').onclick=()=>playAll(false);$('shall').onclick=()=>playAll(true);
+$('pall').onclick=()=>playAll(false);$('shall').onclick=()=>{if(S.view==='mix'){mixDay(true);render()}else playAll(true)};
 $('bulk').onclick=e=>{const b=e.target.closest('button')?.dataset.b;if(!b)return;if(b==='x'){sel=null;return render()}const ts=T.filter(t=>sel.has(t.id));if(!ts.length)return say('حدّد أغنية واحدة على الأقل');b==='ed'?editSheet(ts):b==='to'?listPick(ts.map(t=>t.id)):remove(ts)};
 $('mt').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 $('q').oninput=()=>{shown=200;render()};$('sort').value=S.sort;$('sort').onchange=e=>{S.sort=e.target.value;save();render()};
@@ -515,9 +569,9 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datas
 $('list').onclick=e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.g){S.view=li.dataset.g;$('q').value='';shown=200;save();render();$('lib').scrollIntoView();return}const t=byId(li.dataset.id);if(sel){sel.has(t.id)?sel.delete(t.id):sel.add(t.id);return render()}if(e.target.closest('.dots'))return songSheet(t);if(t.id===S.cur)return toggle();S.cur=t.id;resetQueue(t.id);load(t.id,true)};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName)||dlg.open)return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='ArrowRight')skip(10);else if(e.key==='ArrowLeft')skip(-10)});
 const io=new IntersectionObserver(([x])=>{$('mini').hidden=x.isIntersecting||!S.cur});io.observe($('pp'));
-const leave=()=>{if(S.cur){S.pos=at();save2()}};addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
+const leave=()=>{if(S.cur){S.pos=at();save2()}if(heard)keepLog()};addEventListener('pagehide',leave);document.addEventListener('visibilitychange',()=>{if(document.hidden)leave()});
 $('pp').innerHTML=$('mp').innerHTML=PLAY;modes();optLabel();au.volume=S.vol;render();face();
-(async()=>{idb=await openDb();try{T=await all('tracks');L=await all('lists');const k=(await get('audio','_state'))?.s;if(k&&(k.t||0)>(S.t||0)){Object.assign(S,k);modes();optLabel();au.volume=S.vol;$('sort').value=S.sort}}catch{}
+(async()=>{idb=await openDb();try{T=await all('tracks');L=await all('lists');ST=(await get('audio','_stats'))?.d||{};const k=(await get('audio','_state'))?.s;if(k&&(k.t||0)>(S.t||0)){Object.assign(S,k);modes();optLabel();au.volume=S.vol;$('sort').value=S.sort}}catch{}
  if(!idb)say('المتصفح لا يسمح بالحفظ هنا، ستبقى الأغاني حتى إغلاق الصفحة');
  if(S.cur&&!byId(S.cur))S.cur=null;render();if(S.cur){let sq=null;try{sq=JSON.parse(localStorage.getItem('shareet-q'))}catch{}resetQueue(S.cur);try{const [a,b]=sq.map(x=>x.filter(byId));if(a.includes(S.cur)){queue=a;source=b;prep()}}catch{}
  const d=byId(S.cur).dur;await load(S.cur,false,d&&S.pos>d-2?0:S.pos)}
