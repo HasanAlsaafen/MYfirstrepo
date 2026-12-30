@@ -162,6 +162,7 @@ app.get('/api/title/list/:id', (req, res) => {
 });
 
 let lookups = 0;
+// Used only by pages saved on a phone before December 30, 2026.
 app.post('/api/info', (req, res) => {
   const url = parseUrl(req.body?.url);
   if (!url) return res.status(400).json({ error: 'الرابط غير صالح.' });
@@ -241,13 +242,15 @@ app.post('/api/jobs', (req, res) => {
   const child = runYtDlp([
     ...choice,
     '--playlist-items', '1',
-    '--newline',
+    // Title and picture, printed once the video is found and before the download starts.
+    '--print', 'before_dl:INFO|%(.{title,thumbnail,duration,extractor_key})j', '--no-quiet',
+    '--newline', '--progress',
     '--progress-template', 'download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s',
     '-P', dir,
     '-o', '%(title).120B.%(ext)s',
   ], url);
 
-  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'download', file: null, size: 0, playable: null, error: null };
+  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'search', info: null, blocked: false, file: null, size: 0, playable: null, error: null };
   jobs.set(id, job);
 
   let err = '';
@@ -257,7 +260,19 @@ app.post('/api/jobs', (req, res) => {
     const lines = buffer.split(/\r?\n/);
     buffer = lines.pop();
     for (const line of lines) {
-      if (line.startsWith('PROGRESS|')) {
+      if (line.startsWith('INFO|')) {
+        try {
+          const found = JSON.parse(line.slice(5));
+          job.info = {
+            title: cleanTitle(found.title ?? 'فيديو'),
+            thumbnail: found.thumbnail ?? null,
+            duration: found.duration ?? null,
+            source: found.extractor_key ?? null,
+          };
+        } catch {
+          // The download goes on without a title.
+        }
+      } else if (line.startsWith('PROGRESS|')) {
         const [, percent, speed] = line.split('|');
         job.phase = 'download';
         job.percent = Number.parseFloat(percent) || 0;
@@ -289,6 +304,7 @@ app.post('/api/jobs', (req, res) => {
       console.error(err.trim());
       Object.assign(job, {
         status: 'error',
+        blocked: PUBLIC && BLOCKED.test(err),
         error: code === 0 ? 'حجم الملف أكبر من الحد المسموح. جرّب جودة أقل.' : explain(err),
       });
     }
@@ -300,9 +316,9 @@ app.post('/api/jobs', (req, res) => {
 app.get('/api/jobs/:id', (req, res) => {
   const job = jobs.get(req.params.id);
   if (!job) return res.status(404).json({ error: 'انتهت صلاحية هذا التحميل.' });
-  const { status, percent, speed, phase, size, playable, error } = job;
+  const { status, percent, speed, phase, info, blocked, size, playable, error } = job;
   const name = job.file && cleanTitle(job.file);
-  res.json({ status, percent, speed, phase, name, size, playable, error });
+  res.json({ status, percent, speed, phase, info, blocked, name, size, playable, error });
 });
 
 app.delete('/api/jobs/:id', (req, res) => {

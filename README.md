@@ -75,3 +75,4 @@ docker run -d --restart unless-stopped -p 127.0.0.1:3000:3000 -e APP_PASSWORD=".
 - السجل محفوظ في متصفح كل جهاز فقط، ولا يصل إلى الخادم.
 - الخطوط: Lalezar وReadex Pro برخصة SIL OFL.
 - الصيغ: MP4 وMOV (فيديو H.264 يعمل على iPhone)، وMP3 وM4A (صوت). على iPhone يُنقل الملف إلى الصفحة ثم تُفتح قائمة المشاركة لحفظه في Photos أو Files.
+- المشاركة من iPhone: اختصار في Shortcuts فيه إجراء Open URLs بالعنوان `https://.../#` يتبعه Shortcut Input، مع تفعيل Show in Share Sheet. يبدأ الموقع التحميل فور فتحه.
