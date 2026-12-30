@@ -1,10 +1,11 @@
 // Raise V whenever vendor/, fonts/ or icons/ change.
-const V = 'shareet-1';
+const V = 'shareet-2';
 const FILES = [
   "./",
   "index.html",
   "manifest.webmanifest",
   "vendor/mediabunny.min.mjs",
+  "vendor/lamejs.js",
   "fonts/fonts.css",
   "fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2",
   "fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2",

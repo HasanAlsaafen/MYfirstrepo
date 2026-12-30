@@ -12,6 +12,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png">
 <link rel="apple-touch-icon" href="icons/180.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start/375x667-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/375x812-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/390x844-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/393x852-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/402x874-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start/414x896-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/414x896-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/420x912-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/428x926-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/430x932-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/440x956-3.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{color-scheme:dark;--bg:#063f46;--deep:#042d33;--line:#1c5c63;--ink:#fff3ee;--dim:#a9cbcb;--pink:#ffd9cf;--hot:#ff5a3c;--dark:#0a2226}
@@ -43,6 +54,16 @@ h1{font:400 34px/1.05 Lalezar,Tahoma,sans-serif;margin:0}
 #file{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 #file:focus-visible+.add{outline:3px solid var(--pink);outline-offset:2px}
 </style>
+<style>
+#splash{position:fixed;inset:0 0 calc(var(--gap,0px)*-1);z-index:9;background:#063f46;display:grid;place-content:center;justify-items:center;text-align:center;padding:0 24px;transition:opacity .35s,visibility .35s;animation:sgo .3s 6s forwards}
+#splash svg{width:min(62vw,250px);display:block;animation:sin .7s cubic-bezier(.2,.9,.3,1) both}
+#splash strong{font:400 64px/1 Lalezar,Tahoma,sans-serif;margin-top:26px}
+#splash p{margin:12px 0 0;min-height:52px;max-width:300px;color:var(--dim);line-height:1.6}#splash p b{display:block;color:var(--pink);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#splash.off{opacity:0;visibility:hidden}
+.sr{transform-box:fill-box;transform-origin:center;animation:sp 1.8s linear infinite}
+@keyframes sin{from{transform:translateY(26px)}}@keyframes sgo{to{opacity:0;visibility:hidden}}
+</style>
+<div id="splash" role="status" aria-label="يُفتح شريط"><svg viewBox="0 0 348 232" aria-hidden="true"><rect width="348" height="232" rx="22" fill="#12262a"/><rect x="22" y="20" width="304" height="160" rx="12" fill="#ffd9cf"/><path d="M22 66h304v102a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#ff5a3c"/><rect x="58" y="72" width="232" height="100" rx="50" fill="#12262a"/><circle cx="110" cy="122" r="44" fill="#fff3ee"/><g class="sr"><circle cx="110" cy="122" r="27" fill="#12262a"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(0 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(60 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(120 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(180 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(240 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(300 110 122)"/></g><circle cx="238" cy="122" r="44" fill="#fff3ee"/><g class="sr"><circle cx="238" cy="122" r="27" fill="#12262a"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(0 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(60 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(120 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(180 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(240 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(300 238 122)"/></g><path d="M76 232l14-34h168l14 34z" fill="#0a181b"/></svg><strong>شريط</strong><p id="sl"></p></div>
 <div id="sb"></div>
 <header class="wrap">
 <h1>شريط</h1>
@@ -184,7 +205,8 @@ li.cur strong{color:#ff8a72;font-weight:600}
 </div></section>
 
 <style>
-#dock{position:fixed;inset:auto 0 0;z-index:3;display:flex;flex-direction:column}
+#dock::after{content:"";position:absolute;top:100%;height:120px;width:100%;background:#031f23}
+#dock{position:fixed;inset:auto 0 calc(var(--gap,0px)*-1);z-index:3;display:flex;flex-direction:column}
 #dock>*{width:100%}
 #job{background:var(--ink);color:var(--dark);padding:10px 0 12px}#job .pb{background:#e3cfc8;height:8px;border-radius:4px;position:relative}#job .pb i{border-radius:4px}
 #job .pb::after{content:"";position:absolute;inset:0;width:35%;background:linear-gradient(90deg,transparent,#ffffffb0,transparent);animation:sh 1.5s linear infinite}@keyframes sh{from{transform:translateX(300%)}to{transform:translateX(-120%)}}
@@ -211,7 +233,7 @@ li.cur strong{color:#ff8a72;font-weight:600}
 </div>
 
 <style>
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;margin:auto auto 0;border-radius:16px 16px 0 0;max-height:85%;overflow:auto}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,520px);max-width:none;margin:auto auto calc(var(--gap,0px)*-1);border-radius:16px 16px 0 0;max-height:85%;overflow:auto}
 dialog::backdrop{background:#021a1ecc}
 .sheet{padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))}
 .sheet h2{font:400 26px/1.15 Lalezar,Tahoma;margin:0 0 12px;overflow-wrap:anywhere}
@@ -509,20 +531,20 @@ try{key=localStorage.getItem('shareet-key')||''}catch{}
 const setKey=async k=>{key=k;models=null;try{k?localStorage.setItem('shareet-key',k):localStorage.removeItem('shareet-key')}catch{}if(idb)await(k?put('audio',{id:'_key',k}):del('audio','_key'))};
 const fail=(code,wait)=>Object.assign(new Error(code),{code,wait});
 const WHY={key:'رفض Gemini المفتاح. تأكد أنه منسوخ كاملًا، أو أنشئ مفتاحًا جديدًا',quota:'وصلت إلى حد الاستخدام في Gemini. حاول لاحقًا',net:'تعذّر الاتصال بخدمة Gemini. تأكد من الإنترنت',no:'لم يُرجع Gemini نتيجة لهذه الأغنية',busy:'خدمة Gemini مشغولة الآن. حاول بعد قليل',model:'لا يوجد نموذج Gemini مناسب لهذا المفتاح',big:'ملف الأغنية أكبر من الحد المسموح'};
+const trouble=(st,j)=>{const m=JSON.stringify(j?.error||{});if(st===401||st===403||/API[_ ]key/i.test(m))return fail('key');
+ if(st===429)return fail('quota',/per ?day/i.test(m)?0:Math.min(65,parseFloat(m.match(/"retryDelay":"([\d.]+)s/)?.[1])||20));
+ return fail(st===404?'model':st>=500?'busy':'bad')};
 async function gask(path,body,limit=60){let late=false;let x,j;const c=new AbortController;const mine=job;mine?.ctl.add(c);const k=setTimeout(()=>{late=true;c.abort()},limit*1000);
  try{x=await fetch(API+path,{method:body?'POST':'GET',signal:c.signal,headers:{'x-goog-api-key':key,...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)});j=await x.json().catch(()=>({}))}catch{throw fail(late?'busy':'net')}finally{clearTimeout(k);mine?.ctl.delete(c)}
- if(x.ok)return j;const m=JSON.stringify(j.error||{});
- if(x.status===401||x.status===403||/API[_ ]key/i.test(m))throw fail('key');
- if(x.status===429)throw fail('quota',/per ?day/i.test(m)?0:Math.min(65,parseFloat(m.match(/"retryDelay":"([\d.]+)s/)?.[1])||20));
- throw fail(x.status===404?'model':x.status>=500?'busy':'bad')}
+ if(x.ok)return j;throw trouble(x.status,j)}
 /* the newest Flash first, whatever Google calls it by then, and lighter ones after it */
 async function pickModels(){if(models)return models;const j=await gask('models?pageSize=1000');
  const v=n=>+(n.match(/gemini-(\d+(?:\.\d+)?)-/)?.[1]||0);
  const n0=(j.models||[]).filter(m=>!m.supportedGenerationMethods||m.supportedGenerationMethods.includes('generateContent')).map(m=>m.name.replace('models/','')),n1=n0.filter(n=>/^gemini-\d+(\.\d+)?-flash(-lite)?$/.test(n));
  const a=(n1.length?n1:n0.filter(n=>/^gemini-.*flash/.test(n)&&!/image|tts|live|audio|embed/.test(n))).sort((x,y)=>/lite/.test(x)-/lite/.test(y)||v(y)-v(x));
  const f=a.filter(n=>!/lite/.test(n)).slice(0,2),l=a.filter(n=>/lite/.test(n)).slice(0,1);models=[...f,...l];if(!models.length){models=null;throw fail('model')}return models}
-async function gemini(parts,again=true){let err,lvl=0;const list=await pickModels(),audio=!!parts[0].inlineData;
- for(let i=0;i<list.length;i++)try{const j=await gask(`models/${list[i]}:generateContent`,{contents:[{role:'user',parts}],...(lvl>1?{}:{generationConfig:{responseMimeType:'application/json',...(lvl?{}:{thinkingConfig:{thinkingLevel:'low'}})}})},audio?200:60);
+async function gemini(parts,again=true){let err,lvl=0;const list=await pickModels();
+ for(let i=0;i<list.length;i++)try{const j=await gask(`models/${list[i]}:generateContent`,{contents:[{role:'user',parts}],...(lvl>1?{}:{generationConfig:{responseMimeType:'application/json',...(lvl?{}:{thinkingConfig:{thinkingLevel:'low'}})}})},60);
    const c=j.candidates?.[0],x=(c?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');if(!x||c.finishReason&&!['STOP','MAX_TOKENS'].includes(c.finishReason))throw fail('no');
    const q=x.replace(/^\s*```(?:json)?|```\s*$/g,'');try{return JSON.parse(q)}catch{throw fail('no')}
   }catch(e){if(!e.code)throw e;if(e.code==='key'||e.code==='net')throw e;if(job?.stop)throw e;if(e.code==='bad'&&lvl<2){lvl++;i--;continue}if(!err||e.code!=='model')err=e}
@@ -532,8 +554,8 @@ const needKey=then=>key?true:(keySheet(then),false);
 function keySheet(then){sheet(`<h2>ربط Gemini</h2><p>أنشئ مفتاحًا مجانيًا من <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--pink)">Google AI Studio</a>، ثم الصقه هنا مرة واحدة. يُحفظ على هذا الجهاز وحده، ولا يدخل في النسخة الاحتياطية.</p><p>بعد الربط تُرسل أسماء الأغاني الجديدة إلى Gemini لتصنيفها تلقائيًا، ويمكنك إيقاف ذلك من المساعد.</p><label for="gk">مفتاح API</label><input type="password" id="gk" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go" data-a="ok">تحقّق واحفظ</button><p id="ge" role="alert" style="margin:12px 0;color:#ff9d88"></p>`,{async ok(){const v=$('gk').value.trim(),old=key,b=$('sheet').querySelector('.go');if(!v||b.disabled)return;b.disabled=true;b.textContent='يُتحقّق من المفتاح';key=v;models=null;
   try{await pickModels();await setKey(v);say('حُفظ المفتاح');dlg.close();then?then():aiPage()}catch(e){key=old;models=null;if($('ge')){$('ge').textContent=WHY[e.code]||WHY.net;b.disabled=false;b.textContent='تحقّق واحفظ'}}}});$('gk').focus()}
 function aiSheet(ts){const miss=ts.filter(t=>!t.lrc);
- sheet(`<h2>${num(ts.length)} مع Gemini</h2><p>التصنيف يرسل أسماء الأغاني فقط. كتابة الكلمات ترسل ملف الأغنية نفسه إلى Google، وفي الخطة المجانية قد تستخدمه Google لتحسين منتجاتها.</p>`+act('c','تصنيف وتسمية')+(miss.length?act('l','كتابة الكلمات الناقصة ('+miss.length+')'):''),{c(){classify(ts)},l(){aiLyrics(miss)}})}
-const lyrSheet=()=>{const m=T.filter(t=>!t.lrc);if(!T.length)return say('أضف أغاني أولًا');if(!m.length)return say('كل أغانيك لها كلمات');sheet(`<h2>كتابة الكلمات</h2><p>يستمع Gemini إلى كل أغنية ويكتب ما يسمعه مع توقيته. يُرسل ملف الأغنية نفسه إلى Google، وفي الخطة المجانية قد تستخدمه Google لتحسين منتجاتها.</p><button class="go" data-a="l">كتابة ${m.length===1?'كلمات أغنية واحدة':'كلمات '+num(m.length)}</button>`+(byId(S.cur)&&!byId(S.cur).lrc?act('o','الأغنية الحالية فقط'):''),{l(){aiLyrics(m)},o(){aiLyrics([byId(S.cur)])}})};
+ sheet(`<h2>${num(ts.length)} مع Gemini</h2><p>التصنيف يرسل أسماء الأغاني فقط. كتابة الكلمات ترسل نسخة مضغوطة من صوت الأغنية إلى Google، وفي الخطة المجانية قد تستخدمها Google لتحسين منتجاتها.</p>`+act('c','تصنيف وتسمية')+(miss.length?act('l','كتابة الكلمات الناقصة ('+miss.length+')'):''),{c(){classify(ts)},l(){aiLyrics(miss)}})}
+const lyrSheet=()=>{const m=T.filter(t=>!t.lrc);if(!T.length)return say('أضف أغاني أولًا');if(!m.length)return say('كل أغانيك لها كلمات');sheet(`<h2>كتابة الكلمات</h2><p>يستمع Gemini إلى كل أغنية ويكتب ما يسمعه مع توقيته. تُرسل نسخة مضغوطة من صوت الأغنية إلى Google، وفي الخطة المجانية قد تستخدمها Google لتحسين منتجاتها.</p><button class="go" data-a="l">كتابة ${m.length===1?'كلمات أغنية واحدة':'كلمات '+num(m.length)}</button>`+(byId(S.cur)&&!byId(S.cur).lrc?act('o','الأغنية الحالية فقط'):''),{l(){aiLyrics(m)},o(){aiLyrics([byId(S.cur)])}})};
 const tagSheet=()=>{const u=T.filter(t=>!t.genre);if(!T.length)return say('أضف أغاني أولًا');if(u.length===T.length)return classify(T);sheet(`<h2>التصنيف والتسمية</h2><p>${u.length?`${num(u.length)} بلا تصنيف.`:'كل أغانيك مصنّفة.'} يُرسل اسم الأغنية وفنانها فقط.</p>`+(u.length?`<button class="go" data-a="n" style="margin-bottom:12px">تصنيف غير المصنّف</button>`:'')+act('c','إعادة تصنيف الكل'),{n(){classify(u)},c(){classify(T)}})};
 const keyMenu=()=>key?sheet('<h2>مفتاح Gemini</h2><p>المفتاح محفوظ على هذا الجهاز وحده.</p>'+act('k','تغيير المفتاح')+act('d','حذف المفتاح من الجهاز'),{k(){keySheet()},async d(){await setKey('');dlg.close();aiPage();say('حُذف المفتاح')}}):keySheet();
 /* the assistant's page */
@@ -610,22 +632,54 @@ function review(ts,{out,err}){const same=sameName,names=new Set(out.map((o,i)=>o
  k(i){i=+i;names.has(i)?names.delete(i):names.add(i);$('sheet').querySelector('.go').textContent=label();$('sheet').querySelector(`.fix[data-v="${i}"]`).setAttribute('aria-pressed',names.has(i))},
  async ok(){const old=out.map(o=>({...o.t}));out.forEach((o,i)=>{if(names.has(i)){o.t.title=o.n;o.t.artist=o.a}if(names.has(i)||same(o)&&o.sure)o.t.album=o.b;o.t.genre=o.g;o.t.mood=o.m});dlg.close();sel=null;await putAll(out.map(o=>o.t).filter(t=>byId(t.id)));render();face();say('حُفظ التصنيف',()=>revert(old))}})}
 const b64=b=>new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.split(',')[1]);f.onerror=no;f.readAsDataURL(b)});
-async function hear(t){const a=await get('audio',t.id);if(!a)throw fail('no');if(a.buf.byteLength>14e6)throw fail('big');
- const mime={'audio/mp4':'audio/m4a','audio/mpeg':'audio/mp3'}[t.type]||t.type;
- const j=await gemini([{inlineData:{mimeType:mime,data:await b64(new Blob([a.buf]))}},{text:`Listen to this recording from the user's own library and write down the words as they are actually sung.
-Return ONLY JSON: {"lines":[{"t":"MM:SS.s","w":"words"}]}
-- One object per sung line, in order, with the time that line starts in this recording.
+/* Gemini hears speech at 16 kHz mono anyway, so that is all that is sent: several times less to upload */
+const rest=()=>new Promise(r=>setTimeout(r));
+async function shrink(buf,dur){if(dur>1800||!self.OfflineAudioContext)return null;let d;try{d=await new OfflineAudioContext(1,1,16000).decodeAudioData(buf.slice(0))}catch{return null}
+ const n=d.length,R=d.sampleRate,x=new Int16Array(n),c=Math.min(2,d.numberOfChannels),ch=Array.from({length:c},(_,i)=>d.getChannelData(i));
+ for(let i=0;i<n;i++){const v=c>1?(ch[0][i]+ch[1][i])/2:ch[0][i];x[i]=Math.max(-1,Math.min(1,v))*32767;if(i%4e6===0)await rest()}
+ /* about two and a half minutes a part, cut where the song is quietest */
+ const k=Math.max(1,Math.round(n/R/150)),cuts=[0];for(let i=1;i<k;i++){const m=n*i/k,w=Math.floor(R*.3);let best=Infinity,at0=Math.floor(m);for(let p=Math.floor(m-8*R);p<m+8*R;p+=w){let e=0;for(let j=p;j<p+w;j+=8)e+=Math.abs(x[j]||0);if(e<best){best=e;at0=p+(w>>1)}}cuts.push(at0)}cuts.push(n);
+ const {Mp3Encoder}=await import('./vendor/lamejs.js');let line=Promise.resolve();
+ /* parts are packed one after another, and each leaves as soon as it is ready */
+ const pack=async(i,step)=>{const e=new Mp3Encoder(1,R,32),b=[];let t=performance.now();for(let p=cuts[i];p<cuts[i+1];p+=11520){const y=e.encodeBuffer(x.subarray(p,Math.min(p+11520,cuts[i+1])));if(y.length)b.push(new Uint8Array(y));if(performance.now()-t>40){step((p-cuts[i])/(cuts[i+1]-cuts[i]));await rest();t=performance.now();if(job?.stop)throw fail('no')}}
+  b.push(new Uint8Array(e.flush()));return new Blob(b)};
+ return cuts.slice(0,k).map((c,i)=>({mime:'audio/mp3',from:c/R,len:(cuts[i+1]-c)/R,blob:step=>line=line.then(()=>pack(i,step))}))}
+/* reads the answer as it is written; `S.lv` remembers how little thinking this key's models accept */
+async function stream(parts,each){let err;const list=await pickModels();
+ for(let i=0,tries=0;i<list.length&&tries<7;tries++){const lv=S.lv||0,c=new AbortController,mine=job;let late=false,k;const wait=s=>{clearTimeout(k);k=setTimeout(()=>{late=true;c.abort()},s*1000)};mine?.ctl.add(c);wait(90);
+  try{const th=['minimal','low'][lv];let x;
+   x=await fetch(API+`models/${list[i]}:streamGenerateContent?alt=sse`,{method:'POST',signal:c.signal,headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts}],...(th?{generationConfig:{thinkingConfig:{thinkingLevel:th}}}:{})})});
+   if(!x.ok)throw trouble(x.status,await x.json().catch(()=>({})));
+   const rd=x.body.getReader(),de=new TextDecoder;let raw='',all='',end='';
+   for(;;){const {value,done:fin}=await rd.read();if(!fin)wait(45);raw+=fin?'\n':de.decode(value,{stream:true});const ls=raw.split('\n');raw=ls.pop();for(const l of ls){if(!l.startsWith('data:'))continue;let j;try{j=JSON.parse(l.slice(5))}catch{continue}if(j.error)throw trouble(j.error.code,j);const q=j.candidates?.[0];all+=(q?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');end=q?.finishReason||end;if(j.promptFeedback?.blockReason)end='SAFETY'}each(all);if(fin)break}
+   if(!all.trim()||end&&!['STOP','MAX_TOKENS'].includes(end))throw fail('no');return all}
+  catch(e){if(mine?.stop)throw e.code?e:fail('no');if(!e.code)e=fail(late?'busy':'net');if(e.code==='key'||e.code==='net')throw e;
+   if(e.code==='bad'&&lv<2){S.lv=Math.max(S.lv||0,lv+1);save();continue}if(e.code==='quota'&&e.wait&&!err){err=e;for(let n=e.wait*2;n>0&&!mine?.stop;n--)await new Promise(r=>setTimeout(r,500));if(mine?.stop)throw e;continue}
+   if(!err||e.code!=='model')err=e;i++}
+  finally{clearTimeout(k);mine?.ctl.delete(c)}}
+ throw!err||err.code==='bad'?fail('no'):err}
+const heard1=x=>[...x.matchAll(/^\s*\[?(\d+):(\d+(?:[.:]\d+)?)\]?\s*(.*)$/gm)].map(m=>({t:+m[1]*60+ +m[2].replace(':','.'),w:m[3].trim()}));
+async function hear(t,step){const a=await get('audio',t.id);if(!a)throw fail('no');step(.01,'تجهيز الصوت');await pickModels();
+ let ps=await shrink(a.buf,t.dur);if(!ps){if(a.buf.byteLength>14e6)throw fail('big');ps=[{blob:()=>new Blob([a.buf]),mime:{'audio/mp4':'audio/m4a','audio/mpeg':'audio/mp3'}[t.type]||t.type,from:0,len:t.dur||600}]}
+ /* a quarter of each part's bar is packing it, the rest is how far into it Gemini has written */
+ const seen=ps.map(()=>0),show=()=>step(.01+.99*seen.reduce((x,y,i)=>x+y*ps[i].len,0)/ps.reduce((x,p)=>x+p.len,0),seen.some(x=>x>.25)?'يكتب الكلمات':seen.some(x=>x===.25)?'أُرسل الصوت، بانتظار Gemini':'تجهيز الصوت');
+ const got=[];let bad=null,miss=0;
+ const one=async i=>{const p=ps[i];try{const file=await p.blob(f=>{seen[i]=f*.24;show()});seen[i]=.25;show();const x=await stream([{inlineData:{mimeType:p.mime,data:await b64(file)}},{text:`Listen to this ${ps.length>1?'part of a ':''}recording from the user's own library and write down the words as they are actually sung.
+Answer with plain text only, one sung line per row, each starting with the time that line begins in this recording:
+[MM:SS.s] words
 - Write each line in the language and dialect sung, in its own script. Do not translate.
 - Write only what you hear. Do not complete it from memory. Skip parts you cannot make out.
-- If there is no singing, return {"lines":[]}.`}]);
- const sec=x=>typeof x==='number'?x:String(x).split(':').reduce((a,b)=>a*60+parseFloat(b),0);
- const l=(Array.isArray(j)?j:j.lines||[]).map(x=>({t:sec(x.t),w:String(x.w??'').replace(/[\r\n]+/g,' ').trim()})).filter(x=>x.w);
- if(!l.length)throw fail('no');const ok=l.every((x,i)=>isFinite(x.t)&&x.t>=0&&(!t.dur||x.t<=t.dur+3)&&(!i||x.t>=l[i-1].t));return ok&&l.at(-1).t>0?toLrc(l):l.map(x=>x.w).join('\n')}
-async function aiLyrics(ts){if(!needKey(()=>aiLyrics(ts))||busy())return;dlg.close();const me=job={ctl:new Set};let ok=0,no=0,err=null;
- for(const [i,t] of ts.entries()){if(me.stop)break;if(!byId(t.id))continue;prog('ai','يكتب Gemini الكلمات',ts.length>1?i/ts.length:null,stopJob,ts.length>1?`${i+1} من ${ts.length}: ${t.title}`:t.title);
-  try{const x=await hear(t);if(me.stop)break;t.lrc=x;t.auto=true;t.about=null;await put('tracks',t);ok++}catch(e){if(me.stop)break;err=e;if(['key','quota','net','model'].includes(e.code))break;no++}}
+- If there is no singing, answer only: NONE`}],x=>{const l=heard1(x).at(-1);if(l){seen[i]=Math.max(seen[i],Math.min(.98,.25+.75*l.t/p.len));show()}});
+   let l=heard1(x).filter(z=>z.w);if(!l.length&&!/^\W*NONE/i.test(x))l=x.split('\n').map(w=>({t:NaN,w:w.trim()})).filter(z=>z.w);got[i]=l;seen[i]=1;show()}
+  catch(e){if(['key','quota','net','model'].includes(e.code))throw e;bad=e;miss++;got[i]=[];seen[i]=1;show()}};
+ let nx1=0;await Promise.all([0,1,2].map(async()=>{while(nx1<ps.length&&!job?.stop)await one(nx1++)}));
+ const l=got.flatMap((g,i)=>(g||[]).map(z=>({t:z.t+ps[i].from,w:z.w,ok:z.t>=0&&z.t<=ps[i].len+3})));if(!l.length)throw bad||fail('no');
+ const timed=l.every(z=>z.ok);if(timed)l.sort((x,y)=>x.t-y.t);return{x:timed?toLrc(l):l.map(z=>z.w).join('\n'),miss}}
+async function aiLyrics(ts){if(!needKey(()=>aiLyrics(ts))||busy())return;dlg.close();const me=job={ctl:new Set};let ok=0,no=0,cutn=0,err=null;
+ for(const [i,t] of ts.entries()){if(me.stop)break;if(!byId(t.id))continue;const step=(f,n)=>{if(!me.stop)prog('ai',ts.length>1?`كلمات الأغاني (${i+1} من ${ts.length})`:'كتابة كلمات الأغنية',(i+f)/ts.length,stopJob,ts.length>1?t.title:n)};
+  try{const {x,miss}=await hear(t,step);if(me.stop)break;cutn+=miss?1:0;t.lrc=x;t.auto=true;t.about=null;await put('tracks',t);ok++}catch(e){if(me.stop)break;err=e;if(['key','quota','net','model'].includes(e.code))break;no++}}
  job=null;done('ai');render();
- if(ts.length===1){if(!ok)return say(me.stop?'أُوقفت الكتابة':WHY[err?.code]||WHY.no);say('كُتبت الكلمات');if(S.cur===ts[0].id&&!dlg.open)lyrics();return}
+ if(ts.length===1){if(!ok)return say(me.stop?'أُوقفت الكتابة':WHY[err?.code]||WHY.no);say(cutn?'كُتبت الكلمات، وبقي جزء لم يكتبه Gemini':'كُتبت الكلمات');if(S.cur===ts[0].id&&!dlg.open)lyrics();return}
  say([`كُتبت كلمات ${ok}`,no&&`بلا نتيجة ${no}`,err&&['key','quota','net','model'].includes(err.code)&&WHY[err.code]].filter(Boolean).join('، '))}
 
 /* ---------- backup: an ordinary ZIP (songs stored as they are, plus library.json) ---------- */
@@ -734,7 +788,7 @@ $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;return}sheet('<h2>تثبي�
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* Raise VER with every release: an open app then offers the update by itself. */
-const VER='7';let asked=0;
+const VER='8';let asked=0;
 const news=async()=>{if(job||document.hidden||Date.now()-asked<6e5)return;asked=Date.now();try{const x=(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const VER='(\d+)'/);if(x&&+x[1]>+VER)say('وصل تحديث جديد',()=>{leave();location.reload()},true,'تحديث')}catch{}};
 document.addEventListener('visibilitychange',news);setInterval(news,36e5);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)add(e.dataTransfer.files)});
@@ -763,6 +817,10 @@ $('more').onclick=()=>{shown+=200;render()};$('ledit').onclick=()=>listSheet(L.f
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.view=b.dataset.v;shown=200;sel=null;save();render()};
 $('list').onclick=e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.g){S.view=li.dataset.g;$('q').value='';shown=200;save();render();scrollTo(0,0);return}const t=byId(li.dataset.id);if(sel){sel.has(t.id)?sel.delete(t.id):sel.add(t.id);return render()}if(e.target.closest('.dots'))return songSheet(t);if(t.id===S.cur)return toggle();S.cur=t.id;resetQueue(t.id);load(t.id,true)};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName)||dlg.open)return;if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key==='ArrowRight')skip(10);else if(e.key==='ArrowLeft')skip(-10)});
+/* opening screen: at least a second, and gone as soon as the library is ready or it is tapped */
+const born=Date.now(),lift=()=>$('splash').classList.add('off');$('splash').onclick=lift;
+const greet=()=>{const h=new Date().getHours(),t=byId(S.cur);$('sl').innerHTML=(h<4?'ليلة هادئة':h<12?'صباح الخير':'مساء الخير')+(t?`<b dir="auto">${esc(t.title)}${S.pos>1?' · '+fmt(S.pos):''}</b>`:'')};
+const gap=()=>{const p=innerHeight>innerWidth,g=alone&&p?Math.max(screen.width,screen.height)-innerHeight:0;document.documentElement.style.setProperty('--gap',(g>0&&g<=70?g:0)+'px')};gap();addEventListener('resize',gap);addEventListener('orientationchange',()=>setTimeout(gap,300));
 const spot={};
 function page(p,top){if(S.page!==p){spot[S.page]=scrollY;S.page=p;save()}document.body.dataset.p=p;document.querySelector('h1').textContent={play:'شريط',lib:'المكتبة',ai:'المساعد'}[p];
  for(const b of $('nav').querySelectorAll('button'))b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
@@ -775,7 +833,8 @@ const leave=()=>{if(S.cur){S.pos=at();save2()}if(heard)keepLog()};addEventListen
 (async()=>{idb=await openDb();try{T=await all('tracks');L=await all('lists');ST=(await get('audio','_stats'))?.d||{};if(!key)key=(await get('audio','_key'))?.k||'';const k=(await get('audio','_state'))?.s;if(k&&(k.t||0)>(S.t||0)){Object.assign(S,k);modes();optLabel();au.volume=S.vol;$('sort').value=S.sort}}catch{}
  if(!idb)say('المتصفح لا يسمح بالحفظ هنا، ستبقى الأغاني حتى إغلاق الصفحة');
  if(S.cur&&!byId(S.cur))S.cur=null;render();page(!T.length?'lib':S.cur?S.page==='lib'?'lib':'play':'lib',true);if(S.cur){let sq=null;try{sq=JSON.parse(localStorage.getItem('shareet-q'))}catch{}resetQueue(S.cur);try{const [a,b]=sq.map(x=>x.filter(byId));if(a.includes(S.cur)){queue=a;source=b;prep()}}catch{}
- const d=byId(S.cur).dur;await load(S.cur,false,d&&S.pos>d-2?0:S.pos)}
+ const d=byId(S.cur).dur;greet();await load(S.cur,false,d&&S.pos>d-2?0:S.pos)}else greet();
+ setTimeout(lift,Math.max(0,1300-(Date.now()-born)));
  if(idb)sweep();document.fonts?.ready.then(face)})();
 }
 </script>
