@@ -42,6 +42,7 @@ const BLOCKED = /not a bot|HTTP Error 429|IP address is blocked/i;
 
 function explain(stderr) {
   if (/ffmpeg.*(not found|not installed)|ffprobe and ffmpeg not found/i.test(stderr)) return 'برنامج ffmpeg غير مثبت على الجهاز.';
+  if (/audio codec|does not contain any stream|contains no audio/i.test(stderr)) return 'هذا الفيديو بلا صوت. اختر "فيديو" لتحميله.';
   if (/DRM/i.test(stderr)) return 'هذا الفيديو محمي بنظام DRM ولا يمكن تحميله.';
   if (BLOCKED.test(stderr)) {
     return PUBLIC
@@ -51,7 +52,7 @@ function explain(stderr) {
   if (/private|log ?in|sign in|cookies|members-only/i.test(stderr)) return 'هذا الفيديو خاص أو يتطلب تسجيل الدخول.';
   if (/Unsupported URL|no video/i.test(stderr)) return 'لم يُعثر على فيديو في هذا الرابط.';
   if (/unavailable|404|removed/i.test(stderr)) return 'الفيديو غير متاح أو تم حذفه.';
-  return 'تعذرت معالجة الرابط. جرّب تحديث yt-dlp ثم أعد المحاولة.';
+  return PUBLIC ? 'تعذر تحميل هذا الرابط. أعد المحاولة بعد قليل.' : 'تعذرت معالجة الرابط. جرّب تحديث yt-dlp ثم أعد المحاولة.';
 }
 
 // Arguments go in as an array (no shell), and "--" keeps the URL from being read as an option.
