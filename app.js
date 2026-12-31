@@ -133,9 +133,9 @@ let R = { v: 'today' }, F = { st: 'all', q: '', tab: 's', w: '' }, dl = null;
 const TABS = [['today', 'اليوم', '<path d="M4 20V7l8-4 8 4v13M9 20v-6h6v6"/>'], ['lib', 'المكتبة', '<path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/>'], ['quran', 'القرآن', '<path d="M12 7c-3-2-6-2-9-1v12c3-1 6-1 9 1 3-2 6-2 9-1V6c-3-1-6-1-9 1zM12 7v12"/>'], ['prog', 'التقدّم', '<path d="M4 20h16M6 16v-4M11 16V8M16 16V4"/>'], ['en', 'اللغات', '<path d="M4 18l5-12 5 12M6 14h6M20 11v7M20 14.500a3 3 0 1 0 0 1"/>']];
 function go(v, id) { R = { v, id }; render(); $('#main').scrollTop = 0; }
 function render() {
-  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today' }[R.v] || R.v;
-  $('#nav').innerHTML = TABS.map(t => `<button data-a="go" data-v="${t[0] === 'en' ? lg : t[0]}" ${cur === t[0] ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}</button>`).join('');
-  $('#main').innerHTML = V[R.v](); $('#ask').hidden = R.v === 'review' || ['fre', 'phl'].includes(R.v);
+  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today' }[R.v] || R.v;
+  $('#nav').innerHTML = TABS.map(t => `<button data-a="go" data-v="${t[0] === 'en' ? lg : t[0] === 'quran' && ui.qt === 'hz' ? 'hz' : t[0]}" ${cur === t[0] ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}</button>`).join('');
+  $('#main').innerHTML = V[R.v](); $('#ask').hidden = R.v === 'review' || ['fre', 'phl', 'hzq'].includes(R.v) || R.v === 'hz' && !!R.d;
 }
 let tt;
 function toast(msg, act, fn) {
@@ -157,8 +157,8 @@ const toDate = k => { const [y, m, d] = k.split('-').map(Number); return new Dat
 const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
 const wkOf = d => addD(d, -((d.getDay() + 1) % 7));
 const wkNo = d => Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 + 5) / 7);
-const active = d => !!d && !!(d.b || d.q || d.s >= 60 || d.w);
-const dayXp = d => Math.min(100, d.b || 0) * 5 + Math.floor((d.s || 0) / 60) + Math.min(100, d.w || 0) * 2 + (d.g ? 30 : 0);
+const active = d => !!d && !!(d.b || d.q || d.s >= 60 || d.w || d.h);
+const dayXp = d => (Math.min(100, d.b || 0) + Math.min(60, d.h || 0)) * 5 + Math.floor((d.s || 0) / 60) + Math.min(100, d.w || 0) * 2 + (d.g ? 30 : 0);
 const I = { book: '<path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v13"/>', fire: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z"/>', stack: '<path d="M4 17h16v3H4zM6 12h14v3H6zM4 7h13v3H4z"/>', star: '<path d="M12 3l2.700 5.600 6.100.800-4.500 4.300 1.100 6.100L12 16.900l-5.400 2.900 1.100-6.100L3.200 9.400l6.100-.800z"/>', word: '<path d="M4 18l5-12 5 12M6 14h6M17 9v9M14 12h6"/>', moon: '<path d="M19 14a8 8 0 1 1-8-10 6.500 6.500 0 0 0 8 10z"/>', clock: '<path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2"/>' };
 function game() {
   const s = { b: 0, q: 0, s: 0, w: 0, g: 0, best: 0, day: 0 }, W = new Map(), today = dayKey(), keys = [...D.days.keys()].filter(k => k <= today && active(D.days.get(k))).sort();
@@ -255,6 +255,7 @@ const V = {
       <div class="shelf">${spine(58, 226, '#14574f', 'القرآن الكريم', Math.round(q.done / 604 * 100), 'data-a="wird"')}${bs.map(b => spine(clamp(34 + (b.total || 200) / 14, 38, 74), clamp(150 + (b.total || 200) / 7, 158, 236), cloth(b.id), b.title, pct(b), `data-a="go" data-v="book" data-id="${esc(b.id)}"`)).join('')}<button class="spine add" style="width:76px;height:170px" data-a="add">أضف كتاباً</button></div></div>
       <div class="board"></div></div></div>
     <div class="wrap">${pushOffer()}<section><h2>هدف اليوم</h2>${goals.map(g => `<div class="goal"><b style="font-weight:500">${g[0]}</b><span class="mut">${g[1]} من ${g[2]}</span><div class="bar"><i style="width:${clamp(g[1] / (g[2] || 1) * 100, 0, 100)}%"></i></div></div>`).join('')}</section>
+    ${(l => l ? `<section class="empty"><h2>مراجعة الحفظ: بقي ${pagesAr(l)}</h2><button class="pri" data-a="hgo">ابدأ التسميع</button></section>` : '')(hzLeft().length)}
     ${due().length ? `<section class="empty"><h2>${due().length} من الكلمات تنتظر المراجعة</h2><button class="pri" data-a="go" data-v="review">ابدأ المراجعة</button></section>` : ''}
     ${due(frs()).length ? `<section class="empty"><h2>${wordsAr(due(frs()).length)} بالفرنسية للمراجعة</h2><button class="pri" data-a="frev">ابدأ المراجعة</button></section>` : ''}
     <section><h2 style="margin-bottom:8px">دقائق القراءة هذا الأسبوع</h2><div class="week">${wk.map((x, i) => `<div class="${i === 6 ? 'now' : ''}"><span>${mins[i]}</span><i style="height:${mins[i] / mx * 110}px"></i>${x.toLocaleDateString('ar', { weekday: 'short' }).replace('يوم ', '')}</div>`).join('')}</div></section></div>`;
@@ -283,7 +284,7 @@ const V = {
     const jz = i => { const a = Q ? Q.j[i] : i ? i * 20 + 2 : 1, z = i < 29 ? (Q ? Q.j[i + 1] : (i + 1) * 20 + 2) : 605; return clamp((q.done + 1 - a) / (z - a), 0, 1) * 100; };
     if (!Q) loadQ().then(() => R.v === 'quran' && $('#rd').hidden && render()).catch(() => { if ($('#ql')) $('#ql').textContent = 'تعذّر تحميل نص المصحف. تحقّق من الاتصال وأعد فتح القسم.'; });
     const f = F.sq || '';
-    return `<div class="hero big"><div><div class="in" style="padding-bottom:22px"><div class="row"><h1 class="sp">ورد القرآن</h1>${GEAR}</div><p class="mut">${q.k ? `ختمات مكتملة: ${q.k}. ` : ''}بهدفك اليومي الحالي تختم في ${plus(days).toLocaleDateString('ar-PS-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+    return `<div class="hero big"><div><div class="in" style="padding-bottom:22px"><div class="row"><h1 class="sp">ورد القرآن</h1>${GEAR}</div>${QT('quran')}<p class="mut">${q.k ? `ختمات مكتملة: ${q.k}. ` : ''}بهدفك اليومي الحالي تختم في ${plus(days).toLocaleDateString('ar-PS-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
       <div class="juz" role="img" aria-label="أنجزت ${q.done} صفحة من 604">${Array.from({ length: 30 }, (_, i) => `<i style="--p:${jz(i)}%"></i>`).join('')}</div>
       <div class="row"><div class="sp"><span class="num">${q.done}</span> <span class="mut">من 604 صفحات</span></div><button class="pri" data-a="wird">${q.done ? 'أكمل الورد' : 'ابدأ الختمة'}</button></div></div></div></div>
     <div class="wrap"><div class="chips"><button data-a="qtab" data-v="s" aria-pressed="${F.tab === 's'}">السور</button><button data-a="qtab" data-v="j" aria-pressed="${F.tab === 'j'}">الأجزاء</button><button data-a="dlg" data-v="qpage">الانتقال إلى صفحة</button></div>
@@ -921,7 +922,7 @@ const themeDark = () => { const t = document.documentElement.dataset.theme; retu
 function skin() { const n = ui.night ?? themeDark(); rd.className = n ? 'dark' : 'lite'; rd.style.setProperty('--fs', ui.fs); ls('raff-ui', ui); }
 function openRd(x, top, body, bot) {
   X = x; clock = { s: 0, en: x.en }; touched = Date.now(); skin(); rd.hidden = false;
-  rd.innerHTML = `<div class="top"><button data-a="close">إغلاق</button><b dir="auto">${esc(top)}</b><button data-a="dlg" data-v="opt">خيارات</button>${x.t === 'mus' ? '<button data-a="ask">اسأل</button>' : ''}</div><div class="pr" id="pr" dir="${x.en ? 'ltr' : 'rtl'}"><i></i></div><div class="pg" id="pg" tabindex="0">${body}</div><div class="bot" id="bot">${bot || ''}</div>`;
+  rd.innerHTML = `<div class="top"><button data-a="close">إغلاق</button><b dir="auto">${esc(top)}</b><button data-a="dlg" data-v="opt">خيارات</button>${x.t === 'mus' && !x.hz && !x.hl && !x.hs ? '<button data-a="ask">اسأل</button>' : ''}</div><div class="pr" id="pr" dir="${x.en ? 'ltr' : 'rtl'}"><i></i></div><div class="pg" id="pg" tabindex="0">${body}</div><div class="bot" id="bot">${bot || ''}</div>`;
 }
 const prog = p => { const i = $('#pr i'); if (i) i.style.width = clamp(p * 100, 0, 100) + '%'; };
 const ARR = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
@@ -930,7 +931,7 @@ const navB = (a, back, fwd, mid) => `<button class="sec ar" data-a="${a}" data-v
 addEventListener('pointerdown', e => { if (e.target.closest?.('[data-a=fk]')) e.preventDefault(); }); // the accent keys leave the phone's keyboard open
 addEventListener('mousedown', e => { if (e.target.closest?.('[data-a=fk]')) e.preventDefault(); });
 addEventListener('keydown', e => { if (e.target.id === 'cq' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); e.target.form.requestSubmit(); } });
-function closeRd() { $('#selbar').hidden = true; hush(); keepPos(true); punch(); X?.doc?.destroy?.(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
+function closeRd() { $('#selbar').hidden = true; hush(); qStop(); if (wake) awake(0); keepPos(true); punch(); X?.doc?.destroy?.(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
 async function openBook(id) {
   const b = one('books', id); if (!b) return;
   openRd({ t: b.kind, id, en: b.lang === 'en' }, b.title, '<p style="padding:30px;text-align:center">جارٍ فتح الكتاب…</p>');
@@ -1004,7 +1005,7 @@ const loadQ = () => qp ||= (async () => {
   return Q = JSON.parse(await new Blob(parts).text());
 })().catch(e => { qp = null; throw e; });
 async function openMus(p) {
-  loadTj().then(() => { if (X?.t === 'mus' && Q && $('.mus')) { const y = $('#pg').scrollTop; drawMus(); $('#pg').scrollTop = y; } }).catch(() => {});
+  loadTj().then(() => { if (X?.t === 'mus' && !X.hz && !X.hl && !X.hs && Q && $('.mus')) { const y = $('#pg').scrollTop; drawMus(); $('#pg').scrollTop = y; } }).catch(() => {});
   openRd({ t: 'mus', p }, 'المصحف', '<p id="ql" style="padding:30px;text-align:center">جارٍ تحميل المصحف…</p>');
   const me = X; try { await loadQ(); if (X === me) drawMus(); } catch { if (X === me) $('#pg').textContent = 'تعذّر تحميل نص المصحف. تحقّق من الاتصال ثم أعد المحاولة.'; }
 }
@@ -1023,6 +1024,8 @@ function tjH(k) {
   return `<div class="g tjs"><div class="row"><button type="button" class="sec" data-a="tj" data-k="${p?.k || ''}" ${p ? '' : 'disabled'} aria-label="الكلمة السابقة">السابقة</button><span class="sp mut" style="text-align:center">سورة ${esc(Q.s[o.s - 1][0])}، الآية ${o.a}</span><button type="button" class="sec" data-a="tj" data-k="${n?.k || ''}" ${n ? '' : 'disabled'} aria-label="الكلمة التالية">التالية</button></div><h2 class="tjw">${esc(o.raw)}</h2>${TJ.sheet({ ...o, prev: p && p.s === o.s ? p.raw : null, next: n ? (same || o.s === 8 ? n.raw : ayah(1, 1)[0]) : null, end: o.i === ayah(o.s, o.a).length - 1, muq: TJ.MUQAT.has(k), notes: (tjN.n[k] || []).map(x => tjN.t[x]) })}<button type="button" class="pri" data-a="x">إغلاق</button></div>`;
 }
 function drawMus() {
+  if ((X.hz || X.hl || X.hs) && !wake) awake(1);
+  if (X.hz) return drawHz(); if (X.hl) return drawHl(); if (X.hs) return drawHs();
   const pg = Q.p[X.p - 1], BS = Q.p[0][0][2], done = qst().done; let h = '', open = false;
   const wd = (s, n, t) => t.split(' ').map((w, i) => `<i data-a="tj" data-k="${s}:${n}:${i}"${tjN && ui.tjm !== false && tjN.n[`${s}:${n}:${i}`]?.some(x => !tjN.t[x][3]) ? ' class="al"' : ''}>${esc(w)}</i>`).join(' ');
   for (const [s, n, t] of pg) {
@@ -1037,6 +1040,7 @@ function drawMus() {
 }
 function turn(d) {
   if (!X) return;
+  if (X.hz || X.hl || X.hs) return;
   if (X.t === 'mus' && Q) { const p = X.p + d; if (p > 0 && p < 605) { X.p = p; drawMus(); } }
   else if (X.doc) { const p = X.p + d; if (p > 0 && p <= X.doc.numPages) { X.p = p; X.add = (X.add || 0) + (d > 0 ? 1 : -1); if (X.add < 0) X.add = 0; drawPdf(); soon(); } }
 }
@@ -1416,7 +1420,7 @@ document.addEventListener('click', e => {
   if (!X || !getSelection().isCollapsed) return;
   if (X.t === 'mus' && e.target.closest('.mus p') && !e.target.closest('[data-a]')) { // a tap between lines or words takes the nearest word
     let best = 30, hit = null; for (const w of document.querySelectorAll('.mus i')) for (const r of w.getClientRects()) { const d = Math.max(r.left - e.clientX, 0, e.clientX - r.right) + Math.max(r.top - e.clientY, 0, e.clientY - r.bottom); if (d < best) { best = d; hit = w; } }
-    if (hit) ACT.tj({ k: hit.dataset.k }); return;
+    if (hit) { const a = hit.dataset.a; if (a) ACT[a](hit.dataset, hit); } return;
   }
   if (X.tx && e.target.closest('.sheet')) { const w = tapPdf(e.clientX, e.clientY); if (w) openWord(w); return; }
   if (e.target.closest('.txt')) { const w = wordAt(e.clientX, e.clientY); if (w) return openWord(w); }
@@ -1437,6 +1441,199 @@ document.addEventListener('input', e => {
   if (i === 'libq') { F.q = v; const n = e.target.selectionStart; render(); const x = $('#libq'); x.focus(); x.setSelectionRange(n, n); }
 });
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => X?.doc && drawPdf(), 250); });
+
+/* ---------- Memorising the Quran ----------
+   One record per mushaf page: iv (days to the next recitation), due, last, lap, er (word -> mistakes), nw (step of a page
+   memorised lately), a (the ayahs known, when it is not the whole page). The day's list is made once and kept. */
+const hz = () => ({ pg: {}, cyc: 30, avg: 120, ...(D.state.get('hifz') || {}) }), saveHz = o => save('state', 'hifz', { ...hz(), ...o }), hzN = () => Object.keys(hz().pg).length;
+const setPg = (p, r) => { const g = { ...hz().pg }; if (r) g[p] = r; else delete g[p]; saveHz({ pg: g }); };
+const gap = (a, b = dayKey()) => Math.round((toDate(b) - toDate(a)) / 864e5), hzLv = (r, c = hz().cyc) => r.nw !== undefined ? 0 : r.iv / c >= .6 ? 3 : r.iv / c >= .2 ? 2 : 1;
+const LVN = ['حفظ جديد', 'ضعيفة', 'جيدة', 'متقنة'], GRN = ['نسيتها', 'ضعيفة', 'جيدة', 'متقنة'];
+const QT = v => `<div class="lng" role="group" aria-label="القسم">${[['quran', 'التلاوة'], ['hz', 'الحفظ']].map(([k, n]) => `<button data-a="qt" data-v="${k}" aria-pressed="${k === v}">${n}</button>`).join('')}</div>`;
+let PA = null; const pageOfA = k => (PA ||= new Map(Q.p.flatMap((l, i) => l.map(x => [`${x[0]}:${x[1]}`, i + 1])))).get(k);
+const sName = s => Q.s[s - 1][0], pgName = p => sName(Q.p[p - 1][0][0]), known = p => { const r = hz().pg[p], l = Q.p[p - 1]; return r?.a ? l.filter(x => r.a.includes(`${x[0]}:${x[1]}`)) : l; };
+function hzNext(r, g, cyc) { // the next interval in days after a recitation graded 0 forgot, 1 weak, 2 good, 3 perfect
+  if (r.nw !== undefined) { const S = [1, 1, 2, 4, 7, 14], n = g === 3 ? r.nw + 1 : g === 2 ? r.nw : Math.max(0, r.nw - 2); return n >= S.length ? { iv: Math.min(cyc, 21) } : { iv: Math.min(cyc, S[n]), nw: n }; }
+  const el = r.last ? Math.max(0, gap(r.last)) : r.iv; let iv;
+  if (g === 3) iv = el < r.iv ? Math.max(r.iv, el * 2.1) : Math.max(r.iv + 2, Math.min(el, r.iv * 1.5) * 2.1);
+  else if (g === 2) iv = r.iv < 5 ? r.iv + 1 : r.iv * .7; else iv = g ? Math.min(5, r.iv * .25) : 1;
+  return { iv: clamp(Math.round(iv), 1, cyc) };
+}
+function hzGrade(p, g, bad = []) {
+  const h = hz(), { nw, ...r } = h.pg[p], n = hzNext(h.pg[p], g, h.cyc), er = { ...r.er }; bad.forEach(k => er[k] = Math.min(9, (er[k] || 0) + 1));
+  const day = hzDay(), dn = day.dn.includes(p) ? day.dn : [...day.dn, p]; if (dn !== day.dn) log('h', 1);
+  saveHz({ pg: { ...h.pg, [p]: { ...r, ...n, er: Object.fromEntries(Object.entries(er).slice(-40)), last: dayKey(), due: dayKey(plus(n.iv)), lap: (r.lap || 0) + (g ? 0 : 1) } }, day: { ...day, dn } });
+}
+function hzDay() { // today's list: pages memorised lately, then the pages most at risk, up to a fair share of the cycle
+  const h = hz(), k = dayKey(); if (h.day?.d === k && h.day.c === h.cyc) return h.day;
+  const all = Object.entries(h.pg).map(([p, r]) => ({ p: +p, ...r })), dn = h.day?.d === k ? h.day.dn : [], due = all.filter(r => r.due <= k && !dn.includes(r.p)), q = Math.ceil(all.length / h.cyc), cap = Math.max(Math.ceil(q * 1.5), q + 2);
+  const near = due.filter(r => r.nw !== undefined), risk = r => (gap(r.due) + 1) / r.iv + (hzLv(r, h.cyc) === 1 ? .5 : 0), far = due.filter(r => r.nw === undefined).sort((a, b) => risk(b) - risk(a) || a.p - b.p).slice(0, Math.max(0, cap - near.length));
+  const day = { d: k, c: h.cyc, l: [...near, ...far].map(r => r.p).concat(dn).sort((a, b) => a - b), dn, late: due.length - near.length - far.length }; saveHz({ day }); return day;
+}
+const hzLeft = () => { if (!hzN()) return []; const d = hzDay(), g = hz().pg; return d.l.filter(p => !d.dn.includes(p) && g[p]); };
+const hzMin = n => Math.max(1, Math.round(n * hz().avg / 60)), minAr = n => n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? `${n} دقائق` : `${n} دقيقة`;
+const runs = l => l.reduce((o, p) => { const r = o[o.length - 1]; if (r && r[r.length - 1] === p - 1) r.push(p); else o.push([p]); return o; }, []);
+const runT = r => { const a = pgName(r[0]), z = pgName(r[r.length - 1]); return a === z ? a : `${a} إلى ${z}`; }, runP = r => r.length > 1 ? `الصفحات ${r[0]} إلى ${r[r.length - 1]}` : `الصفحة ${r[0]}`;
+// ---- recitation by the ayah
+const RECI = [['Husary_64kbps', 'الحصري'], ['Husary_Muallim_128kbps', 'الحصري المعلّم'], ['Minshawy_Murattal_128kbps', 'المنشاوي'], ['Ayman_Sowaid_64kbps', 'أيمن سويد'], ['Alafasy_64kbps', 'العفاسي']];
+let qa = null; const qStop = () => { if (qa) { qa.onended = qa.onerror = null; qa.pause(); qa = null; } document.querySelectorAll('[data-a=hplay].on').forEach(b => b.classList.remove('on')); };
+function qPlay(k, times = 1, b) {
+  if (b?.classList.contains('on')) return qStop(); qStop(); const [s, a] = k.split(':'), pad = x => String(x).padStart(3, '0'), me = qa = new Audio(`https://everyayah.com/data/${ui.reci || RECI[0][0]}/${pad(s)}${pad(a)}.mp3`); let n = 1, bad = 0; b?.classList.add('on');
+  const fail = () => { if (qa === me && !bad) { bad = 1; qStop(); toast('تعذّر تشغيل التلاوة. تحقّق من الاتصال بالإنترنت.'); } };
+  me.onended = () => { if (n++ < times) { me.currentTime = 0; me.play().catch(fail); } else qStop(); }; me.onerror = fail; me.play().catch(e => { if (e.name !== 'AbortError') fail(); });
+}
+// ---- similar ayahs, found by comparing the text itself: the same five words with a different continuation
+const loose = w => w.replace(/[ٱآأإاىٰ]/g, '').replace(/[^\u0621-\u064a]/g, '').replace(/[ؤئء]/g, 'ء'); let SIM = null;
+function simIdx() {
+  if (SIM) return SIM; const m = new Map(), out = [], at = new Map();
+  for (const l of Q.p) for (const [s, a, t] of l) { const w = t.split(' ').filter(x => x !== '\u06de'), n = w.map(loose); for (let i = 5; i < n.length; i++) { const k = n.slice(i - 5, i).join(' '); if (!m.has(k)) m.set(k, []); m.get(k).push({ s, a, i, w, n }); } }
+  for (const g of m.values()) { if (g.length < 2 || g.length > 6) continue; const seen = new Map(); g.forEach(x => { const c = x.n[x.i]; if (c && !seen.has(c)) seen.set(c, x); }); const u = [...seen.values()]; if (u.length < 2 || u.length > 4 || new Set(u.map(x => x.s + ':' + x.a)).size < u.length) continue; const id = out.push(g.filter(x => x.n[x.i])) - 1; g.forEach(x => { const k = `${x.s}:${x.a}`; at.set(k, [...(at.get(k) || []), id]); }); }
+  return SIM = { g: out, at };
+}
+const simT = x => `${x.i > 7 ? '… ' : ''}${x.w.slice(Math.max(0, x.i - 7), x.i).map(esc).join(' ')} <b>${x.w.slice(x.i, x.i + 3).map(esc).join(' ')}</b>${x.i + 3 < x.w.length ? ' …' : ''}`, simL = x => `${esc(sName(x.s))}، الآية ${x.a}`;
+function simFor(ks) { const S = simIdx(), seen = new Set(), o = []; for (const k of ks) for (const id of S.at.get(k) || []) { if (seen.has(id)) continue; seen.add(id); const g = S.g[id], me = g.find(x => `${x.s}:${x.a}` === k), ot = me && g.filter(x => x.n[x.i] !== me.n[me.i]); if (ot?.length) o.push([me, ...ot.slice(0, 2)]); } return o; }
+// ---- the recitation screen: words stay hidden until the reader has said them
+const sess = () => X?.hz, wEl = i => $(`#pg [data-a=hw][data-i="${i}"]`);
+async function openHz(o) { try { await loadQ(); } catch { return toast('تعذّر تحميل نص المصحف. تحقّق من الاتصال ثم أعد المحاولة.'); } openRd({ t: 'mus', p: o.q[0].p, hz: { i: 0, res: [], ...o } }, '', ''); hzPage(); }
+function hzPage() { const s = sess(), q = s.q[s.i]; X.p = q.p; Object.assign(s, { sh: 0, hint: new Set(), bad: new Set(), t0: Date.now(), l: q.l || known(q.p) }); s.w = s.l.flatMap(([a, b, t]) => t.split(' ').map((w, i) => ({ k: `${a}:${b}:${i}`, w, end: 0, ay: `${a}:${b}` }))); s.w.forEach((w, i) => w.end = !s.w[i + 1] || s.w[i + 1].ay !== w.ay); drawMus(); }
+function drawHz() {
+  const s = sess(), q = s.q[s.i], [a0, b0] = s.l[0], BS = Q.p[0][0][2], er = hz().pg[q.p]?.er || {}; let h = '', n = 0;
+  const pv = b0 > 1 && ayah(a0, b0 - 1);
+  s.l.forEach(([a, b, t], j) => { const pr = s.l[j - 1]; if (b === 1) h += `${j ? '</p>' : ''}<h2>سورة ${esc(sName(a))}</h2>${a !== 1 && a !== 9 ? `<p class="bs">${esc(BS)}</p>` : ''}<p>`; else if (!j) h += '<p>'; else if (pr[0] !== a || pr[1] !== b - 1) h += '</p><p>';
+    h += `${t.split(' ').map((w, i) => `<i data-a="hw" data-i="${n++}" class="hd${er[`${a}:${b}:${i}`] ? ' was' : ''}">${esc(w)}</i>`).join(' ')}\u00a0<span data-a="hplay" data-k="${a}:${b}">\u06dd${east(b)}</span> `; });
+  rd.querySelector('.top b').textContent = s.les ? 'تسميع الحفظ الجديد' : `${pgName(q.p)}، الصفحة ${q.p}`;
+  $('#pg').innerHTML = `${pv ? `<p class="hzc"><small>سمّع ما بعد قوله تعالى</small>${esc(pv.slice(-6).join(' '))}</p>` : `<p class="hzc"><small>سمّع من أول ${b0 === 1 ? 'السورة' : 'الموضع'}</small></p>`}<div class="mus hzm">${h}</p></div><div id="hzx"></div>`; $('#pg').scrollTop = 0; hzPaint();
+}
+function hzPaint() {
+  const s = sess(), n = s.w.length, fin = s.sh >= n; s.w.forEach((w, i) => { const e = wEl(i); e.classList.toggle('hd', i >= s.sh); e.classList.toggle('hint', i < s.sh && s.hint.has(i)); e.classList.toggle('bad', s.bad.has(i)); });
+  prog((s.i + s.sh / n) / s.q.length);
+  if (!fin) { $('#bot').innerHTML = `<button class="sec" data-a="hhint">تلميح بكلمة</button><button class="pri" data-a="hay">اكشف الآية</button><button class="sec" data-a="hall">${s.les ? 'الكل' : 'الصفحة كلها'}</button>`; return; }
+  const b = s.bad.size, t = s.hint.size, g = s.g = b === 0 && t <= 1 ? 3 : b + t <= 2 ? 2 : b + t <= 5 ? 1 : 0, r = hz().pg[s.q[s.i].p], cyc = hz().cyc;
+  $('#bot').innerHTML = `<div class="hzg"><p>${b || t ? `${b ? `أخطاء: ${b}` : ''}${b && t ? '، ' : ''}${t ? `تلميحات: ${t}` : ''}. ` : ''}المس الكلمات التي أخطأت فيها${s.les ? '' : '، ثم قيّم الصفحة'}</p>${s.les ? `<button class="pri" data-a="hg" data-v="${g}">${g > 1 ? 'أتقنتها، احفظ التقدّم' : 'أعد التسميع'}</button>` : `<div class="grade">${GRN.map((x, i) => `<button class="${i === g ? 'pri' : ''}" data-a="hg" data-v="${i}"><b>${x}</b>${s.q[s.i].re ? '' : `<small>${daysAr(hzNext(r, i, cyc).iv)}</small>`}</button>`).join('')}</div>`}</div>`;
+  if (!s.x && !s.les) { s.x = 1; setTimeout(() => { const e = $('#hzx'); if (!e || sess() !== s || !s.x) return; const o = simFor(s.l.map(x => `${x[0]}:${x[1]}`)).slice(0, 4); if (o.length) e.innerHTML = `<details class="sim"><summary>آيات تتشابه مع هذه الصفحة: ${o.length}</summary>${o.map(g => `<div>${g.map(x => `<p><small>${simL(x)}</small>${simT(x)}</p>`).join('')}</div>`).join('')}</details>`; }, 30); }
+}
+function hzShow(to) { const s = sess(); s.sh = Math.min(s.w.length, to); hzPaint(); const e = wEl(Math.min(s.sh, s.w.length - 1)), r = e.getBoundingClientRect(), b = $('#pg').getBoundingClientRect(); if (r.bottom > b.bottom - 90) $('#pg').scrollBy({ top: r.top - b.top - b.height * .35, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+function hzDone(g) {
+  const s = sess(), q = s.q[s.i], bad = [...s.bad].map(i => s.w[i].k); s.x = 0;
+  if (s.les) { if (g < 2) { toast('اقرأ الموضع ناظراً مرة، ثم سمّعه من جديد'); s.sh = 0; s.again = 1; hzPage(); return; } return lesSave(bad); }
+  if (!q.re) { const t = clamp((Date.now() - s.t0) / 1000, 15, 600), h = hz(); hzGrade(q.p, g, bad); if (s.w.length > 60) saveHz({ avg: Math.round(h.avg * .85 + t * .15) }); s.res.push({ p: q.p, g, b: bad.length }); }
+  if (g < 2 && (q.re || 0) < 2) s.q.push({ p: q.p, re: (q.re || 0) + 1 }); // recited again before the session ends, until it is right
+  s.i++; if (s.i < s.q.length) return hzPage(); const res = s.res; closeHz(); R = { v: 'hzs', res }; render(); $('#main').scrollTop = 0;
+}
+const closeHz = () => { qStop(); closeRd(); };
+// The phone must not dim while a page is recited without touching it.
+let wake = null; const awake = async on => { try { if (on) { $('#toast').hidden = true; wake ||= await navigator.wakeLock?.request('screen'); wake?.addEventListener('release', () => wake = null); } else { await wake?.release(); wake = null; } } catch { wake = null; } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (X?.hz || X?.hl || X?.hs)) awake(1); });
+// ---- a new portion: read, recite half hidden, recite hidden, then join it to what came before
+const LES = [35, 70, 140];
+function ayNext([s, a], dir) { if (a < Q.s[s - 1][2]) return [s, a + 1]; s += dir; return s < 1 || s > 114 ? null : [s, 1]; }
+const isKn = ([s, a]) => { const k = `${s}:${a}`, r = hz().pg[pageOfA(k)]; return !!r && (!r.a || r.a.includes(k)); };
+function lesNext() { // the ayahs of the next lesson, inside one page
+  const n = hz().nx; if (!n) return null; let at = [n.s, n.a], c = 0; while (at && isKn(at) && c++ < 6300) at = ayNext(at, n.dir); if (!at) return null;
+  const p = pageOfA(at.join(':')), pg = Q.p[p - 1], i = pg.findIndex(x => x[0] === at[0] && x[1] === at[1]), o = []; let w = 0; const wc1 = x => x[2].split(' ').length;
+  for (const x of pg.slice(i)) { if (o.length && (x[0] !== o[0][0] || isKn([x[0], x[1]]) || w + wc1(x) / 2 > LES[n.z])) break; o.push(x); w += wc1(x); } return { p, l: o };
+}
+function chunks(l) { const o = []; for (const [s, a, t] of l) { const w = t.split(' '); let f = 0; for (let i = 0; i < w.length; i++) { const n = i - f + 1, left = w.length - i - 1; if (left === 0 || left >= 4 && (n >= 6 && /[\u06d6\u06d7\u06d8\u06da]$/.test(w[i]) && w.length > 16 || n >= 22)) { o.push({ s, a, w: w.slice(f, i + 1), part: w.length > i - f + 1 }); f = i + 1; } } } return o; }
+async function openLes() {
+  try { await loadQ(); } catch { return toast('تعذّر تحميل نص المصحف. تحقّق من الاتصال ثم أعد المحاولة.'); } const n = lesNext(); if (!n) return show('hnew'); const k = `${n.l[0][0]}:${n.l[0][1]}:${n.l.length}`, sv = hz().les, c = chunks(n.l);
+  openRd({ t: 'mus', p: n.p, hl: { ...n, k, c, i: sv?.k === k ? Math.min(sv.i, c.length - 1) : 0, st: 0, rv: 0 } }, 'حفظ جديد', ''); drawMus();
+}
+function drawHl() {
+  const h = X.hl, c = h.c[h.i], T = ['اقرأ وافهم', 'سمّعها ونصفها ظاهر', 'سمّعها غيباً', 'اربطها بما قبلها'][h.st], D1 = ['اقرأها ناظراً ثلاث مرات بتمهّل، ثم أخفِها.', 'سمّعها بصوت مسموع، ثم اكشفها وتحقّق.', 'سمّعها كاملة من حفظك، ثم اكشفها وتحقّق.', 'سمّع من أول الدرس إلى هنا دون توقف.'][h.st], l = h.st === 3 ? h.c.slice(0, h.i + 1) : [c]; let n = 0;
+  const wd = (w, hd) => `<i class="${hd ? h.rv ? 'seen' : 'hd' : ''}">${esc(w)}</i>`;
+  rd.querySelector('.top b').textContent = `${sName(c.s)}، الآية ${c.a}`; prog((h.i + h.st / 4) / h.c.length);
+  $('#pg').innerHTML = `<div class="hlh"><span class="mut">المقطع ${h.i + 1} من ${h.c.length}</span><h2>${T}</h2><p>${D1}</p></div><div class="mus hzm"><p>${l.map(x => x.w.map((w, i) => wd(w, h.st > 1 || h.st === 1 && (n++, i % 2))).join(' ') + (x.part && x !== h.c[h.c.length - 1] && h.c[h.c.indexOf(x) + 1]?.a === x.a ? ' ' : `\u00a0<span data-a="hplay" data-k="${x.s}:${x.a}">\u06dd${east(x.a)}</span> `)).join('')}</p></div>
+  <div class="row" style="justify-content:center">${h.st ? '' : `<button class="sec" data-a="hplay" data-k="${c.s}:${c.a}" data-n="3">${c.part ? 'استمع إلى الآية ثلاثاً' : 'استمع ثلاثاً'}</button><a class="btn sec" href="https://quran.com/ar/${c.s}:${c.a}/tafsirs/ar-tafsir-muyassar" target="_blank" rel="noopener">التفسير الميسّر</a>`}</div>`; $('#pg').scrollTop = 0;
+  $('#bot').innerHTML = !h.st ? '<button class="pri" data-a="hlk" data-v="1">أخفِ بعض الكلمات</button>' : h.rv ? '<button class="sec" data-a="hlk" data-v="0">أخطأت</button><button class="pri" data-a="hlk" data-v="1">صحيحة</button>' : '<button class="pri" data-a="hlr">اكشف لأتحقّق</button>';
+}
+function lesStep(ok) {
+  const h = X.hl; qStop(); h.rv = 0; if (!ok) h.st = h.st === 3 ? 2 : h.st - 1; else if (h.st < 2 || h.st === 2 && h.i) h.st++; else { h.i++; h.st = 0; }
+  if (h.i < h.c.length) { if (hz().les?.k !== h.k || hz().les.i !== h.i) saveHz({ les: { k: h.k, i: h.i } }); return drawMus(); }
+  const l = h.l, p = h.p; X.hl = null; X.hz = { i: 0, res: [], les: 1, q: [{ p, l }] }; hzPage(); toast('بقي تسميع الدرس كله مرة واحدة');
+}
+function lesSave(bad) {
+  const { p, l } = sess().q[0], r = hz().pg[p], all = Q.p[p - 1], a = [...new Set([...(r?.a || []), ...l.map(x => `${x[0]}:${x[1]}`)])], er = { ...(r?.er || {}) }; bad.forEach(k => er[k] = (er[k] || 0) + 1);
+  const g = { ...hz().pg, [p]: { iv: 1, nw: 0, due: dayKey(plus(1)), last: dayKey(), lap: 0, er, ...(a.length < all.length && { a }) } }; saveHz({ pg: g, les: null }); log('h', 1); closeHz(); R = { v: 'hzs', les: l, res: [] }; render(); $('#main').scrollTop = 0;
+}
+// ---- places of repeated mistakes
+const spots = () => { const o = new Map(); Object.values(hz().pg).forEach(r => Object.entries(r.er || {}).forEach(([k, n]) => { const y = k.split(':').slice(0, 2).join(':'); o.set(y, (o.get(y) || 0) + n); })); return [...o].sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+async function openSpots() { try { await loadQ(); } catch { return; } const l = spots().slice(0, 12); if (!l.length) return; openRd({ t: 'mus', p: pageOfA(l[0]), hs: { l, i: 0, rv: 0, ok: 0 } }, 'مواضع التعثّر', ''); drawMus(); }
+function drawHs() {
+  const h = X.hs, [s, a] = h.l[h.i].split(':').map(Number), w = ayah(s, a), er = hz().pg[pageOfA(`${s}:${a}`)]?.er || {}, pv = a > 1 && ayah(s, a - 1); prog(h.i / h.l.length); rd.querySelector('.top b').textContent = `${sName(s)}، الآية ${a}`;
+  $('#pg').innerHTML = `<p class="hzc"><small>${pv ? 'سمّع الآية التي بعد' : 'سمّع أول السورة'}</small>${pv ? esc(pv.slice(-10).join(' ')) : ''}</p><div class="mus hzm"><p>${w.map((x, i) => `<i class="${h.rv ? er[`${s}:${a}:${i}`] ? 'bad' : '' : 'hd'}">${esc(x)}</i>`).join(' ')}\u00a0<span data-a="hplay" data-k="${s}:${a}">\u06dd${east(a)}</span></p></div>`;
+  $('#bot').innerHTML = h.rv ? '<button class="sec" data-a="hsk" data-v="0">أخطأت</button><button class="pri" data-a="hsk" data-v="1">صحيحة</button>' : '<button class="pri" data-a="hsr">اكشف لأتحقّق</button>';
+}
+// ---- telling similar ayahs apart
+function simQuiz() {
+  const S = simIdx(), g = hz().pg, mt = hz().mt || {}, kn = x => { const k = `${x.s}:${x.a}`, r = g[pageOfA(k)]; return r && (!r.a || r.a.includes(k)); }, o = [];
+  for (const id of S.g.keys()) { const l = S.g[id].filter(kn), u = [...new Map(l.map(x => [x.n[x.i], x])).values()]; if (u.length > 1 && new Set(u.map(x => x.w.slice(x.i, x.i + 3).join(' '))).size === u.length) o.push({ id, u, r: Math.random() + (mt[id] || 0) }); }
+  return o.sort((a, b) => b.r - a.r).slice(0, 8).map(q => ({ id: q.id, me: shuf(q.u)[0], o: shuf(q.u) }));
+}
+Object.assign(V, {
+  hz() {
+    const head = (x, b = '') => `<div class="hero big"><div><div class="in" style="padding-bottom:22px"><div class="row"><h1 class="sp">حفظ القرآن</h1>${GEAR}</div>${QT('hz')}${x}</div></div></div>${b}`;
+    if (!Q) { loadQ().then(() => R.v === 'hz' && rd.hidden && render()).catch(() => { if ($('#ql')) $('#ql').textContent = 'تعذّر تحميل نص المصحف. تحقّق من الاتصال وأعد فتح القسم.'; }); return head('<p id="ql">جارٍ تحميل المصحف…</p>'); }
+    const h = hz(), N = hzN(); if (!N && !h.nx) return head(`<p style="margin-top:10px">حدّد ما تحفظه الآن، ويوزّع التطبيق مراجعته على أيامك، ثم يضيف الحفظ الجديد بالتدريج.</p>`, V.hzset());
+    const d = hzDay(), left = hzLeft(), n = d.l.filter(p => h.pg[p]).length, nx = h.nx && lesNext(), sp = spots().length, cn = [0, 0, 0, 0]; Object.values(h.pg).forEach(r => cn[hzLv(r, h.cyc)]++); const weak = N && cn[1] / N > .25, doneN = h.les === null && h.pg && Object.values(h.pg).some(r => r.nw === 0 && r.last === dayKey());
+    return head(`<div class="hzt"><p class="num">${left.length ? left.length : n ? 'تمّت' : '0'}</p><div class="sp"><p>${left.length ? `${left.length > 1 && left.length < 11 ? 'صفحات' : 'صفحة'} لمراجعة اليوم` : n ? 'مراجعة اليوم' : 'لا مراجعة مستحقة اليوم'}</p><p class="mut">${left.length ? `نحو ${minAr(hzMin(left.length))}` : n ? `سمّعت ${pagesAr(d.dn.length)}، بارك الله لك` : 'يمكنك أن تبدأ بالحفظ الجديد'}</p></div>${left.length ? `<button class="pri" data-a="hgo">${d.dn.length ? 'تابع التسميع' : 'ابدأ التسميع'}</button>` : ''}</div>`,
+    `<div class="wrap">${left.length ? `<section><div class="sec-h"><h2 class="sp">مراجعة اليوم</h2></div>${d.late > 0 ? `<p class="mut">لديك ${pagesAr(d.late)} متأخرة أيضاً. وُزّعت على الأيام القادمة، والأضعف أولاً.</p>` : ''}${runs(left).map(r => `<div class="wr"><button class="li" data-a="hgo" data-l="${r.join()}"><div><b>${esc(runT(r))}</b><span class="mut">${runP(r)}${r.length > 1 ? `، ${pagesAr(r.length)}` : ''}</span></div></button><button class="sec" data-a="hout" data-l="${r.join()}">سمّعتها</button></div>`).join('')}<p class="mut" style="margin-top:8px">«سمّعتها» لما قرأته غيباً في الصلاة أو على شيخ.</p></section>` : ''}
+    <section class="empty card" style="padding:22px 18px"><h2>الحفظ الجديد</h2>${nx ? `<p>${esc(sName(nx.l[0][0]))}، ${nx.l.length > 1 ? `الآيات ${nx.l[0][1]} إلى ${nx.l[nx.l.length - 1][1]}` : `الآية ${nx.l[0][1]}`}</p>${doneN ? '<p class="mut">أتممت درساً اليوم. راجعه قبل النوم، والأفضل ترك التالي لغد.</p>' : weak ? '<p class="mut">أكثر من ربع محفوظك ضعيف. الأولى تثبيته قبل الجديد.</p>' : ''}<div class="row" style="justify-content:center"><button class="${doneN || weak ? 'sm' : 'pri'}" data-a="hles">${h.les ? 'تابع الدرس' : 'ابدأ الدرس'}</button><button class="sm" data-a="dlg" data-v="hnew">غيّر الموضع</button></div>` : `<p class="mut">${h.nx ? 'لا آيات متبقية في هذا الاتجاه.' : 'درس قصير كل يوم: قراءة، ثم تسميع متدرّج، ثم ربط.'}</p><button class="pri" data-a="dlg" data-v="hnew">اختر من أين تبدأ</button>`}</section>
+    <section><h2 style="margin-bottom:4px">تدريبات</h2><button class="li" data-a="hspot" ${sp ? '' : 'disabled'}><div><b>مواضع التعثّر</b><span class="mut">${sp ? 'الآيات التي أخطأت فيها في التسميع' : 'تُجمع هنا الآيات التي تخطئ فيها'}</span></div><span class="mut">${sp || ''}</span></button><button class="li" data-a="hsim" ${N ? '' : 'disabled'}><div><b>تمييز المتشابهات</b><span class="mut">أيّ تكملة لهذه السورة؟ من محفوظك فقط</span></div></button></section>
+    <section><div class="sec-h"><h2 class="sp">خريطة حفظك</h2><button class="sec" data-a="go" data-v="hzm">افتح وعدّل</button></div><p>${pagesAr(N)}، أي نحو ${num(Math.round(N / 20.13 * 10) / 10)} جزء.</p>${hzLeg(cn)}<div class="hzmap mini" aria-hidden="true">${Array.from({ length: 604 }, (_, i) => `<i class="${h.pg[i + 1] ? 'l' + hzLv(h.pg[i + 1], h.cyc) : ''}"></i>`).join('')}</div></section>
+    <section><button class="li" data-a="dlg" data-v="hplan" style="border-top:1px solid var(--line)"><div><b>إعدادات الخطة</b><span class="mut">تراجع محفوظك كله كل ${h.cyc} يوماً تقريباً</span></div></button><button class="li" data-a="dlg" data-v="hwhy"><div><b>على ماذا بُنيت الخطة؟</b><span class="mut">طريقة الحفّاظ وما وصلت إليه الأبحاث</span></div></button></section></div>`);
+  },
+  hzset() {
+    $('#ask').hidden = true; const d = R.d ||= {}, st = l => { const v = new Set(l.map(p => d[p] || 0)); return v.size > 1 ? -1 : [...v][0]; }, nm = { '-1': 'جزئي', 0: '', 1: 'يحتاج تثبيتاً', 2: 'متقن' }, n = Object.values(d).filter(Boolean).length, tab = R.tab || 'j';
+    if (R.st === 2) return `<div class="wrap"><section class="g" style="display:grid;gap:12px"><h2>كل كم يوم تراجع محفوظك كاملاً؟</h2><p class="mut">الصفحة المتقنة تعود بعد هذه المدة، والضعيفة قبلها.</p>${hzCyc(n, R.c ||= n > 300 ? 30 : n > 120 ? 20 : 10)}<div class="row"><button class="pri" data-a="hsv">ابدأ الخطة</button><button class="sec" data-a="hst" data-v="1">رجوع</button></div></section></div>`;
+    return `<div class="wrap"><section><h2>ماذا تحفظ؟</h2><p class="mut" style="margin:6px 0 12px">المس مرة لما تتقنه، ومرتين لما يحتاج إلى تثبيت، وثلاثاً للإلغاء. ويمكنك تعديل كل صفحة لاحقاً.</p><div class="chips"><button data-a="htab" data-v="j" aria-pressed="${tab === 'j'}">الأجزاء</button><button data-a="htab" data-v="s" aria-pressed="${tab === 's'}">السور</button></div>
+    ${tab === 'j' ? `<div class="hzj">${Q.j.map((_, i) => { const v = st(juzP(i)); return `<button class="s${v}" data-a="hset" data-v="j${i}" aria-label="الجزء ${i + 1}${v ? '، ' + nm[v] : ''}"><b>${i + 1}</b><small>${nm[v]}</small></button>`; }).join('')}</div>` : Q.s.map((s, i) => { const v = st(surP(i + 1)); return `<button class="li" data-a="hset" data-v="s${i + 1}"><div><b>${i + 1}. ${esc(s[0])}</b></div><span class="${v > 0 ? '' : 'mut'}" style="flex:none">${nm[v]}</span></button>`; }).join('')}</section>
+    <div class="hzb"><span class="sp">${n ? pagesAr(n) : 'لم تحدّد شيئاً بعد'}</span>${n ? '<button class="pri" data-a="hst" data-v="2">التالي</button>' : '<button data-a="dlg" data-v="hnew" style="text-decoration:underline">لا أحفظ شيئاً بعد</button>'}</div></div>`;
+  },
+  hzm() {
+    const h = hz(), cn = [0, 0, 0, 0]; Object.values(h.pg).forEach(r => cn[hzLv(r, h.cyc)]++);
+    return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="hz">رجوع</button><h1 class="sp" style="font-size:26px">خريطة الحفظ</h1></div>${hzLeg(cn)}<p class="mut">المس جزءاً لترى صفحاته أو تعدّل حالتها.</p><div>${Q.j.map((_, i) => { const l = juzP(i), n = l.filter(p => h.pg[p]).length; return `<button class="li hzr" data-a="hjz" data-i="${i}"><b>${i + 1}</b><span class="hzmap" aria-hidden="true">${l.map(p => `<i class="${h.pg[p] ? 'l' + hzLv(h.pg[p], h.cyc) : ''}"></i>`).join('')}</span><span class="mut">${n} من ${l.length}</span></button>`; }).join('')}</div></div>`;
+  },
+  hzs() {
+    if (R.les) { const l = R.les; return `<div class="wrap"><section class="empty card"><h2>حُفظ الدرس</h2><p>${esc(sName(l[0][0]))}، ${l.length > 1 ? `الآيات ${l[0][1]} إلى ${l[l.length - 1][1]}` : `الآية ${l[0][1]}`}</p><p>سمّعه مرة قبل النوم، واقرأ به في صلاتك. وسيظهر في مراجعة الغد.</p><button class="pri" data-a="go" data-v="hz">تمّ</button></section></div>`; }
+    const r = R.res, bad = r.filter(x => x.g < 2), e = r.reduce((a, x) => a + x.b, 0), left = hzLeft().length;
+    return `<div class="wrap"><h1>انتهت الجلسة</h1><section class="facts"><div><b>${r.length}</b><span class="mut">صفحات سمّعتها</span></div><div><b>${r.filter(x => x.g === 3).length}</b><span class="mut">متقنة</span></div><div><b>${e}</b><span class="mut">أخطاء</span></div></section>${bad.length ? `<section><h2>ستعود إليك قريباً</h2>${bad.map(x => `<div class="li" style="cursor:default"><div><b>${esc(pgName(x.p))}</b><span class="mut">الصفحة ${x.p}</span></div><span class="mut">${daysAr(hz().pg[x.p].iv)}</span></div>`).join('')}</section>` : ''}<div class="row">${left ? `<button class="pri" data-a="hgo">تابع ${pagesAr(left)}</button>` : ''}${e ? '<button class="sec" data-a="hspot">درّب مواضع التعثّر</button>' : ''}<button class="${left ? 'sec' : 'pri'}" data-a="go" data-v="hz">العودة إلى الحفظ</button></div></div>`;
+  },
+  hzq() {
+    const q = R.q[R.i]; if (!q) return `<div class="wrap"><section class="empty card"><h2>${R.q.length ? 'انتهى التدريب' : 'لا متشابهات كافية'}</h2><p>${R.q.length ? `${R.ok} من ${R.q.length} صحيحة. ما أخطأت فيه يعود أولاً في المرة القادمة.` : 'يحتاج هذا التدريب إلى آيات متشابهة ضمن ما تحفظه.'}</p><div class="row" style="justify-content:center">${R.q.length ? '<button class="pri" data-a="hsim">جولة أخرى</button>' : ''}<button class="sm" data-a="go" data-v="hz">العودة إلى الحفظ</button></div></section></div>`;
+    const m = q.me, fin = q.c !== undefined, nw = x => x.w.slice(x.i, x.i + 3).join(' '), same = q.o.filter(x => x.s === m.s).length > 1;
+    return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="hz">إنهاء</button><span class="mut sp">تمييز المتشابهات</span><span class="mut">${R.i + 1} من ${R.q.length}</span></div><div class="bar" style="margin-top:-14px"><i style="width:${R.i / R.q.length * 100}%"></i></div><section class="empty card"><p class="mut">ما تكملتها في سورة ${esc(sName(m.s))}${same ? `، الآية ${m.a}` : ''}؟</p><p class="qt">${m.i > 7 ? '… ' : ''}${m.w.slice(Math.max(0, m.i - 7), m.i).map(esc).join(' ')} ${fin ? `<b>${esc(nw(m))}</b>` : '_____'}</p><div class="opts">${q.o.map((x, i) => `<button class="qt ${fin ? x === m ? 'ok' : i === q.c ? 'no' : '' : ''}" data-a="hsa" data-i="${i}" ${fin ? 'disabled style="opacity:1"' : ''}>${esc(nw(x))}</button>`).join('')}</div>${fin ? `<p style="font-size:20px;font-weight:700" class="${q.o[q.c] === m ? '' : 'dan'}">${q.o[q.c] === m ? 'صحيح' : 'ليست هذه'}</p><div class="sim" style="width:100%">${q.o.map(x => `<p><small>${simL(x)}</small>${simT(x)}</p>`).join('')}</div><button class="pri" id="nx" data-a="hsn" style="min-width:160px">التالي</button>` : ''}</section></div>`;
+  }
+});
+const juzP = i => { const a = Q.j[i], z = i < 29 ? Q.j[i + 1] : 605; return Array.from({ length: z - a }, (_, k) => a + k); }, surP = s => { const a = Q.s[s - 1][3], z = pageOfA(`${s}:${Q.s[s - 1][2]}`); return Array.from({ length: z - a + 1 }, (_, k) => a + k); };
+const hzLeg = c => `<div class="leg">${[3, 2, 1, 0].map(l => `<span><i class="l${l}"></i>${LVN[l]} <b>${c[l]}</b></span>`).join('')}</div>`;
+const hzCyc = (n, c) => `<div class="hzcy" role="group" aria-label="مدة الدورة">${[7, 10, 15, 20, 30, 40, 60].map(x => `<button data-a="hcy" data-v="${x}" aria-pressed="${x === c}">${x} ${x < 11 ? 'أيام' : 'يوماً'}</button>`).join('')}</div><p><b>${pagesAr(Math.max(1, Math.ceil(n / c)))}</b> في اليوم تقريباً، نحو ${minAr(hzMin(Math.max(1, Math.ceil(n / c))))}.</p>`;
+Object.assign(G, {
+  hjz: i => { const h = hz(), l = juzP(+i), b = R.br || 'i'; return `<div class="g"><h2>الجزء ${+i + 1}</h2><div class="chips">${[['i', 'تفاصيل'], ['3', 'متقنة'], ['1', 'تحتاج تثبيتاً'], ['0', 'غير محفوظة']].map(([v, t]) => `<button data-a="hbr" data-v="${v}" data-i="${i}" aria-pressed="${b === v}">${t}</button>`).join('')}</div><p class="mut">${b === 'i' ? 'المس صفحة لتفاصيلها، أو اختر حالة ثم المس الصفحات التي تنطبق عليها.' : 'المس الصفحات التي تنطبق عليها هذه الحالة.'}</p><div class="hzp">${l.map(p => { const r = h.pg[p]; return `<button class="${r ? 'l' + hzLv(r, h.cyc) : ''}" data-a="hpg" data-p="${p}" data-i="${i}" aria-label="الصفحة ${p}، ${r ? LVN[hzLv(r, h.cyc)] : 'غير محفوظة'}">${p}</button>`; }).join('')}</div>${b === 'i' ? '' : `<button class="sec" data-a="hallj" data-i="${i}">طبّق على الجزء كله</button>`}<button data-a="x">إغلاق</button></div>`; },
+  hpg: p => { const h = hz(), r = h.pg[p]; return `<div class="g"><h2>${esc(pgName(p))}، الصفحة ${p}</h2><p class="qt" style="text-align:center">${Q.p[p - 1][0][2].split(' ').slice(0, 5).map(esc).join(' ')} …</p>${r ? `<p>${LVN[hzLv(r, h.cyc)]}${r.a ? `، محفوظ منها ${r.a.length} من ${Q.p[p - 1].length} آيات` : ''}. ${r.last ? `آخر تسميع ${r.last === dayKey() ? 'اليوم' : gap(r.last) === 1 ? 'أمس' : `قبل ${gap(r.last)} يوماً`}. ` : ''}موعدها ${r.due <= dayKey() ? 'اليوم' : daysAr(gap(dayKey(), r.due))}.</p>${Object.keys(r.er || {}).length ? `<p class="mut">مواضع التعثّر</p><p class="qt">${Object.keys(r.er).slice(0, 8).map(k => { const [s, a, i] = k.split(':'); return esc(ayah(+s, +a)[+i] || ''); }).join('، ')}</p>` : ''}<button class="pri" data-a="hgo" data-l="${p}">سمّعها الآن</button>` : '<p class="mut">غير محفوظة في خطتك.</p>'}<button class="sec" data-a="hmus" data-p="${p}">افتحها في المصحف</button><button data-a="x">إغلاق</button></div>`; },
+  hout: a => `<div class="g"><h2>${esc(runT(a.l))}</h2><p>المس الصفحات التي تعثّرت فيها، إن وُجدت.</p><div class="hzp">${a.l.map(p => `<button data-a="hwk" data-p="${p}" aria-pressed="${a.w.includes(p)}" class="${a.w.includes(p) ? 'l1' : ''}">${p}</button>`).join('')}</div><button class="pri" data-a="hos">${a.w.length ? `سجّل، و${pagesAr(a.w.length)} للتثبيت` : 'سجّلها كلها متقنة'}</button><button data-a="x">إلغاء</button></div>`,
+  hplan: () => { const h = hz(); return `<div class="g"><h2>إعدادات الخطة</h2><p>كل كم يوم تراجع محفوظك كاملاً؟</p>${hzCyc(hzN(), h.cyc)}<label>القارئ<select id="o-reci" data-o="reci">${RECI.map(([k, n]) => `<option value="${k}" ${(ui.reci || RECI[0][0]) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label><p class="mut">تُبثّ التلاوة من everyayah.com وتحتاج إلى إنترنت. أما التسميع والخطة فيعملان دونه.</p><button class="pri" data-a="x">تمّ</button></div>`; },
+  hnew: () => { const n = hz().nx || { s: 0, a: 1, z: 1, dir: 1 }, s0 = n.s || Q.p[(Array.from({ length: 604 }, (_, i) => i + 1).find(p => !hz().pg[p]) || 1) - 1][0][0]; return `<form data-f="hnew"><h2>الحفظ الجديد</h2><label>السورة<select id="f-hs" name="s">${Q.s.map((s, i) => `<option value="${i + 1}" ${i + 1 === s0 ? 'selected' : ''}>${i + 1}. ${esc(s[0])}</option>`).join('')}</select></label><label>من الآية<input id="f-ha" name="a" type="number" inputmode="numeric" min="1" value="${n.s ? n.a : 1}" required></label><label>مقدار الدرس<select id="f-hz" name="z">${['ربع صفحة تقريباً', 'نصف صفحة تقريباً', 'صفحة'].map((t, i) => `<option value="${i}" ${i === n.z ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label>بعد نهاية السورة<select id="f-hd" name="dir"><option value="1">التي بعدها في المصحف</option><option value="-1" ${n.dir < 0 ? 'selected' : ''}>التي قبلها في المصحف</option></select></label>${acts('حفظ')}</form>`; },
+  hwhy: () => `<div class="g why"><h2>على ماذا بُنيت الخطة؟</h2>${[['التسميع قبل النظر', 'محاولة الاستذكار من الذاكرة أنفع من إعادة القراءة. لذلك تبقى الصفحة مخفية حتى تسمّعها.', 'Dunlosky et al., 2013', 'https://pubmed.ncbi.nlm.nih.gov/26173288/'], ['التوزيع على الأيام', 'المراجعات المتباعدة أبقى من المكدّسة في يوم واحد. تتباعد مواعيد المتقن وتقترب مواعيد الضعيف.', 'Dunlosky et al., 2013', 'https://pubmed.ncbi.nlm.nih.gov/26173288/'], ['الإعادة حتى الصواب', 'تكرار الاستذكار حتى ينجح، ثم تكراره في أيام لاحقة. لذلك تعود الصفحة الضعيفة في آخر الجلسة نفسها.', 'Rawson & Dunlosky, 2022', 'https://journals.sagepub.com/doi/full/10.1177/09637214221100484'], ['مقابلة المتشابه', 'وضع المتشابهات جنباً إلى جنب يُظهر الفرق بينها. وهذا الأثر أقوى حين يشتد الشبه، لكن معظم أدلته من غير حفظ النصوص.', 'Brunmair & Richter, 2019', 'https://pubmed.ncbi.nlm.nih.gov/31556629/'], ['النوم بعد الحفظ', 'النوم بعد التعلّم يقلّل النسيان. لذلك تنصحك الخطة بتسميع الدرس قبل النوم ثم في الغد.', 'Cousins et al., 2020', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7953205/']].map(([t, x, r, u]) => `<div><h3>${t}</h3><p>${x}</p><a href="${u}" target="_blank" rel="noopener" dir="ltr">${r}</a></div>`).join('')}<div><h3>من طريقة الحفّاظ</h3><p>درس جديد، ومراجعة قريبة لما حُفظ حديثاً، ومراجعة بعيدة للقديم كله، مع ربط كل موضع بما قبله.</p></div><p class="mut">معظم هذه الدراسات على مواد دراسية لا على القرآن. وأعداد الأيام اجتهاد في التطبيق لا نتيجة بحث، فعدّلها بما يناسبك. ولا يغني التطبيق عن العرض على شيخ متقن، فهو لا يسمع تلاوتك ولا يصحّح أداءها.</p><button class="pri" data-a="x">إغلاق</button></div>`
+});
+const reDay = () => { const h = hz(); saveHz({ day: h.day?.d === dayKey() ? { ...h.day, c: 0 } : null }); }, setSt = (p, v) => { const h = hz(), r = h.pg[p]; if (v === '0') return setPg(p, null); const s = v === '3'; setPg(p, { er: r?.er || {}, lap: r?.lap || 0, ...(r?.last && { last: r.last }), iv: s ? h.cyc : Math.min(3, h.cyc), due: dayKey(plus(s ? 1 + p * 7 % h.cyc : p % 4)) }); };
+Object.assign(ACT, {
+  qt(d) { ui.qt = d.v; ls('raff-ui', ui); go(d.v); }, htab(d) { R.tab = d.v; render(); }, hst(d) { R.st = +d.v; render(); $('#main').scrollTop = 0; },
+  hset(d) { const l = d.v[0] === 'j' ? juzP(+d.v.slice(1)) : surP(+d.v.slice(1)), v = new Set(l.map(p => R.d[p] || 0)), n = v.size > 1 ? 2 : { 0: 2, 2: 1, 1: 0 }[[...v][0]], y = $('#main').scrollTop; l.forEach(p => R.d[p] = n); render(); $('#main').scrollTop = y; },
+  hcy(d) { if (R.d && !hzN()) { R.c = +d.v; const y = $('#main').scrollTop; render(); $('#main').scrollTop = y; return; } const h = hz(), c = +d.v, pg = Object.fromEntries(Object.entries(h.pg).map(([p, r]) => [p, r.iv > c ? { ...r, iv: c, due: r.last ? dayKey(addD(toDate(r.last), c)) : r.due <= dayKey() ? r.due : dayKey(plus(Math.floor(gap(dayKey(), r.due) * c / h.cyc))) } : r])); saveHz({ cyc: c, pg }); hzDay(); show('hplan'); if (rd.hidden) render(); },
+  hsv() { // pages known well are spread over one cycle in mushaf order; weak ones come within a week
+    const c = R.c, d = R.d, l = Object.keys(d).map(Number).sort((a, b) => a - b), S = l.filter(p => d[p] === 2), W = l.filter(p => d[p] === 1), a = Math.ceil(S.length / c) || 1, b = Math.ceil(W.length / Math.min(7, c)) || 1, pg = {};
+    S.forEach((p, i) => pg[p] = { iv: c, due: dayKey(plus(Math.floor(i / a))), er: {}, lap: 0 }); W.forEach((p, i) => pg[p] = { iv: Math.min(3, c), due: dayKey(plus(Math.floor(i / b))), er: {}, lap: 0 }); saveHz({ pg, cyc: c, day: null }); R = { v: 'hz' }; render(); $('#main').scrollTop = 0;
+  },
+  hmus(d) { hide(); openMus(+d.p); }, hgo(d) { hide(); const l = (d.l ? d.l.split(',').map(Number) : hzLeft()).filter(p => hz().pg[p]); if (l.length) openHz({ q: l.map(p => ({ p })) }); },
+  hw(d) { const s = sess(), i = +d.i; if (i >= s.sh) return ACT.hay(); s.bad.has(i) ? s.bad.delete(i) : s.bad.add(i); hzPaint(); }, hhint() { const s = sess(); s.hint.add(s.sh); hzShow(s.sh + 1); }, hay() { const s = sess(); let i = s.sh; while (i < s.w.length && !s.w[i].end) i++; hzShow(i + 1); }, hall() { hzShow(1e9); },
+  hg(d) { hzDone(+d.v); }, hplay(d, b) { qPlay(d.k, +d.n || 1, b); }, hles: () => openLes(), hlr() { X.hl.rv = 1; drawMus(); }, hlk(d) { lesStep(d.v === '1'); },
+  hspot: () => openSpots(), hsr() { X.hs.rv = 1; drawMus(); },
+  hsk(d) { const h = X.hs, k = h.l[h.i], p = pageOfA(k), r = hz().pg[p]; qStop(); if (d.v === '1') { h.ok++; const er = { ...r.er }; Object.keys(er).forEach(x => { if (x.startsWith(k + ':') && --er[x] < 1) delete er[x]; }); setPg(p, { ...r, er }); } else if (!h.re?.includes(k)) { (h.re ||= []).push(k); h.l.push(k); } h.i++; h.rv = 0; if (h.i < h.l.length) return drawMus(); closeHz(); toast(h.re ? 'انتهى التدريب. ما أخطأت فيه يبقى في القائمة' : 'أحسنت، سمّعتها كلها صحيحة'); },
+  async hsim() { try { await loadQ(); } catch { return; } R = { v: 'hzq', q: simQuiz(), i: 0, ok: 0 }; render(); $('#main').scrollTop = 0; }, hsa(d) { const q = R.q[R.i]; if (q.c !== undefined) return; q.c = +d.i; const ok = q.o[q.c] === q.me, mt = { ...hz().mt }; if (ok) { R.ok++; if (mt[q.id] && --mt[q.id] < 1) delete mt[q.id]; } else mt[q.id] = Math.min(3, (mt[q.id] || 0) + 1); saveHz({ mt }); render(); $('#nx')?.scrollIntoView({ block: 'nearest' }); }, hsn() { R.i++; render(); $('#main').scrollTop = 0; },
+  hjz: d => { R.br = 'i'; show('hjz', d.i); }, hbr(d) { R.br = d.v; show('hjz', d.i); }, hpg(d) { if ((R.br || 'i') === 'i') return show('hpg', +d.p); setSt(+d.p, R.br); reDay(); show('hjz', d.i); render(); }, hallj(d) { juzP(+d.i).forEach(p => setSt(p, R.br)); reDay(); show('hjz', d.i); render(); },
+  hout(d) { show('hout', { l: d.l.split(',').map(Number), w: [] }); }, hwk(d) { const p = +d.p, w = A.w.includes(p) ? A.w.filter(x => x !== p) : [...A.w, p]; show('hout', { ...A, w }); }, hos() { const { l, w } = A, old = D.state.get('hifz'), n = l.filter(p => !hzDay().dn.includes(p)).length; l.forEach(p => hzGrade(p, w.includes(p) ? 1 : 3)); hide(); render(); toast(`سُجّلت ${pagesAr(l.length)}`, 'تراجع', () => { save('state', 'hifz', old); log('h', -n); render(); }); }
+});
+Object.assign(SUB, { hnew(v) { const s = +v.s, a = clamp(+v.a || 1, 1, Q.s[s - 1][2]); saveHz({ nx: { s, a, z: +v.z, dir: +v.dir }, les: null }); hide(); if (R.v !== 'hz') R = { v: 'hz' }; render(); const n = lesNext(); if (n && (n.l[0][0] !== s || n.l[0][1] !== a)) toast(`هذا الموضع محفوظ. يبدأ الدرس من ${sName(n.l[0][0])}، الآية ${n.l[0][1]}`); } });
 
 /* ---------- survive a page update ---------- */
 let back = null;
