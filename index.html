@@ -394,26 +394,27 @@ async function add(files){
 let curUrl=null,nx=null,token=0,want=null,tries=0;
 /* iPhone loads a song only on the first tap and may ignore an early seek: `want` holds the position until the player really gets there. */
 /* S.pos is the truth: it follows the song every second, and every deliberate move goes through jump() or load(). A player that suddenly stands far before it has lost its place (iPhone does that on the first play, or after the app has slept), so it is sent back instead of being believed. */
-let slips=0;const astray=()=>want===null&&au.readyState>0&&!!S.cur&&slips<6&&au.currentTime<S.pos-4;
-const at=()=>want??(au.readyState&&!astray()?au.currentTime:S.pos);
+let off=0,cutOn=false;const real=()=>off+au.currentTime;
+let slips=0;const astray=()=>want===null&&au.readyState>0&&!!S.cur&&slips<6&&real()<S.pos-4;
+const at=()=>want??(au.readyState&&!astray()?real():S.pos);
 const regain=()=>{if(!astray())return;slips++;want=S.pos;tries=0;settle()};
 const jump=x=>{want=Math.max(0,x);tries=0;slips=0;settle();S.pos=at();save2();tick();cue()};
 /* `CP`: couplets being played one after another, {q:[{t,c}],i,back}. A seek out of the couplet returns to the whole song. */
 let CP=null,cpT=0;const cpc=()=>CP&&CP.q[CP.i].c;
-const go2=x=>{const c=cpc(),from=at();if(c&&(x<c.a-1.5||x>c.b))clipOff();if(!CP)again(from,x);jump(x)};
-const settle=()=>{if(want===null||!au.readyState)return;if(isFinite(au.duration)&&want>au.duration)want=Math.max(0,au.duration-1);if(Math.abs(au.currentTime-want)<1.5&&tries||tries>5){want=null;return}tries++;au.currentTime=want};
+const go2=x=>{const c=cpc(),from=at();if(c&&(x<c.a-1.5||x>c.b))return load(S.cur,!au.paused,Math.max(0,x));if(!CP)again(from,x);jump(x)};
+const settle=()=>{if(want===null||!au.readyState)return;if(isFinite(au.duration)&&want>off+au.duration)want=Math.max(off,off+au.duration-(cutOn?.1:1));if(Math.abs(real()-want)<(cutOn?.4:1.5)&&tries||tries>5){want=null;return}tries++;au.currentTime=Math.max(0,want-off)};
 for(const e of['loadedmetadata','canplay','playing','seeked'])au.addEventListener(e,settle);
 const urlOf=async id=>{const a=await get('audio',id),t=byId(id);return a&&t?URL.createObjectURL(new Blob([a.buf],{type:t.type})):null};
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function resetQueue(id,src){source=src||visible().map(t=>t.id);if(id&&!source.includes(id))source=T.map(t=>t.id);queue=S.shuffle?[...(id?[id]:[]),...mix(source.filter(x=>x!==id))]:[...source];prep()}
 const nextId=()=>{if(CP){const y=CP.q[CP.i+1]||(S.rep===1&&!CP.back?CP.q[0]:null);return y?.t||null}const i=queue.indexOf(S.cur);return queue[i+1]||(S.rep===1?queue[0]:null)||null};
-async function prep(){try{localStorage.setItem('shareet-q',JSON.stringify([queue,source]))}catch{}const id=nextId(),up1=byId(id);$('nx').hidden=!up1;$('nx').firstElementChild.innerHTML=up1?`التالي: <b>${esc(CP?(CP.q[CP.i+1]||CP.q[0]).c.w.split('\n')[0]||up1.title:up1.title)}</b>`:'';if(nx?.id===id)return;if(nx)URL.revokeObjectURL(nx.url);nx=null;if(!id||id===S.cur)return;const url=await urlOf(id);if(!url)return;if(nextId()===id&&!nx)nx={id,url};else URL.revokeObjectURL(url)}
+async function prep(){try{localStorage.setItem('shareet-q',JSON.stringify([queue,source]))}catch{}const id=nextId(),up1=byId(id);$('nx').hidden=!up1;$('nx').firstElementChild.innerHTML=up1?`التالي: <b>${esc(CP?(CP.q[CP.i+1]||CP.q[0]).c.w.split('\n')[0]||up1.title:up1.title)}</b>`:'';if(CP){const y=CP.q[CP.i+1]||(S.rep===1&&!CP.back?CP.q[0]:null);if(y&&!CP.back&&byId(y.t))cutSound(y.t,y.c).catch(()=>{});return}if(nx?.id===id)return;if(nx)URL.revokeObjectURL(nx.url);nx=null;if(!id||id===S.cur)return;const url=await urlOf(id);if(!url)return;if(nextId()===id&&!nx)nx={id,url};else URL.revokeObjectURL(url)}
 /* The next song is fetched early, so that the change happens at once with the screen locked. */
 async function load(id,go,pos=0,keep){if(!keep)clipOff(true);
  const k=++token;let url;
  if(nx?.id===id){url=nx.url;nx=null}else{url=await urlOf(id);if(k!==token){url&&URL.revokeObjectURL(url);return}}
  if(!url)return say('ملف هذه الأغنية غير موجود');
- const old=curUrl;curUrl=url;S.cur=id;S.pos=pos;want=pos||null;tries=0;slips=0;last=-1;counted=!!CP;save2();
+ const old=curUrl;curUrl=url;off=0;cutOn=false;S.cur=id;S.pos=pos;want=pos||null;tries=0;slips=0;last=-1;counted=!!CP;save2();
  au.src=url;au.defaultPlaybackRate=au.playbackRate=S.rate;
  if(go)start();if(old)setTimeout(()=>URL.revokeObjectURL(old),1000);
  face();mark();prep();clipBar()}
@@ -424,23 +425,41 @@ const prev=()=>{if(CP){const c=cpc();return at()>c.a+4||!CP.i?jump(c.a):clipGo(C
 au.onended=()=>{if(CP)return clipEnd();if(sleep==='end'){sleep=null;optLabel();tick();return}if(S.rep===2){jump(0);start();return}const id=nextId();if(id===S.cur&&id){jump(0);start()}else if(id)load(id,true);else{S.pos=0;slips=0;save2()}};
 au.onplay=au.onpause=()=>{const p=!au.paused;if(p)regain();document.body.classList.toggle('playing',p);$('pp').innerHTML=$('mp').innerHTML=p?PAUSE:PLAY;if($('lp')){$('lp').innerHTML=p?PAUSE:PLAY;$('lp').setAttribute('aria-label',p?'إيقاف مؤقت':'تشغيل')}cue();clipCue();awake();pvs();if(TR)TR.run();$('pp').setAttribute('aria-label',p?'إيقاف مؤقت':'تشغيل');if('mediaSession'in navigator)navigator.mediaSession.playbackState=p?'playing':'paused';S.pos=at();save2()};
 /* after a long sleep the phone may have dropped the song: load it again once, at the same place */
-let revived=0;au.onerror=()=>{if(!au.getAttribute('src'))return;if(S.cur&&Date.now()-revived>2e4){revived=Date.now();return load(S.cur,document.body.classList.contains('playing'),at(),!!CP)}say('تعذّر تشغيل هذا الملف')};
+let revived=0;au.onerror=()=>{if(!au.getAttribute('src'))return;if(S.cur&&Date.now()-revived>2e4){revived=Date.now();if(CP&&cutOn){const v=CUTS.get(ckey(S.cur,cpc()));if(v){CUTS.delete(ckey(S.cur,cpc()));URL.revokeObjectURL(v.url)}return clipGo(CP.i,at(),document.body.classList.contains('playing'))}return load(S.cur,document.body.classList.contains('playing'),at(),!!CP)}say('تعذّر تشغيل هذا الملف')};
 let last=0,drag=false;
-function clipOff(quiet){if(!CP)return;CP=null;clearTimeout(cpT);clipBar();if(!quiet)prep()}
-function clipGo(i){const x=CP.q[i];if(!byId(x.t))return clipOff();CP.i=i;if(S.cur===x.t&&curUrl){jump(x.c.a);start();prep()}else load(x.t,true,x.c.a,true);clipBar()}
+/* The couplet's own sound, taken out of the file as it is (nothing is decoded or lost). It plays from its first moment to its last, so nothing depends on how well the phone seeks, and the end is a true end even with the screen locked. */
+const CUTS=new Map,ckey=(id,c)=>id+'|'+c.a.toFixed(2)+'|'+c.b.toFixed(2);
+async function cutSound(id,c){const k=ckey(id,c);if(CUTS.has(k)){const v=CUTS.get(k);CUTS.delete(k);CUTS.set(k,v);return v}
+ const a=await get('audio',id),t=byId(id);if(!a||!t)throw 0;const M=await import('./vendor/mediabunny.min.mjs'),input=new M.Input({source:new M.BlobSource(new Blob([a.buf],{type:t.type})),formats:M.ALL_FORMATS}),tr=await input.getPrimaryAudioTrack();if(!tr)throw 0;
+ const codec=await tr.getCodec(),conf=await tr.getDecoderConfig(),sink=new M.EncodedPacketSink(tr),first=await sink.getPacket(c.a)||await sink.getFirstPacket();if(!codec||!first)throw 0;
+ const [F,mime]=codec==='mp3'?[M.Mp3OutputFormat,'audio/mpeg']:codec==='flac'?[M.FlacOutputFormat,'audio/flac']:codec.startsWith('pcm')||/law$/.test(codec)?[M.WavOutputFormat,'audio/wav']:[M.Mp4OutputFormat,'audio/mp4'];
+ const out=new M.Output({format:new F,target:new M.BufferTarget}),src=new M.EncodedAudioPacketSource(codec);out.addAudioTrack(src);await out.start();let n=0;
+ for await(const p of sink.packets(first)){if(p.timestamp>=c.b)break;await src.add(p.clone({timestamp:Math.max(0,p.timestamp-first.timestamp)}),n++?undefined:{decoderConfig:conf})}
+ await out.finalize();const v={url:URL.createObjectURL(new Blob([out.target.buffer],{type:mime})),off:first.timestamp};CUTS.set(k,v);
+ for(const [q,z] of CUTS){if(CUTS.size<=6)break;if(z.url!==au.src){CUTS.delete(q);URL.revokeObjectURL(z.url)}}return v}
+/* leaves the couplet; unless `quiet`, the whole song goes on from the same moment */
+function clipOff(quiet){if(!CP)return;const on=!au.paused,p=at();CP=null;clearTimeout(cpT);if(!quiet&&S.cur)return load(S.cur,on,p);clipBar()}
+async function clipGo(i,pos,go=true){const x=CP.q[i],me=CP;if(!byId(x.t))return clipOff();CP.i=i;const k=++token,had=CUTS.get(ckey(x.t,x.c));let v=had;
+ if(cutOn&&S.cur===x.t&&v&&au.src===v.url){me.wait=false;jump(pos??x.c.a);go?start():au.pause();prep();return clipBar()}
+ if(!v){me.wait=true;au.pause();clipBar();try{v=await cutSound(x.t,x.c)}catch{v=null}if(k!==token||CP!==me)return;me.wait=false}
+ if(!v){await load(x.t,go,pos??x.c.a,true);return clipBar()}
+ const old=curUrl;curUrl=null;cutOn=true;off=v.off;S.cur=x.t;S.pos=pos??x.c.a;want=pos?pos:null;tries=0;slips=0;last=-1;counted=true;au.src=v.url;au.defaultPlaybackRate=au.playbackRate=S.rate;if(go)start();save2();if(old)setTimeout(()=>URL.revokeObjectURL(old),1000);face();mark();prep();clipBar()}
 let ED=null;
-function edDone(){const e=ED;ED=null;if(!e)return;clipOff(true);CP=e.cp;if(e.id===S.cur){jump(e.pos);e.on?start():au.pause();prep();clipBar()}else if(byId(e.id))load(e.id,e.on,e.pos,!!e.cp);else au.pause()}
-function clipEnd(){if(ED){const a=cpc().a;clipOff(true);au.pause();jump(a);return clipBar()}const back=CP.back;if(sleep==='end'){sleep=null;optLabel();au.pause();return}if(back){const id=CP.q[0].t;clipOff();if(S.cur===id){jump(back.pos);back.on?start():au.pause()}return}
- if(S.rep===2)return clipGo(CP.i);if(CP.i+1<CP.q.length)return clipGo(CP.i+1);if(S.rep===1)return clipGo(0);au.pause();jump(cpc().a)}
+function edDone(){const e=ED;ED=null;if(!e)return;token++;if(!byId(e.id)){clipOff(true);au.pause();return}if(e.cp&&!e.cp.back){CP=e.cp;return clipGo(CP.i,e.pos,e.on)}load(e.id,e.on,e.pos)}
+function clipEnd(){const c=cpc(),back=CP.back;if(ED){au.pause();jump(c.a);return clipBar()}if(sleep==='end'){sleep=null;optLabel();au.pause();jump(c.a);return}
+ if(back)return load(back.id,back.on,back.pos);
+ if(S.rep===2)return clipGo(CP.i);if(CP.i+1<CP.q.length)return clipGo(CP.i+1);if(S.rep===1)return clipGo(0);au.pause();jump(c.a)}
 /* stops at the end of the couplet itself; ticks come four times a second, so a timer covers the last stretch */
-function clipCue(){clearTimeout(cpT);const c=cpc();if(!c||au.paused||want!==null&&Math.abs(want-c.a)<.01&&au.currentTime<c.a-1)return;const l=c.b-at();if(l<=.03)return clipEnd();if(l<.7)cpT=setTimeout(clipCue,Math.max(15,l/au.playbackRate*1000))}
+function clipCue(){clearTimeout(cpT);const c=cpc();if(!c||cutOn||CP.wait||au.paused||want!==null||real()>c.b+1)return;const l=c.b-at();if(l<=.03)return clipEnd();if(l<.7)cpT=setTimeout(clipCue,Math.max(15,l/au.playbackRate*1000))}
 function clipBar(){const c=cpc();$('cp').hidden=!c||!!ED;document.body.classList.toggle('clip',!!c);$('cl1').classList.toggle('on',S.rep===2);$('cl1').setAttribute('aria-pressed',S.rep===2);
  if(c)$('cp').querySelector('span').textContent=CP.back?'معاينة كوبليه':CP.q.length>1?`كوبليه ${CP.i+1} من ${CP.q.length}`:'كوبليه من الأغنية';sugBar();mark();tick();pvs()}
 /* play buttons inside sheets follow what is really playing */
-const pvs=()=>{for(const b of $('sheet').querySelectorAll('[data-pv]')){const on=!!ED&&CP?.key===b.dataset.pv&&!au.paused;if(b.dataset.on!==String(on)){b.dataset.on=on;b.innerHTML=(on?PAUSE:PLAY)+(b.classList.contains('pp')?'':on?'إيقاف':'استمع');b.setAttribute('aria-label',on?'إيقاف':'استمع')}}};
-const hearIt=(t,c,key)=>{if(ED&&CP?.key===key){au.paused?start():au.pause();return}preview(t,c,key)};
-const playClips=(q,i=0)=>{if(S.shuffle&&q.length>1){const f=q[i];q=[f,...mix(q.filter(x=>x!==f))];i=0}CP={q,i};clipGo(i)};
-const preview=(t,c,key='')=>{if(dlg.open){if(!ED)ED={id:S.cur,pos:at(),on:!au.paused,cp:CP};CP={q:[{t:t.id,c}],i:0,back:{pos:0,on:false},key};return clipGo(0)}const on=!au.paused,pos=CP?.back?CP.back.pos:at(),same=S.cur===t.id;if(CP?.back)CP=null;CP={q:[{t:t.id,c}],i:0,back:same?{pos,on}:null};clipGo(0)};
+const pvs=()=>{for(const b of $('sheet').querySelectorAll('[data-pv]')){const on=!!ED&&CP?.key===b.dataset.pv&&(!au.paused||!!CP.wait);if(b.dataset.on!==String(on)){b.dataset.on=on;b.innerHTML=(on?PAUSE:PLAY)+(b.classList.contains('pp')?'':on?'إيقاف':'استمع');b.setAttribute('aria-label',on?'إيقاف':'استمع')}}};
+const hearIt=(t,c,key)=>{if(ED&&CP?.key===key){if(CP.wait)return;au.paused?start():au.pause();return}preview(t,c,key)};
+/* the first sound after opening must be allowed by the tap itself, before the cutting starts */
+let sounded=false;au.addEventListener('playing',()=>{sounded=true});const allow=()=>{if(!sounded&&au.paused&&au.getAttribute('src'))au.load()};
+const playClips=(q,i=0)=>{allow();if(S.shuffle&&q.length>1){const f=q[i];q=[f,...mix(q.filter(x=>x!==f))];i=0}CP={q,i};clipGo(i)};
+const preview=(t,c,key='')=>{allow();if(dlg.open){if(!ED)ED=CP?.back?{...CP.back,cp:null}:{id:S.cur,pos:at(),on:!au.paused,cp:CP};CP={q:[{t:t.id,c}],i:0,back:{pos:0,on:false},key};return clipGo(0)}const back=CP?.back||{id:S.cur,pos:at(),on:!au.paused};CP={q:[{t:t.id,c}],i:0,back:back.id?back:null};clipGo(0)};
 /* going back over the same stretch twice says more than any guess: offer to keep it */
 let RP=null;
 function again(from,x){const t=byId(S.cur),d=from-x;if(!t||S.sug===false||d<6||d>90||x<1&&d>60)return;const p=RP&&RP.id===t.id&&Math.abs(RP.a-x)<12&&Date.now()-RP.at<6e5&&from>RP.b-10?RP:null;RP={id:t.id,a:x,b:from,at:Date.now()};if(!p)return;RP=null;
@@ -451,7 +470,7 @@ const dkey=(d=new Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2
 const keepLog=()=>{heard=0;if(idb)put('audio',{id:'_stats',d:ST}).catch(()=>{})};
 const listen=()=>{const n=Date.now(),x=(n-beat)/1000;beat=n;if(au.paused||!S.cur||x<=0||x>5)return;const d=ST[dkey()]??={};d[S.cur]=(d[S.cur]||0)+x;heard+=x;if(heard>15)keepLog()};
 const fr=()=>{const c=cpc();return c?{a:c.a,len:c.b-c.a}:{a:0,len:total()}};
-const total=()=>isFinite(au.duration)&&au.duration||byId(S.cur)?.dur||0;
+const total=()=>!cutOn&&isFinite(au.duration)&&au.duration||byId(S.cur)?.dur||0;
 function tick(){const f=fr(),d=f.len,c=Math.max(0,at()-f.a),p=d?Math.min(1,c/d):0;
  if(!drag){$('seek').value=p*1000;$('seek').style.setProperty('--p',p*100+'%');$('now').textContent=fmt(c)}
  $('dur').textContent=fmt(d);$('mini').firstElementChild.style.width=p*100+'%';
@@ -1009,7 +1028,7 @@ $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;return}sheet('<h2>تثبي�
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* Raise VER with every release: an open app then offers the update by itself. */
-const VER='15';let asked=0;
+const VER='16';let asked=0;
 const news=async()=>{if(job||document.hidden||Date.now()-asked<6e5)return;asked=Date.now();try{const x=(await(await fetch('index.html',{cache:'no-store'})).text()).match(/const VER='(\d+)'/);if(x&&+x[1]>+VER)say('وصل تحديث جديد',()=>{leave();location.reload()},true,'تحديث')}catch{}};
 document.addEventListener('visibilitychange',news);setInterval(news,36e5);
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)add(e.dataTransfer.files)});
