@@ -124,6 +124,17 @@ async function finishJob(job, name, format) {
   Object.assign(job, { status: 'done', percent: 100, file: name, size: fs.statSync(path.join(job.dir, name)).size });
 }
 
+// One line per download in the server log, without the link: what the site offered and what was taken.
+function logChoice(job, format, quality, json) {
+  try {
+    const short = (codec) => (codec === 'none' ? '-' : (codec ?? '?').split('.')[0]);
+    const offered = JSON.parse(json).map((f) => `${f.format_id}:${f.width && f.height ? `${Math.min(f.width, f.height)}p` : '?'}/${short(f.vcodec)}/${short(f.acodec)}/${f.ext}`);
+    console.log(`${job.info?.source ?? '?'} ${format} ${quality}: took ${job.took} of ${offered.length > 40 ? [...offered.slice(0, 40), '...'].join(' ') : offered.join(' ')}`);
+  } catch {
+    // Only a note in the log.
+  }
+}
+
 function removeJob(id) {
   const job = jobs.get(id);
   if (!job) return;
@@ -263,7 +274,8 @@ app.post('/api/jobs', (req, res) => {
     ...choice,
     '--playlist-items', '1',
     // Title and picture, printed once the video is found and before the download starts.
-    '--print', 'before_dl:INFO|%(.{title,thumbnail,duration,extractor_key})j', '--no-quiet',
+    '--print', 'before_dl:INFO|%(.{title,thumbnail,duration,extractor_key,format_id})j',
+    '--print', 'before_dl:FORMATS|%(formats.:.{format_id,ext,vcodec,acodec,height,width})j', '--no-quiet',
     '--newline', '--progress',
     '--progress-template', 'download:PROGRESS|%(progress._percent_str)s|%(progress._speed_str)s',
     '-P', dir,
@@ -289,9 +301,12 @@ app.post('/api/jobs', (req, res) => {
             duration: found.duration ?? null,
             source: found.extractor_key ?? null,
           };
+          job.took = found.format_id;
         } catch {
           // The download goes on without a title.
         }
+      } else if (line.startsWith('FORMATS|')) {
+        logChoice(job, format, quality, line.slice(8));
       } else if (line.startsWith('PROGRESS|')) {
         const [, percent, speed] = line.split('|');
         job.phase = 'download';
