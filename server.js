@@ -260,8 +260,9 @@ app.post('/api/jobs', (req, res) => {
   const choice = {
     // Converting ten minutes of sound takes minutes on a small server, and copying it takes seconds.
     // So a source that already has the wanted codec comes first, then a small MP4.
-    mp3: ['-f', 'ba/b', '-S', 'acodec:mp3,vext,res:480', '-x', '--audio-format', 'mp3', '--audio-quality', '0', '--ppa', 'ExtractAudio+ffmpeg_o:-compression_level 7'],
-    m4a: ['-f', 'ba[ext=m4a]/ba/b', '-S', 'acodec:aac,vext,aext,res:480', '-x', '--audio-format', 'm4a'],
+    // TikTok's "audio" is the song attached to the post, not what is heard in the video.
+    mp3: ['-f', 'ba[format_id!=audio]/b/ba', '-S', 'acodec:mp3,vext,res:480', '-x', '--audio-format', 'mp3', '--audio-quality', '0', '--ppa', 'ExtractAudio+ffmpeg_o:-compression_level 7'],
+    m4a: ['-f', 'ba[ext=m4a][format_id!=audio]/ba[format_id!=audio]/b/ba', '-S', 'acodec:aac,vext,aext,res:480', '-x', '--audio-format', 'm4a'],
   }[format] ?? [
     '-f', videoChoice(quality),
     // The iPhone opens H.264 with AAC, not VP9 or AV1, so the codec comes before the resolution.

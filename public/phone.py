@@ -122,17 +122,19 @@ def download(yt_dlp, mode, url, folder=OUT, prefix=""):
     work = os.path.join(BASE, "work", hashlib.md5((mode + url).encode()).hexdigest())
     os.makedirs(work, exist_ok=True)
     extract = {"postprocessors": [{"key": "FFmpegExtractAudio", "preferredcodec": "m4a"}]}
+    # TikTok's "audio" is the song attached to the post, not what is heard in the video.
+    own_sound = "ba[ext=m4a][format_id!=audio]/ba[ext=mp3][format_id!=audio]"
     attempts = {
         # H.264 + AAC is what Photos on the iPhone can store and play.
         "video": [
-            ("bv*[vcodec^=avc1]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b", {}),
+            ("bv*[vcodec^=avc1]+ba[ext=m4a]/b[vcodec~='^(avc|h264)']/b[ext=mp4]/bv*+ba/b", {}),
             ("b[ext=mp4]/b", {"fixup": "never"}),
         ],
         # The first two need no conversion, so they work even if ffmpeg does not.
         "audio": [
-            ("ba[ext=m4a]/ba[ext=mp3]", {}),
-            ("ba[ext=m4a]/ba[ext=mp3]", {"fixup": "never"}),
-            ("ba/b[ext=mp4]/b", extract),
+            (own_sound, {}),
+            (own_sound, {"fixup": "never"}),
+            ("ba[format_id!=audio]/b[ext=mp4]/b/ba", extract),
         ],
     }[mode]
     for attempt, (wanted, extra) in enumerate(attempts):
