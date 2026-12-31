@@ -569,7 +569,7 @@ function offerPhone(url, kind) {
     $('iosAudio').href = phoneCommand('audio', video);
     $('iosWhere').textContent = video.list
       ? 'تُحمّل الفيديوهات بالتتابع داخل a-Shell mini، فاتركه مفتوحًا. إذا توقف، فاضغط الزر نفسه ليكمل من حيث وصل. تجد الملفات في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos، في مجلد باسم القائمة.'
-      : 'يتم التحميل داخل a-Shell mini. تجد الملف في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.';
+      : `${yt ? 'يتم التحميل' : 'هذا الموقع رفض الخادم، فيتم التحميل من هاتفك'} داخل a-Shell mini. تجد الملف في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.`;
   }
   $('scope').hidden = !(choices.one && choices.all);
   document.querySelector('[name=scope][value=one]').checked = true;

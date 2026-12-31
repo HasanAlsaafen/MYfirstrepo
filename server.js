@@ -38,7 +38,8 @@ function parseUrl(value) {
   }
 }
 
-const BLOCKED = /not a bot|HTTP Error 429|IP address is blocked/i;
+// A site that refuses this server. On a phone the page then hands the link to an app on the phone itself.
+const BLOCKED = /not a bot|HTTP Error 429|IP address is blocked|Unable to download webpage: HTTP Error 403/i;
 
 function explain(stderr) {
   if (/ffmpeg.*(not found|not installed)|ffprobe and ffmpeg not found/i.test(stderr)) return 'برنامج ffmpeg غير مثبت على الجهاز.';
