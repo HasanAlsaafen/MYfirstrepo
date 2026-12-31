@@ -28,10 +28,13 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(V).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true });
     if (fixed && hit) return hit;
-    try {
-      const r = await fetch(e.request);
-      if (r.ok) c.put(e.request, r.clone());
-      return r;
-    } catch { return hit || c.match('index.html'); }
+    const net = fetch(e.request).then(r => { if (r.ok) c.put(e.request, r.clone()); return r; });
+    // Opening never waits more than three seconds for a slow network: the phone's own copy opens, and the new one is kept for next time.
+    if (hit && e.request.mode === 'navigate') {
+      e.waitUntil(net.catch(() => {}));
+      const slow = new Promise(ok => setTimeout(ok, 3000, hit));
+      return Promise.race([net, slow]).catch(() => hit);
+    }
+    try { return await net; } catch { return hit || c.match('index.html'); }
   }));
 });

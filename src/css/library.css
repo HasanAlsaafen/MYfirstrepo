@@ -28,26 +28,44 @@ select,
   width: auto;
   flex: none;
 }
+/* four tabs that always fit, then a smaller choice inside «الفنانون» */
 #tabs {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  margin: 8px -16px 0;
-  padding: 4px 16px 8px;
-  scrollbar-width: none;
+  margin: 10px 0 0;
+  padding: 0 0 8px;
 }
 #tabs button {
-  flex: none;
-  padding: 0 14px;
-  border-radius: 8px;
-  border: 1px solid var(--line);
+  flex: 1 1 auto;
+  padding: 0 4px;
   font-size: 15px;
+  background: var(--bg);
 }
-#tabs button[aria-pressed='true'] {
+#tabs button:first-child {
+  border-radius: 0 8px 8px 0;
+}
+#tabs button:last-child {
+  border-radius: 8px 0 0 8px;
+}
+#tabs button[aria-pressed='true'],
+#by button[aria-pressed='true'] {
   background: var(--pink);
   color: var(--dark);
   border-color: var(--pink);
   font-weight: 600;
+}
+#tabs button[aria-pressed='true'] {
+  border-radius: 8px;
+}
+#by {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+#by button {
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 15px;
 }
 .head {
   display: flex;
@@ -143,6 +161,14 @@ li.cur strong {
 }
 .g.al .th {
   border-radius: 5px;
+}
+/* lists the app keeps by itself */
+.g.own .th {
+  background: var(--line) !important;
+  color: var(--pink);
+}
+.g.own .th svg {
+  margin: 0;
 }
 .ck {
   width: 26px;

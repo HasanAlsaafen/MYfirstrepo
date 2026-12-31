@@ -37,7 +37,7 @@ const js = await pack({
 });
 const css = await pack({
   stdin: {
-    contents: ['base', 'header', 'splash', 'player', 'library', 'assistant', 'dock', 'sheets']
+    contents: ['base', 'header', 'splash', 'player', 'library', 'assistant', 'settings', 'dock', 'sheets']
       .map((f) => `@import './${f}.css';`)
       .join(''),
     resolveDir: `${root}/src/css`,

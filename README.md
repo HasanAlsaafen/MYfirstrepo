@@ -16,6 +16,7 @@
 | `src/js/lyrics` | الكلمات وتوقيتها وكتابتها من الصوت |
 | `src/js/couplets` | الكوبليهات |
 | `src/js/ai` | Gemini والمساعد |
+| `src/js/settings.js` | صفحة الإعدادات |
 | `src/js/main.js` | ترتيب البدء |
 
 ## العمل

@@ -33,7 +33,7 @@
 <div id="main">
 <header class="wrap">
 <h1>شريط</h1>
-<div class="top"><button id="set" aria-label="إدارة المكتبة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i hidden></i></button><input type="file" id="file" multiple accept="audio/*,video/*,.mp4,.mov,.m4v,.webm,.mkv,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus"><label class="add" for="file"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة</label></div>
+<div class="top"><input type="file" id="file" multiple accept="audio/*,video/*,.mp4,.mov,.m4v,.webm,.mkv,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus"><label class="add" for="file"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة</label></div>
 </header>
 
 <section id="deck" class="wrap" aria-label="المشغّل">
@@ -84,6 +84,7 @@
 <section id="lib"><div class="wrap">
 <div id="stick"><div class="tools"><input id="q" type="search" placeholder="ابحث عن أغنية أو فنان" aria-label="بحث"><select id="sort" aria-label="الترتيب"><option value="new">الأحدث</option><option value="title">الاسم</option><option value="artist">الفنان</option></select></div>
 <div id="tabs"></div></div>
+<div id="by" hidden></div>
 <div id="grp" hidden><button id="back" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h2></h2></div>
 <div class="head"><span id="count"></span><div><button id="shall" hidden>خلط</button><button id="pall" hidden>تشغيل الكل</button><button id="newl" hidden>قائمة جديدة +</button><button id="ledit" hidden>تعديل القائمة</button><button id="pick">تحديد</button></div></div>
 <ul id="list"></ul>
@@ -94,18 +95,31 @@
 <section id="ai"><div class="wrap">
 <form id="af"><h2>ماذا تريد أن تسمع؟</h2><textarea id="aq" aria-label="صف ما تريد سماعه" placeholder="مثال: أغانٍ هادئة لآخر الليل، من غير أغانٍ حزينة"></textarea><button class="go" id="ago">جهّز لي قائمة</button></form>
 <div id="hint"></div>
+<button class="tk" id="akn" hidden><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><div><strong>اربط Gemini أولًا</strong><small>مفتاح مجاني من Google، تضيفه مرة واحدة</small></div></button>
 <h3>الأغنية الحالية</h3>
 <button class="tk" id="aex"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><div><strong>اشرح لي هذه الأغنية</strong><small></small></div></button>
 <button class="tk" id="ali"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="18" r="3"/><path d="M10 18V5l9-2v13"/><circle cx="16" cy="16" r="3"/></svg><div><strong>شغّل أغانيَ تشبهها</strong><small>من مكتبتك، حسب النوع والمزاج والفنان</small></div></button>
 <h3>الكوبليهات</h3>
 <button class="tk" id="acp"><svg class="i" viewBox="0 0 24 24"><path d="M8 4H4v16h4M16 4h4v16h-4M9 9h6M9 12h6M9 15h4"/></svg><div><strong>ابحث عن كوبليهات في أغانيّ</strong><small></small></div></button>
-<button class="tk" id="acs"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/></svg><div><strong>اقتراح أثناء الاستماع</strong><small>كوبليه من كل أغنية لها كلمات موقّتة، أو مقطع أعدته أكثر من مرة</small></div><span class="sw"></span></button>
 <h3>ترتيب المكتبة</h3>
 <button class="tk" id="acl"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h7l9 9-6 6-10-9zM8 9h.01"/></svg><div><strong>تصنيف الأغاني وتسميتها</strong><small></small><div class="pb"><i></i></div></div></button>
 <button class="tk" id="aly"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/></svg><div><strong>كتابة كلمات الأغاني من الصوت</strong><small></small><div class="pb"><i></i></div></div></button>
-<button class="tk" id="aau"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><div><strong>تصنيف الأغاني الجديدة تلقائيًا</strong><small>يُحفظ النوع والمزاج، وتُعرض عليك الأسماء قبل تغييرها</small></div><span class="sw"></span></button>
-<h3>الاتصال</h3>
+</div></section>
+
+<section id="cfg"><div class="wrap">
+<div id="bk1"><h2>نسختك الاحتياطية</h2><p></p><button class="go" id="bks">حفظ نسخة احتياطية</button></div>
+<button class="tk" id="bkr"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v11M7 9l5 5 5-5M4 20h16"/></svg><div><strong>استعادة من نسخة</strong><small>تُضاف الأغاني الناقصة، ولا يتكرر الموجود</small></div></button>
+<input type="file" id="zip" accept=".zip,application/zip" hidden>
+<h3>الذكاء الاصطناعي</h3>
 <button class="tk" id="akey"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><div><strong></strong><small></small></div></button>
+<button class="tk" id="aau"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><div><strong>تصنيف الأغاني الجديدة تلقائيًا</strong><small>يُحفظ النوع والمزاج، وتُعرض عليك الأسماء قبل تغييرها</small></div><span class="sw"></span></button>
+<button class="tk" id="acs"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/></svg><div><strong>اقتراح أثناء الاستماع</strong><small>كوبليه من كل أغنية لها كلمات موقّتة، أو مقطع أعدته أكثر من مرة</small></div><span class="sw"></span></button>
+<h3>المكتبة</h3>
+<button class="tk" id="sst"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><div><strong>إحصاءات الاستماع</strong><small>ما سمعته، ومن أكثر الفنانين</small></div></button>
+<button class="tk" id="sti"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7M15 17l2.500 2.500L22 15"/></svg><div><strong>ترتيب الأسماء دون إنترنت</strong><small>ينظّف أسماء الملفات، وتوافق على كل اسم</small></div></button>
+<h3>التطبيق</h3>
+<button class="tk" id="sup"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg><div><strong>البحث عن تحديث</strong><small></small></div></button>
+<button class="tk" id="sin"><svg class="i" viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg><div><strong>تثبيت التطبيق على الهاتف</strong><small>ليعمل كتطبيق مستقل، ودون إنترنت</small></div></button>
 </div></section>
 
 </div>
@@ -118,6 +132,7 @@
 <button data-p="play"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="12" r="2"/><circle cx="15.500" cy="12" r="2"/></svg>المشغّل</button>
 <button data-p="lib"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h6"/><circle cx="16" cy="18" r="2.500"/><path d="M18.500 18V6l2.500 2"/></svg>المكتبة</button>
 <button data-p="ai"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg>المساعد</button>
+<button data-p="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>الإعدادات<i hidden></i></button>
 </div></nav>
 </div>
 

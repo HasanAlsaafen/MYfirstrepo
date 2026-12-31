@@ -111,9 +111,10 @@ svg.f {
 [hidden] {
   display: none !important;
 }
-[data-p='play'] :is(#lib, #ai, .top),
-[data-p='lib'] :is(#deck, #ai),
-[data-p='ai'] :is(#deck, #lib, .top) {
+[data-p='play'] :is(#lib, #ai, #cfg, .top),
+[data-p='lib'] :is(#deck, #ai, #cfg),
+[data-p='ai'] :is(#deck, #lib, #cfg, .top),
+[data-p='set'] :is(#deck, #lib, #ai, .top) {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {

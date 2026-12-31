@@ -32,20 +32,6 @@ h1 {
   align-items: center;
   gap: 8px;
 }
-#set {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-#set i {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--hot);
-}
 #file {
   position: absolute;
   opacity: 0;

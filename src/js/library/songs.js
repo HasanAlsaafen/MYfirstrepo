@@ -2,7 +2,7 @@ import { playLike } from '../ai/assistant.js';
 import { GEN, MOOD } from '../ai/tagging.js';
 import { $, esc, num } from '../base/dom.js';
 import { DB, LIB, S, byId, del, mem, put, putAll, save, sweep, tx } from '../base/store.js';
-import { act, dlg, say, sheet } from '../base/ui.js';
+import { UI, act, dlg, say, sheet } from '../base/ui.js';
 import { allClips } from '../couplets/screen.js';
 import { thumb } from './adding.js';
 import { VIEW, gkey, render } from './view.js';
@@ -12,19 +12,25 @@ import { empty } from '../player/engine.js';
 import { dequeue, enqueue, playNext, prep, resetQueue } from '../player/queue.js';
 
 export function songSheet(t) {
-  const l = LIB.lists.find((l) => l.id === S.view);
+  const l = LIB.lists.find((l) => l.id === S.view),
+    more =
+      act('li', 'تشغيل أغانٍ تشبهها') +
+      (t.artist && S.view !== 'a:' + gkey(t, 'a') ? act('ar', 'كل أغاني ' + t.artist) : '') +
+      (l ? act('up', 'نقل إلى أعلى في القائمة') + act('dn', 'نقل إلى أسفل في القائمة') : '') +
+      act('del', 'حذف من الجهاز');
   sheet(
     `<h2>${esc(t.title)}</h2>` +
       act('nx', 'تشغيل بعد الحالية') +
       act('fav', t.fav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة') +
       act('to', 'إضافة إلى قائمة') +
       act('cl', 'كوبليهات الأغنية') +
-      act('li', 'تشغيل أغانٍ تشبهها') +
-      (l ? act('up', 'نقل إلى أعلى') + act('dn', 'نقل إلى أسفل') + act('rm', 'إزالة من هذه القائمة') : '') +
-      ((t.artist && S.view[0] !== 'a') || (S.view === 'all' && t.artist) ? act('ar', 'كل أغاني ' + t.artist) : '') +
+      (l ? act('rm', 'إزالة من هذه القائمة') : '') +
       act('ed', 'تعديل الاسم والفنان والغلاف') +
-      act('del', 'حذف من الجهاز'),
+      act('more', 'المزيد'),
     {
+      more() {
+        sheet(`<h2>${esc(t.title)}</h2>` + more, UI.acts);
+      },
       nx() {
         dlg.close();
         if (!S.cur || S.cur === t.id) return;

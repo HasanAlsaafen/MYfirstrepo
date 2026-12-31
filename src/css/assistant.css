@@ -10,7 +10,7 @@
     Tahoma;
   margin: 0 0 10px;
 }
-#ai h3 {
+:is(#ai, #cfg) h3 {
   font:
     400 22px/1.2 Lalezar,
     Tahoma;

@@ -19,22 +19,31 @@ export const VERSION = +VER;
 
 export let asked = 0;
 
+/* true, false, or null when the server cannot be reached */
+export const newer = async () => {
+  try {
+    const x = (await (await fetch('index.html', { cache: 'no-store' })).text()).match(/const VER='(\d+)'/);
+    return x ? +x[1] > VERSION : null;
+  } catch {
+    return null;
+  }
+};
+
+export const offer = () =>
+  say(
+    'وصل تحديث جديد',
+    () => {
+      leave();
+      location.reload();
+    },
+    true,
+    'تحديث',
+  );
+
 export const news = async () => {
   if (AI.job || document.hidden || Date.now() - asked < 6e5) return;
   asked = Date.now();
-  try {
-    const x = (await (await fetch('index.html', { cache: 'no-store' })).text()).match(/const VER='(\d+)'/);
-    if (x && +x[1] > VERSION)
-      say(
-        'وصل تحديث جديد',
-        () => {
-          leave();
-          location.reload();
-        },
-        true,
-        'تحديث',
-      );
-  } catch {}
+  if (await newer()) offer();
 };
 
 export const leave = () => {
@@ -43,6 +52,18 @@ export const leave = () => {
     save2();
   }
   if (heard) keepLog();
+};
+
+export const install = () => {
+  if (ask) {
+    ask.prompt();
+    ask = null;
+    return;
+  }
+  sheet(
+    '<h2>تثبيت التطبيق</h2><p>على iPhone: افتح هذه الصفحة في Safari، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p><p>على Android: افتح قائمة Chrome، ثم اختر «تثبيت التطبيق».</p><p>ثبّته قبل إضافة أغانيك، لأن التطبيق المثبّت على iPhone له مكتبة منفصلة عن Safari.</p>',
+    {},
+  );
 };
 
 export function init() {
@@ -54,23 +75,14 @@ export function init() {
   addEventListener('appinstalled', () => {
     $('inst').hidden = true;
   });
-  $('inst').onclick = () => {
-    if (ask) {
-      ask.prompt();
-      ask = null;
-      return;
-    }
-    sheet(
-      '<h2>تثبيت التطبيق</h2><p>على iPhone: افتح هذه الصفحة في Safari، واضغط زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية».</p><p>على Android: افتح قائمة Chrome، ثم اختر «تثبيت التطبيق».</p><p>ثبّته قبل إضافة أغانيك، لأن التطبيق المثبّت على iPhone له مكتبة منفصلة عن Safari.</p>',
-      {},
-    );
-  };
+  $('inst').onclick = install;
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback';
   } catch {}
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   document.addEventListener('visibilitychange', news);
   setInterval(news, 36e5);
+  setTimeout(news, 2e4); // the page may have come from the phone's own copy
   addEventListener('keydown', (e) => {
     if (/INPUT|SELECT|BUTTON/.test(e.target.tagName) || dlg.open) return;
     if (e.code === 'Space') {

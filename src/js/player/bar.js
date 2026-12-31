@@ -63,9 +63,10 @@ export function optLabel() {
 }
 
 export function fit(el, s, w) {
-  el.textContent = s;
+  const put = (x) => (el.textContent = '\u2068' + x + '\u2069'); // a name like «7 Rings» keeps its own direction
+  put(s);
   let n = s.length;
-  while (n > 1 && el.getComputedTextLength() > w) el.textContent = s.slice(0, --n).trim() + '…';
+  while (n > 1 && el.getComputedTextLength() > w) put(s.slice(0, --n).trim() + '…');
 }
 
 export function face() {

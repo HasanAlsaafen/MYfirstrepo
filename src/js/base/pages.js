@@ -5,6 +5,7 @@ import { S, byId, save } from './store.js';
 import { VIEW, render } from '../library/view.js';
 import { cue } from '../lyrics/screen.js';
 import { face } from '../player/bar.js';
+import { settingsPage } from '../settings.js';
 
 /* opening screen: at least a second, and gone as soon as the library is ready or it is tapped */
 export const born = Date.now();
@@ -28,7 +29,7 @@ export function page(p, top) {
     save();
   }
   document.body.dataset.p = p;
-  document.querySelector('h1').textContent = { play: 'شريط', lib: 'المكتبة', ai: 'المساعد' }[p];
+  document.querySelector('h1').textContent = { play: 'شريط', lib: 'المكتبة', ai: 'المساعد', set: 'الإعدادات' }[p];
   for (const b of $('nav').querySelectorAll('button'))
     b.dataset.p === p ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   if (p !== 'lib' && VIEW.sel) {
@@ -38,9 +39,15 @@ export function page(p, top) {
   bars();
   cue();
   if (p === 'play') face();
-  if (p === 'ai') aiPage();
+  refresh();
   $('main').scrollTop = top ? 0 : spot[p] || 0;
 }
+
+/* the pages that only report how things stand */
+export const refresh = () => {
+  if (S.page === 'ai') aiPage();
+  if (S.page === 'set') settingsPage();
+};
 
 export const bars = () => {
   $('mini').hidden = !S.cur || S.page === 'play' || !!VIEW.sel;

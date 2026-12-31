@@ -1,10 +1,9 @@
-import { $, num } from '../base/dom.js';
+import { num } from '../base/dom.js';
 import { DB, LIB, get, mem, put, tx } from '../base/store.js';
 import { act, dlg, done, prog, say, sheet } from '../base/ui.js';
 import { MIME } from './adding.js';
-import { tidySheet } from './tidy.js';
 import { render } from './view.js';
-import { LOG, keepLog, stats } from '../player/log.js';
+import { LOG, keepLog } from '../player/log.js';
 import { enqueue, prep } from '../player/queue.js';
 
 export const backupAt = () => {
@@ -288,34 +287,4 @@ export async function restore(f) {
       ? `امتلأت المساحة، استُعيد ${ok}`
       : [`استُعيد ${ok}`, had && `موجود من قبل ${had}`, bad && `تعذّر ${bad}`].filter(Boolean).join('، '),
   );
-}
-
-export function manage() {
-  const b = backupAt(),
-    days = Math.floor((Date.now() - b) / 864e5);
-  sheet(
-    `<h2>إدارة المكتبة</h2><p>${num(LIB.songs.length)}، ${(LIB.songs.reduce((a, t) => a + t.size, 0) / 1048576).toFixed(0)} ميغابايت على جهازك. ${b ? `آخر نسخة احتياطية: ${days < 1 ? 'اليوم' : days === 1 ? 'أمس' : 'قبل ' + days + ' يومًا'}.` : 'لم تحفظ نسخة احتياطية بعد، وحذف التطبيق يمحو أغانيك.'}</p><button class="go" data-a="b" style="margin:0 0 12px">حفظ نسخة احتياطية</button>` +
-      act('st', 'إحصاءات الاستماع') +
-      act('r', 'استعادة من نسخة') +
-      act('t', 'ترتيب الأسماء دون إنترنت') +
-      '<input type="file" id="zip" accept=".zip,application/zip" hidden>',
-    {
-      b: backup,
-      t: tidySheet,
-      st() {
-        stats(7);
-      },
-      r() {
-        $('zip').click();
-      },
-    },
-  );
-  $('zip').onchange = (e) => {
-    const f = e.target.files[0];
-    if (f) restore(f);
-  };
-}
-
-export function init() {
-  $('set').onclick = manage;
 }

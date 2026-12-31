@@ -2,7 +2,7 @@ import { AI, WHY, busy, fail, gemini, stopJob } from './gemini.js';
 import { needKey } from './key.js';
 import { $, TICK, esc, mix, num } from '../base/dom.js';
 import { page } from '../base/pages.js';
-import { LIB, S, byId, put, save } from '../base/store.js';
+import { LIB, S, byId, put } from '../base/store.js';
 import { UI, act, dlg, done, prog, say, sheet } from '../base/ui.js';
 import { gkey, render } from '../library/view.js';
 import { aiLyrics } from '../lyrics/listening.js';
@@ -26,14 +26,11 @@ export function aiPage() {
   put('acl', n ? (g === n ? 'كل أغانيك مصنّفة' : `${g} من ${n} مصنّفة`) : 'لا أغاني بعد', g);
   put('aly', n ? (l === n ? 'كل أغانيك لها كلمات' : `${l} من ${n} لها كلمات`) : 'لا أغاني بعد', l);
   put('aex', c ? (c.lrc ? c.title : 'تحتاج إلى كلمات الأغنية أولًا') : 'شغّل أغنية أولًا');
-  $('aau').setAttribute('aria-pressed', S.auto !== false);
-  $('acs').setAttribute('aria-pressed', S.sug !== false);
   {
     const k = LIB.songs.reduce((a, t) => a + (t.clips || []).length, 0);
     put('acp', k ? 'في قائمتك: ' + k : 'تقسيم الأغنية، أو أجمل ما فيها');
   }
-  $('akey').querySelector('strong').textContent = AI.key ? 'Gemini مربوط' : 'اربط Gemini';
-  put('akey', AI.key ? 'تغيير المفتاح أو حذفه' : 'مفتاح مجاني من Google، تضيفه مرة واحدة');
+  $('akn').hidden = !!AI.key;
 }
 
 export async function askMix() {
@@ -236,10 +233,5 @@ export function init() {
   $('ali').onclick = () => {
     const t = byId(S.cur);
     t ? playLike(t) : say('شغّل أغنية أولًا');
-  };
-  $('aau').onclick = () => {
-    S.auto = S.auto === false;
-    save();
-    aiPage();
   };
 }

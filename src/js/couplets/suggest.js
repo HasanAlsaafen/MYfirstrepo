@@ -1,9 +1,8 @@
-import { aiPage } from '../ai/assistant.js';
 import { AI, WHY, busy, fail, gemini, stopJob } from '../ai/gemini.js';
 import { needKey } from '../ai/key.js';
 import { $, esc, fmt, num, secs } from '../base/dom.js';
 import { page } from '../base/pages.js';
-import { LIB, S, byId, put, save } from '../base/store.js';
+import { LIB, S, byId, put } from '../base/store.js';
 import { act, dlg, done, prog, say, sheet } from '../base/ui.js';
 import { cutOf, flip, hasClip, keepClip, linesIn, savedAs, snap } from './parts.js';
 import { allClips, cardOf, svs } from './screen.js';
@@ -225,12 +224,6 @@ export async function suggest(ts) {
 
 export function init() {
   $('acp').onclick = clipAsk;
-  $('acs').onclick = () => {
-    S.sug = S.sug === false;
-    save();
-    aiPage();
-    sugBar();
-  };
   $('sg').onclick = async (e) => {
     const t = byId(S.cur),
       p = t?.pend?.find((c) => !hasClip(t, c));

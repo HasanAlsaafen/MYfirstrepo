@@ -117,16 +117,18 @@ class App:
 
     # where things are; when the screens change, only these change
     def nav(self, p): self.click(f'#nav [data-p={p}]')
-    def tab(self, v): self.nav('lib'); self.click(f'[data-v={v}]')
-    def manage(self): self.nav('lib'); self.click('#set')
+    def tab(self, v): self.nav('lib'); self.click(f'#tabs [data-v={v}]')
+    OWN = ('fav', 'mix', 'rec', 'top')
     def add(self, *files, wait=700): self.g.set_input_files('#file', list(files)); self.wait(1200 + wait * len(files))
-    PAGES = ('play', 'lib', 'ai')
-    def group(self, v): self.tab(v)
-    def tidy(self): self.manage(); self.act('t')
-    def save_backup(self): self.manage(); self.act('b'); self.g.wait_for_selector('[data-a=dl]')
-    def restore(self, path): self.manage(); self.g.set_input_files('#zip', path)
-    def key_menu(self): self.nav('ai'); self.click('#akey')
-    def song_more(self, a): self.act(a)
+    PAGES = ('play', 'lib', 'ai', 'set')
+    def group(self, v): self.tab('artists'); self.click(f'#by [data-v={v}]')
+    def tidy(self): self.nav('set'); self.click('#sti')
+    def save_backup(self): self.nav('set'); self.click('#bks'); self.g.wait_for_selector('[data-a=dl]')
+    def restore(self, path): self.nav('set'); self.g.set_input_files('#zip', path)
+    def key_menu(self): self.nav('set'); self.click('#akey')
+    def song_more(self, a):
+        if a in ('li', 'ar', 'up', 'dn', 'del'): self.act('more')
+        self.act(a)
     def toast(self): return self.text('#toast span') if self.shows('#toast') else ''
     def toast_button(self): self.click('#toast button'); self.wait(300)
     def sheet_ok(self): self.click('#sheet .go')
@@ -137,7 +139,7 @@ class App:
     # the player
     def at(self): return self.js('X.at()')
     def paused(self): return self.js("document.querySelector('#au').paused")
-    def playing(self): return self.text('#tt') if False else self.js("document.querySelector('#tt').textContent")
+    def playing(self): return self.js("document.querySelector('#tt').textContent").strip('\u2068\u2069')
     def seek(self, part): self.js("x=>{const s=document.querySelector('#seek');s.value=x*1000;s.dispatchEvent(new Event('input'))}", part)
     def key(self): self.js("localStorage.setItem('shareet-key','GOOD')")
     def ids(self): return self.js('X.T.map(t=>t.id)')
