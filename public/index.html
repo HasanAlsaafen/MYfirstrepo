@@ -392,7 +392,7 @@ function writeLabel(info) {
   $('thumb').hidden = !info?.thumbnail;
   if (!info) return;
   $('title').textContent = info.title;
-  $('meta').replaceChildren(...[info.source, info.duration && clock(info.duration)].filter(Boolean).map((text) => {
+  $('meta').replaceChildren(...[info.source, info.duration && clock(info.duration), info.picture].filter(Boolean).map((text) => {
     const span = document.createElement('span');
     span.textContent = text;
     return span;
@@ -666,6 +666,7 @@ function finished(id, job) {
   jobId = id;
   ready = null;
   $('form').hidden = true;
+  if (job.picture && video.title) writeLabel(Object.assign(video, { picture: job.picture }));
   $('save').href = `/api/jobs/${id}/file`;
   $('saveHint').textContent = job.playable === false ? 'الموقع الأصلي لا يوفر هذا الفيديو بترميز يدعمه iPhone. احفظه في Files وافتحه بتطبيق VLC.' : '';
   $('card').hidden = false;

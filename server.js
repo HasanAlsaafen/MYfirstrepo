@@ -86,14 +86,23 @@ function run(command, args) {
   });
 }
 
-// Does the iPhone play this file? Null when ffprobe cannot tell.
-async function playsOnPhone(file) {
-  const out = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,codec_tag_string', '-of', 'json', file]);
+// Which video to take. The iPhone opens H.264, so that comes first, but never a tiny copy of it:
+// Facebook names no codec for its "hd" and "sd" files (they are H.264), and a named 144p would win over them.
+const named = (height) => ['bv*', 'b'].map((kind) => `${kind}[vcodec~="^(avc|h264)"][height>=${height}]${kind === 'b' ? '' : '+ba'}`);
+const anyVideo = [...named(340), 'b[format_id=sd]', 'bv*+ba', 'b'];
+const videoChoice = (quality) => (quality !== 'best' && Number(quality) < 700 ? anyVideo : [...named(700), 'b[format_id=hd]', ...anyVideo]).join('/');
+
+// The picture size of a finished file ("720p"), and whether the iPhone plays it. Null when ffprobe cannot tell.
+async function inspect(file) {
+  const out = await run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=codec_name,codec_tag_string,width,height', '-of', 'json', file]);
   try {
     const video = JSON.parse(out).streams[0];
-    return video.codec_name === 'h264' || (video.codec_name === 'hevc' && video.codec_tag_string === 'hvc1');
+    return {
+      playable: video.codec_name === 'h264' || (video.codec_name === 'hevc' && video.codec_tag_string === 'hvc1'),
+      picture: `${Math.min(video.width, video.height)}p`,
+    };
   } catch {
-    return null;
+    return { playable: null, picture: null };
   }
 }
 
@@ -102,7 +111,7 @@ async function finishJob(job, name, format) {
   if (format === 'mp4' || format === 'mov') {
     job.phase = 'process';
     const file = path.join(job.dir, name);
-    job.playable = await playsOnPhone(file);
+    Object.assign(job, await inspect(file));
     if (format === 'mov' && job.playable) {
       const target = `${path.parse(name).name}.mov`;
       const made = await run('ffmpeg', ['-v', 'error', '-y', '-i', file, '-map', '0:v:0', '-map', '0:a:0?', '-c', 'copy', path.join(job.dir, target)]);
@@ -242,7 +251,7 @@ app.post('/api/jobs', (req, res) => {
     mp3: ['-f', 'ba/b', '-S', 'acodec:mp3,vext,res:480', '-x', '--audio-format', 'mp3', '--audio-quality', '0', '--ppa', 'ExtractAudio+ffmpeg_o:-compression_level 7'],
     m4a: ['-f', 'ba[ext=m4a]/ba/b', '-S', 'acodec:aac,vext,aext,res:480', '-x', '--audio-format', 'm4a'],
   }[format] ?? [
-    '-f', 'bv*+ba/b',
+    '-f', videoChoice(quality),
     // The iPhone opens H.264 with AAC, not VP9 or AV1, so the codec comes before the resolution.
     // When a site does not name the codec, an MP4 file is the safe one (not AVI or OGV).
     '-S', `vcodec:h264,vext,${quality === 'best' ? 'res' : `res:${quality}`},acodec:aac`,
@@ -261,7 +270,7 @@ app.post('/api/jobs', (req, res) => {
     '-o', '%(title).120B.%(ext)s',
   ], url);
 
-  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'search', info: null, blocked: false, file: null, size: 0, playable: null, error: null };
+  const job = { dir, child, status: 'running', percent: 0, speed: '', phase: 'search', info: null, blocked: false, file: null, size: 0, playable: null, picture: null, error: null };
   jobs.set(id, job);
 
   let err = '';
@@ -327,9 +336,9 @@ app.post('/api/jobs', (req, res) => {
 app.get('/api/jobs/:id', (req, res) => {
   const job = jobs.get(req.params.id);
   if (!job) return res.status(404).json({ error: 'انتهت صلاحية هذا التحميل.' });
-  const { status, percent, speed, phase, info, blocked, size, playable, error } = job;
+  const { status, percent, speed, phase, info, blocked, size, playable, picture, error } = job;
   const name = job.file && cleanTitle(job.file);
-  res.json({ status, percent, speed, phase, info, blocked, name, size, playable, error });
+  res.json({ status, percent, speed, phase, info, blocked, name, size, playable, picture, error });
 });
 
 app.delete('/api/jobs/:id', (req, res) => {
