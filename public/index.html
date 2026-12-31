@@ -714,6 +714,7 @@ function bring(id, job) {
   request.onerror = () => ended(null);
   request.send();
 }
+let since = 0; // when the server began to prepare the file
 async function poll(id, automatic) {
   if (id !== jobId) return;
   try {
@@ -736,7 +737,8 @@ async function poll(id, automatic) {
     $('bar').value = job.percent;
     tape('rolling', job.percent / 100);
     const preparing = job.phase === 'process';
-    $('status').textContent = preparing ? 'جارٍ تجهيز الملف' : `جارٍ التحميل \u2066${Math.round(job.percent)}%\u2069`;
+    since = preparing ? since || Date.now() : 0;
+    $('status').textContent = preparing ? (video.kind === 'audio' && Date.now() - since > 6000 ? 'جارٍ تحويل الصوت. المقاطع الطويلة تأخذ وقتًا أطول.' : 'جارٍ تجهيز الملف') : `جارٍ التحميل \u2066${Math.round(job.percent)}%\u2069`;
     $('speed').textContent = preparing ? '' : job.speed;
   } catch (err) {
     if (id !== jobId) return;

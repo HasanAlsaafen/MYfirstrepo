@@ -56,7 +56,15 @@ function explain(stderr) {
 
 // Arguments go in as an array (no shell), and "--" keeps the URL from being read as an option.
 function runYtDlp(args, url) {
-  return spawn(YTDLP, [...BASE_ARGS, ...args, '--', url], { windowsHide: true });
+  // A group of its own, so that stop() also reaches the ffmpeg it starts.
+  return spawn(YTDLP, [...BASE_ARGS, ...args, '--', url], { windowsHide: true, detached: process.platform !== 'win32' });
+}
+
+// Ends yt-dlp and the ffmpeg under it: a conversion left behind would slow down every later download.
+function stop(child) {
+  if (!child?.pid || child.exitCode !== null || child.signalCode !== null) return;
+  if (process.platform === 'win32') return void spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { windowsHide: true }).on('error', () => child.kill());
+  try { process.kill(-child.pid, 'SIGTERM'); } catch { child.kill(); }
 }
 
 function spawnError(err) {
@@ -110,7 +118,7 @@ async function finishJob(job, name, format) {
 function removeJob(id) {
   const job = jobs.get(id);
   if (!job) return;
-  job.child?.kill();
+  stop(job.child);
   jobs.delete(id);
   fs.rm(job.dir, { recursive: true, force: true }, () => {});
 }
@@ -172,7 +180,7 @@ app.post('/api/info', (req, res) => {
   lookups += 1;
   const child = runYtDlp(['--dump-single-json', '--playlist-items', '1'], url);
   child.once('close', () => { lookups -= 1; });
-  const timer = setTimeout(() => child.kill(), 60_000);
+  const timer = setTimeout(() => stop(child), 60_000);
   let out = '';
   let err = '';
   child.stdout.setEncoding('utf8').on('data', (d) => (out += d));
@@ -229,8 +237,10 @@ app.post('/api/jobs', (req, res) => {
   fs.mkdirSync(dir);
 
   const choice = {
-    mp3: ['-f', 'ba/b', '-x', '--audio-format', 'mp3', '--audio-quality', '0'],
-    m4a: ['-f', 'ba[ext=m4a]/ba/b', '-x', '--audio-format', 'm4a'],
+    // Converting ten minutes of sound takes minutes on a small server, and copying it takes seconds.
+    // So a source that already has the wanted codec comes first, then a small MP4.
+    mp3: ['-f', 'ba/b', '-S', 'acodec:mp3,vext,res:480', '-x', '--audio-format', 'mp3', '--audio-quality', '0', '--ppa', 'ExtractAudio+ffmpeg_o:-compression_level 7'],
+    m4a: ['-f', 'ba[ext=m4a]/ba/b', '-S', 'acodec:aac,vext,aext,res:480', '-x', '--audio-format', 'm4a'],
   }[format] ?? [
     '-f', 'bv*+ba/b',
     // The iPhone opens H.264 with AAC, not VP9 or AV1, so the codec comes before the resolution.
@@ -378,7 +388,7 @@ if (PUBLIC && SELF) {
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
-    for (const job of jobs.values()) job.child?.kill();
+    for (const job of jobs.values()) stop(job.child);
     fs.rmSync(ROOT, { recursive: true, force: true });
     process.exit(0);
   });
