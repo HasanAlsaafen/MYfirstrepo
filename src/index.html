@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مشغّل شريط</title>
+<meta name="claude:search" content="A personal Arabic music player drawn as a cassette tape whose reels turn as a song plays. The listener adds audio or video files from the phone, keeping only the sound of a video, then searches, favourites, builds playlists, shuffles, repeats, changes speed and sets a sleep timer. Petrol ground, pink label, tomato accent. Also: mp3 player, مشغل موسيقى, كاسيت.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#031f23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="شريط">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png">
+<link rel="apple-touch-icon" href="icons/180.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start/375x667-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/375x812-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/390x844-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/393x852-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/402x874-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="icons/start/414x896-2.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/414x896-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/420x912-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/428x926-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/430x932-3.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="icons/start/440x956-3.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<!-- styles -->
+</head>
+<body data-p="play">
+
+<div id="splash" role="status" aria-label="يُفتح شريط"><svg viewBox="0 0 348 232" aria-hidden="true"><rect width="348" height="232" rx="22" fill="#12262a"/><rect x="22" y="20" width="304" height="160" rx="12" fill="#ffd9cf"/><path d="M22 66h304v102a12 12 0 0 1-12 12H34a12 12 0 0 1-12-12z" fill="#ff5a3c"/><rect x="58" y="72" width="232" height="100" rx="50" fill="#12262a"/><circle cx="110" cy="122" r="44" fill="#fff3ee"/><g class="sr"><circle cx="110" cy="122" r="27" fill="#12262a"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(0 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(60 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(120 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(180 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(240 110 122)"/><rect x="105" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(300 110 122)"/></g><circle cx="238" cy="122" r="44" fill="#fff3ee"/><g class="sr"><circle cx="238" cy="122" r="27" fill="#12262a"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(0 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(60 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(120 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(180 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(240 238 122)"/><rect x="233" y="94" width="10" height="16" fill="#fff3ee" transform="rotate(300 238 122)"/></g><path d="M76 232l14-34h168l14 34z" fill="#0a181b"/></svg><strong>شريط</strong><p id="sl"></p></div>
+<div id="top0"></div>
+<div id="main">
+<header class="wrap">
+<h1>شريط</h1>
+<div class="top"><button id="set" aria-label="إدارة المكتبة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><i hidden></i></button><input type="file" id="file" multiple accept="audio/*,video/*,.mp4,.mov,.m4v,.webm,.mkv,.mp3,.m4a,.aac,.wav,.flac,.ogg,.opus"><label class="add" for="file"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إضافة</label></div>
+</header>
+
+<section id="deck" class="wrap" aria-label="المشغّل">
+<svg id="tape" viewBox="0 0 400 252" role="img" aria-label="شريط كاسيت">
+<defs><clipPath id="win"><rect x="112" y="122" width="176" height="56" rx="8"/></clipPath><clipPath id="cv"><rect x="314" y="34" width="50" height="50" rx="4"/></clipPath></defs>
+<rect x="6" y="10" width="388" height="238" rx="16" fill="#031f23"/>
+<rect x="6" y="4" width="388" height="238" rx="16" fill="#12262a"/>
+<path d="M22 5h356a15 15 0 0 1 15 15v3a15 15 0 0 0-15-15H22A15 15 0 0 0 7 23v-3A15 15 0 0 1 22 5z" fill="#4a6b70"/>
+<rect x="24" y="22" width="352" height="172" rx="10" fill="var(--pink)"/>
+<path id="stripe" d="M24 104h352v80a10 10 0 0 1-10 10H34a10 10 0 0 1-10-10z" fill="#ff5a3c"/>
+<path d="M24 98h352v3H24z" fill="#0a2226"/>
+<path d="M38 88h266" stroke="#d79b8c"/>
+<g id="art" hidden><image x="314" y="34" width="50" height="50" clip-path="url(#cv)" preserveAspectRatio="xMidYMid slice"/></g>
+<text id="tt" x="364" y="58" direction="rtl" font-family="Lalezar,Tahoma" font-size="25" fill="#0a2226">شريطك فارغ</text>
+<text id="ta" x="364" y="80" direction="rtl" font-family="IBM Plex Sans Arabic,Tahoma" font-size="14" fill="#5b3d38">أضف أغانيك من الهاتف</text>
+<rect x="96" y="112" width="208" height="76" rx="38" fill="#12262a"/>
+<g clip-path="url(#win)"><rect x="112" y="122" width="176" height="56" fill="#0b3b41"/><circle id="r1" cx="136" cy="150" r="62" fill="#3a2018"/><circle id="r2" cx="264" cy="150" r="24" fill="#3a2018"/><path d="M112 122h70l-34 56h-36z" fill="#fff" opacity=".07"/></g>
+<g id="hubs"></g>
+<path d="M82 242l12-36h212l12 36z" fill="#0a181b"/><path d="M94 206h212l1 3H93z" fill="#35555a"/>
+<g fill="#063f46"><circle cx="122" cy="227" r="7"/><circle cx="278" cy="227" r="7"/><rect x="160" y="222" width="10" height="10"/><rect x="230" y="222" width="10" height="10"/></g>
+<g fill="#5d7b80"><circle cx="18" cy="16" r="4"/><circle cx="382" cy="16" r="4"/><circle cx="18" cy="230" r="4"/><circle cx="382" cy="230" r="4"/></g>
+</svg>
+<button id="line" aria-label="الكلمات" hidden></button>
+<div class="bar" dir="ltr">
+<div id="sk"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="موضع التشغيل"></div>
+<div class="t"><span id="now">0:00</span><div><button id="bk" aria-label="ترجيع 10 ثوانٍ"><svg class="i" viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M18 6l-6 6 6 6"/></svg>10</button><button id="fw" aria-label="تقديم 10 ثوانٍ">10<svg class="i" viewBox="0 0 24 24"><path d="M13 6l6 6-6 6M6 6l6 6-6 6"/></svg></button></div><span id="dur">0:00</span></div>
+<div class="keys">
+<button id="shuf" aria-label="تشغيل عشوائي"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h3c5 0 7 12 12 12h3M3 18h3c2 0 3.500-2 4.800-4.500M13.500 10C15 7.500 16.500 6 18 6h3M18 3l3 3-3 3M18 15l3 3-3 3"/></svg></button>
+<button id="prev" aria-label="السابق"><svg class="i f" viewBox="0 0 24 24"><path d="M19 5v14L8 12zM5 5v14"/></svg></button>
+<button id="pp" aria-label="تشغيل"></button>
+<button id="next" aria-label="التالي"><svg class="i f" viewBox="0 0 24 24"><path d="M5 5v14l11-7zM19 5v14"/></svg></button>
+<button id="rep" aria-label="التكرار"><svg class="i" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg><b hidden>1</b></button>
+</div></div>
+<div class="extra">
+<button id="fav"><svg class="i" viewBox="0 0 24 24"><path d="M12 20S3 14.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 14.500 12 20 12 20z"/></svg>مفضلة</button>
+<button id="lyr"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg>الكلمات</button>
+<button id="qk"><svg class="i" viewBox="0 0 24 24"><path d="M8 4H4v16h4M16 4h4v16h-4M12 9v6M9 12h6"/></svg><span>كوبليه</span></button>
+<button id="up"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h9"/></svg>التالي</button>
+<button id="opt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="optl">المؤقّت</span></button>
+</div>
+<div id="cp" hidden><button id="cl1" aria-label="تكرار هذا الكوبليه"><svg class="i" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></button><span></span><button id="cl2">الأغنية كاملة</button></div>
+<div id="sg" hidden><div><small></small><strong dir="auto"></strong></div><button data-s="hear">استمع</button><button data-s="add">احفظ</button><button data-s="no" aria-label="تجاهل الاقتراح"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<button id="nx" hidden><span></span></button>
+<button id="inst" hidden>تثبيت التطبيق على الهاتف</button>
+<audio id="au" preload="auto"></audio>
+</section>
+
+<section id="lib"><div class="wrap">
+<div id="stick"><div class="tools"><input id="q" type="search" placeholder="ابحث عن أغنية أو فنان" aria-label="بحث"><select id="sort" aria-label="الترتيب"><option value="new">الأحدث</option><option value="title">الاسم</option><option value="artist">الفنان</option></select></div>
+<div id="tabs"></div></div>
+<div id="grp" hidden><button id="back" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><h2></h2></div>
+<div class="head"><span id="count"></span><div><button id="shall" hidden>خلط</button><button id="pall" hidden>تشغيل الكل</button><button id="newl" hidden>قائمة جديدة +</button><button id="ledit" hidden>تعديل القائمة</button><button id="pick">تحديد</button></div></div>
+<ul id="list"></ul>
+<div class="empty" id="empty"><h2></h2><p></p></div>
+<button id="more" hidden>عرض المزيد</button>
+</div></section>
+
+<section id="ai"><div class="wrap">
+<form id="af"><h2>ماذا تريد أن تسمع؟</h2><textarea id="aq" aria-label="صف ما تريد سماعه" placeholder="مثال: أغانٍ هادئة لآخر الليل، من غير أغانٍ حزينة"></textarea><button class="go" id="ago">جهّز لي قائمة</button></form>
+<div id="hint"></div>
+<h3>الأغنية الحالية</h3>
+<button class="tk" id="aex"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5"/></svg><div><strong>اشرح لي هذه الأغنية</strong><small></small></div></button>
+<button class="tk" id="ali"><svg class="i" viewBox="0 0 24 24"><circle cx="7" cy="18" r="3"/><path d="M10 18V5l9-2v13"/><circle cx="16" cy="16" r="3"/></svg><div><strong>شغّل أغانيَ تشبهها</strong><small>من مكتبتك، حسب النوع والمزاج والفنان</small></div></button>
+<h3>الكوبليهات</h3>
+<button class="tk" id="acp"><svg class="i" viewBox="0 0 24 24"><path d="M8 4H4v16h4M16 4h4v16h-4M9 9h6M9 12h6M9 15h4"/></svg><div><strong>ابحث عن كوبليهات في أغانيّ</strong><small></small></div></button>
+<button class="tk" id="acs"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/></svg><div><strong>اقتراح أثناء الاستماع</strong><small>كوبليه من كل أغنية لها كلمات موقّتة، أو مقطع أعدته أكثر من مرة</small></div><span class="sw"></span></button>
+<h3>ترتيب المكتبة</h3>
+<button class="tk" id="acl"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h7l9 9-6 6-10-9zM8 9h.01"/></svg><div><strong>تصنيف الأغاني وتسميتها</strong><small></small><div class="pb"><i></i></div></div></button>
+<button class="tk" id="aly"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h4"/></svg><div><strong>كتابة كلمات الأغاني من الصوت</strong><small></small><div class="pb"><i></i></div></div></button>
+<button class="tk" id="aau"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><div><strong>تصنيف الأغاني الجديدة تلقائيًا</strong><small>يُحفظ النوع والمزاج، وتُعرض عليك الأسماء قبل تغييرها</small></div><span class="sw"></span></button>
+<h3>الاتصال</h3>
+<button class="tk" id="akey"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></svg><div><strong></strong><small></small></div></button>
+</div></section>
+
+</div>
+<div id="dock">
+<div id="toast" role="status" hidden><span></span><button hidden>تراجع</button></div>
+<div id="job" hidden><div class="wrap"><div class="l"><div><strong></strong><small></small></div><b></b><button>إيقاف</button></div><div class="pb" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div></div>
+<div id="bulk" hidden><div class="wrap"><span></span><button data-b="ed">تعديل</button><button data-b="ai">Gemini</button><button data-b="to">إلى قائمة</button><button data-b="del">حذف</button><button data-b="x">إلغاء</button></div></div>
+<div id="mini" hidden><i class="p"></i><div class="wrap"><button id="mt"></button><button id="mp" aria-label="تشغيل أو إيقاف"></button><button id="mn" aria-label="التالي"><svg class="i f" viewBox="0 0 24 24"><path d="M5 5v14l11-7zM19 5v14"/></svg></button></div></div>
+<nav id="nav" aria-label="الصفحات"><div>
+<button data-p="play"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.500" cy="12" r="2"/><circle cx="15.500" cy="12" r="2"/></svg>المشغّل</button>
+<button data-p="lib"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h6"/><circle cx="16" cy="18" r="2.500"/><path d="M18.500 18V6l2.500 2"/></svg>المكتبة</button>
+<button data-p="ai"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg>المساعد</button>
+</div></nav>
+</div>
+
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+
+<!-- app -->
+</body>
+</html>

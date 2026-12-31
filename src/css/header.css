@@ -1,0 +1,59 @@
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 12px 8px;
+}
+h1 {
+  font:
+    400 34px/1.05 Lalezar,
+    Tahoma,
+    sans-serif;
+  margin: 0;
+}
+.add {
+  background: var(--hot);
+  color: #240803;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.add svg {
+  margin: 0;
+}
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#set {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+#set i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--hot);
+}
+#file {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+#file:focus-visible + .add {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}

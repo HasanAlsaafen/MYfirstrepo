@@ -85,13 +85,10 @@ def serve():
     return f'http://localhost:{s.server_port}/'
 
 
-PEEK = ('T CP ED S CUTS cutOn queue|at byId partsOf linesIn cutOf nameParts clips put get render cutSound snooze allClips load prune parse').split('|')
-
-
 def page_html():
-    """The app as shipped, with its insides readable as window.X"""
-    s = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); i = s.rindex('}\n</script>')
-    return s[:i] + 'window.X={' + ''.join(f'get {n}(){{return {n}}},' for n in PEEK[0].split()) + ','.join(PEEK[1].split()) + ',setSleep:v=>{sleep=v}};' + s[i:]
+    """The app built with its insides readable as window.X (tests/peek.js)"""
+    out = os.path.join(CACHE, 'app.html')
+    return open(out, encoding='utf-8').read()
 
 
 class App:
@@ -148,6 +145,10 @@ class App:
 
 
 def lrc(lines): return '\n'.join(f'[{int(t // 60):02d}:{t % 60:05.2f}]{w}' for t, w in lines)
+
+
+def build():
+    for how in ([], ['--test']): subprocess.run(['node', os.path.join(ROOT, 'build.mjs'), *how], check=True)
 
 
 def run(*tests):

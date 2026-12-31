@@ -1,0 +1,494 @@
+dialog {
+  border: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  width: min(100%, 520px);
+  max-width: none;
+  margin: auto auto 0;
+  border-radius: 16px 16px 0 0;
+  max-height: 85%;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #021a1ecc;
+}
+.sheet {
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+.sheet h2 {
+  font:
+    400 26px/1.15 Lalezar,
+    Tahoma;
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+.sheet > h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  margin: -10px 0 2px;
+  padding: 10px 0 10px 56px;
+}
+.sheet label,
+.sheet h3 {
+  display: block;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dim);
+  margin: 12px 0 6px;
+}
+.sheet .act {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border-top: 1px solid var(--line);
+  min-height: 50px;
+}
+.sheet .go {
+  background: var(--hot);
+  color: #240803;
+  font-weight: 600;
+  border-radius: 8px;
+  width: 100%;
+  margin-top: 16px;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.opts button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 14px;
+}
+.opts [aria-pressed='true'] {
+  background: var(--pink);
+  color: var(--dark);
+}
+.sheet p {
+  margin: 0 0 12px;
+}
+.xx {
+  position: sticky;
+  top: 4px;
+  float: left;
+  z-index: 2;
+  background: var(--line);
+  border-radius: 50%;
+  margin: -6px 0 8px 12px;
+}
+.sheet .go.st {
+  position: sticky;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  min-height: 52px;
+  box-shadow: 0 0 0 8px var(--bg);
+}
+.sheet textarea {
+  width: 100%;
+  min-height: 180px;
+  background: var(--deep);
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  font: 16px/1.6 inherit;
+  font-family: inherit;
+  resize: vertical;
+}
+.ly button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font-size: 22px;
+  line-height: 1.45;
+  font-weight: 500;
+  padding: 8px 0;
+  color: #7fa9aa;
+  overflow-wrap: anywhere;
+  transition: color 0.25s;
+}
+.ly button.now {
+  color: var(--ink);
+}
+/* full screen lyrics: big lines, the sung one a third of the way down, controls always in reach */
+dialog.full {
+  height: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.full .sheet {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 16px calc(10px + var(--sab));
+  position: relative;
+}
+.full .xx {
+  position: absolute;
+  inset: calc(8px + env(safe-area-inset-top, 0px)) auto auto 16px;
+  margin: 0;
+}
+.lh {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding-left: 104px;
+}
+.lh div {
+  flex: 1;
+}
+.lh strong,
+.lh small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.lh strong {
+  font-weight: 600;
+}
+.lh small {
+  font-size: 14px;
+  color: var(--dim);
+}
+.lh button {
+  position: absolute;
+  left: 68px;
+}
+.full .ly {
+  flex: 1;
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 28px 0 55vh;
+  -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 70px), transparent);
+  mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 70px), transparent);
+}
+.ly::-webkit-scrollbar {
+  display: none;
+}
+.full .ly button {
+  font-size: 27px;
+  line-height: 1.38;
+  font-weight: 600;
+  padding: 10px 0;
+  color: #7fa9aa;
+}
+.full .ly button.past {
+  color: #5d8d8f;
+}
+.full .ly button.now {
+  color: var(--ink);
+}
+.full .ly.plain {
+  padding-bottom: 40px;
+}
+.full .ly.plain button {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 500;
+  min-height: 0;
+  padding: 5px 0;
+  cursor: default;
+}
+.ly p {
+  color: var(--dim);
+  font-size: 14px;
+  margin: 24px 0 0;
+}
+.gp {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  height: 52px;
+}
+.gp i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.22;
+  transition: opacity 0.3s;
+}
+.bk {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--dark);
+  font-weight: 600;
+  border-radius: 22px;
+  padding: 0 18px;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px #0006;
+}
+.lc {
+  flex: none;
+  position: relative;
+  padding-top: 4px;
+}
+.lc .t {
+  font-size: 14px;
+}
+.lc .pp {
+  width: 64px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--pink);
+  color: var(--dark);
+  border: 0;
+}
+.lc .pp svg {
+  width: 28px;
+  height: 28px;
+  margin: auto;
+}
+.tm {
+  background: var(--deep);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 6px;
+}
+.tm p {
+  margin: 0 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.tm p b {
+  font-weight: 600;
+}
+.tm .two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tm .two button {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 50px;
+  font-weight: 500;
+}
+.tm .end {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.tm .end button {
+  color: var(--pink);
+  padding: 0 6px;
+}
+.none {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 12vh;
+}
+.none h2 {
+  margin: 0 0 8px;
+}
+.none p {
+  color: var(--dim);
+  margin: 0 0 8px;
+}
+.ft {
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  padding: 8px 0;
+  display: flex;
+  gap: 8px;
+}
+.ft .go {
+  margin: 0;
+  flex: 1;
+  min-height: 56px;
+}
+.ft button:not(.go) {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 14px;
+}
+.big {
+  font:
+    400 44px/1.1 Lalezar,
+    Tahoma;
+  display: block;
+  margin-top: 12px;
+}
+.big + p {
+  color: var(--dim);
+}
+.days {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 110px;
+  margin: 8px 0 4px;
+}
+.days i {
+  flex: 1;
+  background: var(--hot);
+  border-radius: 3px 3px 0 0;
+  min-height: 2px;
+}
+.days i.z {
+  background: var(--line);
+}
+.ax {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dim);
+  font-size: 13px;
+}
+.rk {
+  margin: 0 0 12px;
+}
+.rk div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+.rk span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rk span + span {
+  flex: none;
+  color: var(--dim);
+  font-size: 14px;
+}
+.rk i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pink);
+}
+.cov {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  cursor: pointer;
+  color: var(--ink) !important;
+}
+.cov span {
+  width: 72px;
+  height: 72px;
+  border-radius: 6px;
+  background: var(--line) center/cover;
+  flex: none;
+}
+.cov input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.fix {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.fix > div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.fix .ck {
+  flex: none;
+  margin: 0;
+}
+.fix s {
+  display: block;
+  color: var(--dim);
+  font-size: 14px;
+}
+.fix b {
+  font-weight: 500;
+}
+.q li {
+  gap: 8px;
+  border-color: var(--line);
+  background: var(--bg);
+}
+.q div {
+  flex: 1;
+  padding: 8px 0;
+}
+.q strong,
+.q small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.q strong {
+  font-weight: 500;
+}
+.q small {
+  color: var(--dim);
+  font-size: 14px;
+}
+.q .hd {
+  touch-action: none;
+  cursor: grab;
+  color: var(--dim);
+}
+.q li.mv {
+  background: var(--line);
+  position: relative;
+}
+#dock #toast {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  inset-inline: 16px;
+  width: auto;
+  max-width: 480px;
+  margin-inline: auto;
+}
+dialog #toast {
+  position: sticky;
+  bottom: 12px;
+  margin: 0 16px 12px;
+}
+dialog.full #toast {
+  position: absolute;
+  bottom: calc(150px + var(--sab));
+  inset-inline: 16px;
+  margin: 0;
+}
+#toast {
+  background: var(--ink);
+  color: var(--dark);
+  border-radius: 8px;
+  padding: 4px 16px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 6px 20px #0006;
+}
+#toast button {
+  color: #b02a10;
+  font-weight: 600;
+  padding: 0 8px;
+}

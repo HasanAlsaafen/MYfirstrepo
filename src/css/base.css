@@ -1,0 +1,126 @@
+:root {
+  color-scheme: dark;
+  --bg: #063f46;
+  --deep: #042d33;
+  --line: #1c5c63;
+  --ink: #fff3ee;
+  --dim: #a9cbcb;
+  --pink: #ffd9cf;
+  --hot: #ff5a3c;
+  --dark: #0a2226;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+body {
+  margin: 0;
+  background: #031f23;
+  position: relative;
+  color: var(--ink);
+  font:
+    16px/1.5 'IBM Plex Sans Arabic',
+    Tahoma,
+    sans-serif;
+  padding-top: env(safe-area-inset-top, 0px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html {
+  height: 100%;
+  overflow: hidden;
+  background: #031f23;
+}
+/* installed on an iPhone: as tall as the screen itself, set by the script below */
+html.ip {
+  height: var(--full);
+  overflow: visible;
+}
+.ip body {
+  overflow: visible;
+}
+#main,
+#top0 {
+  background: var(--bg);
+}
+[data-p='lib'] :is(#main, #top0) {
+  background: var(--deep);
+}
+#top0 {
+  position: absolute;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+}
+#main {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: clip;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+}
+#main > * {
+  flex: none;
+  width: 100%;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+svg.i {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+  margin: auto;
+}
+svg.f {
+  fill: currentColor;
+}
+:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+.wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+.on {
+  color: var(--hot) !important;
+}
+[hidden] {
+  display: none !important;
+}
+[data-p='play'] :is(#lib, #ai, .top),
+[data-p='lib'] :is(#deck, #ai),
+[data-p='ai'] :is(#deck, #lib, .top) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
