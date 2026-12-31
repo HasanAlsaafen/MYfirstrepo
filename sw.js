@@ -1,5 +1,5 @@
 // Raise V whenever vendor/, fonts/, icons/ or quran.json change.
-const V = 'raff-10';
+const V = 'raff-11';
 const FILES = [
   "./",
   "index.html",
@@ -43,11 +43,16 @@ self.addEventListener('fetch', e => {
     return net().catch(() => hit || c.match('index.html'));
   }));
 });
-self.addEventListener('push', e => {
-  let m = {}; try { m = e.data.json(); } catch {}
-  e.waitUntil(self.registration.showNotification(m.title || 'حان وقت القراءة', { body: m.body || '', icon: 'icons/192.png', badge: 'icons/192.png', lang: 'ar', dir: 'rtl', tag: 'raff' }));
-});
+// The server says only which kind of reminder is due. The app has left the wording for each kind and day in a cache.
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let m = {}, s = null; try { m = e.data.json(); } catch {}
+  try { s = m.k && await (await (await caches.open('day-raff')).match('/__day'))?.json(); } catch {}
+  const d = s?.d?.[today()], x = d?.[m.k];
+  if (d && s.badge) try { await self.navigator.setAppBadge?.(d.n); } catch {}
+  await self.registration.showNotification(x?.t || m.title || 'خطة اليوم', { body: x?.b || m.body || '', icon: 'icons/192.png', badge: 'icons/192.png', lang: 'ar', dir: 'rtl', tag: 'raff', renotify: true, data: { go: x?.go || m.go || '' } });
+})()));
 self.addEventListener('notificationclick', e => {
-  e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(w => w[0] ? w[0].focus() : self.clients.openWindow('./')));
+  e.notification.close(); const go = e.notification.data?.go || '';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async w => { if (!w[0]) return self.clients.openWindow('./?go=' + go); await w[0].focus().catch(() => {}); w[0].postMessage({ go }); }));
 });

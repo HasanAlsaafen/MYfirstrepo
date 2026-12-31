@@ -1,5 +1,6 @@
 // Reading reminders. A subscription holds only: push endpoint, hours, time zone,
-// the last day the goals were met and the streak length.
+// the last day the goals were met, the streak length, what each hour is for (`k`)
+// and which of those purposes are done on day `dkd` (`dk`). The wording is written on the phone.
 const http = require('http'), crypto = require('crypto'), webpush = require('web-push');
 const { createClient } = require('redis');
 const { VAPID_PUBLIC, VAPID_PRIVATE, REDIS_URL, SITE = 'https://raff-reader.onrender.com', PORT = 10000 } = process.env;
@@ -9,6 +10,7 @@ const db = createClient({ url: REDIS_URL }); db.on('error', e => console.error('
 const { DURBA_SITE = 'https://durba-ad3v.onrender.com' } = process.env, ORIGINS = [SITE, DURBA_SITE];
 const HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.apple\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
 const MAX = 200, tested = new Map();
+const KIND = { plan: ['خطة اليوم', 'افتح التطبيق لترى ما بقي منها.', 'today'], hz: ['وقت التسميع', 'سمّع ما حان موعده من حفظك.', 'hz'], read: ['وقت القراءة', 'أكمل كتابك من حيث توقفت.', 'book'], lang: ['وقت اللغات', 'بضع دقائق من المراجعة تكفي.', 'lang'], night: ['قبل النوم', 'إن حفظت درساً اليوم فسمّعه مرة قبل أن تنام.', 'hz'] };
 const id = e => crypto.createHash('sha256').update(e).digest('hex').slice(0, 32);
 
 function clean(b) {
@@ -16,8 +18,10 @@ function clean(b) {
   if (u.protocol !== 'https:' || !HOSTS.test(u.hostname) || s.endpoint.length > 1000) throw 0;
   if (typeof s.keys?.p256dh !== 'string' || typeof s.keys?.auth !== 'string' || s.keys.p256dh.length > 200 || s.keys.auth.length > 100) throw 0;
   const tz = String(b.tz || 'Asia/Hebron'); new Intl.DateTimeFormat('en', { timeZone: tz });
-  const h = [...new Set((Array.isArray(b.h) ? b.h : []).map(Number))].filter(x => Number.isInteger(x) && x >= 5 && x <= 23).slice(0, 3);
-  return { ...(b.app === 'durba' ? { app: 'durba', lang: b.lang === 'en' ? 'en' : 'ar' } : {}), sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
+  const h = [...new Set((Array.isArray(b.h) ? b.h : []).map(Number))].filter(x => Number.isInteger(x) && x >= 5 && x <= 23).slice(0, 4);
+  // Purposes belong to the reading app only.
+  const K = b.app === 'durba' ? {} : { k: Object.fromEntries(h.filter(x => Object.hasOwn(KIND, b.k?.[x])).map(x => [x, b.k[x]])), dk: (Array.isArray(b.dk) ? b.dk : []).filter(x => Object.hasOwn(KIND, x)).slice(0, 5), dkd: /^\d{4}-\d\d-\d\d$/.test(b.dkd) ? b.dkd : '' };
+  return { ...(b.app === 'durba' ? { app: 'durba', lang: b.lang === 'en' ? 'en' : 'ar' } : {}), sub: { endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }, tz, h, done: /^\d{4}-\d\d-\d\d$/.test(b.done) ? b.done : '', skip: b.skip === true, ...K, n: Math.min(9999, Math.max(0, Math.floor(Number(b.n) || 0))) };
 }
 function local(tz, t = Date.now()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(t).map(x => [x.type, x.value]));
@@ -40,9 +44,11 @@ async function push(k, s, msg) {
 async function due(k, day, hour) {
   const raw = await db.hGet('subs', k); if (!raw) return;
   const s = JSON.parse(raw); if (!s.h.includes(hour)) return;
-  if (s.done === day && s.skip) return console.log('skip, goals met', k.slice(0, 6), hour);
+  // `night` is listed as done when there was no lesson to repeat; a finished plan does not cancel it.
+  const kd = s.k?.[hour], own = kd && s.dkd === day && s.dk?.includes(kd);
+  if (kd === 'night' ? own : s.skip && (own || s.done === day)) return console.log('skip, done', k.slice(0, 6), hour);
   const key = `sent:${k}:${day}:${hour}`;
-  if (await db.set(key, '1', { NX: true, EX: 90000 })) { if (await push(k, s, text(s, day))) console.log('sent', k.slice(0, 6), hour); else await db.del(key); }
+  if (await db.set(key, '1', { NX: true, EX: 90000 })) { if (await push(k, s, kd ? { k: kd, title: KIND[kd][0], body: KIND[kd][1], go: KIND[kd][2] } : text(s, day))) console.log('sent', k.slice(0, 6), hour); else await db.del(key); }
 }
 function arm(k, s, t = local(s.tz)) {
   let n = 0;
@@ -82,7 +88,7 @@ const server = http.createServer(async (q, r) => {
     if (p === '/test') {
       if (Date.now() - (tested.get(k) || 0) < 10000) return out(429, { error: 'wait' });
       if (tested.size > 1000) tested.clear(); tested.set(k, Date.now());
-      return (await push(k, s, s.lang === 'en' ? { title: 'Notifications work', body: 'Your practice reminder will arrive at the times you chose.', lang: 'en' } : { title: 'الإشعارات تعمل', body: s.app === 'durba' ? 'سيصلك تذكير التدريب في المواعيد التي اخترتها.' : 'سيصلك تذكير القراءة في المواعيد التي اخترتها.' })) ? out(200, { ok: true }) : out(502, { error: 'push' });
+      return (await push(k, s, s.lang === 'en' ? { title: 'Notifications work', body: 'Your practice reminder will arrive at the times you chose.', lang: 'en' } : { title: 'الإشعارات تعمل', body: s.app === 'durba' ? 'سيصلك تذكير التدريب في المواعيد التي اخترتها.' : 'سيصلك التذكير في المواعيد التي اخترتها.', ...(s.k && Object.keys(s.k).length ? { k: 'plan' } : {}) })) ? out(200, { ok: true }) : out(502, { error: 'push' });
     }
     out(404, {});
   } catch (e) { console.error(e); if (!r.headersSent) out(500, { error: 'server' }); }
@@ -92,7 +98,7 @@ async function report() {
   for (const [k, raw] of Object.entries(await db.hGetAll('subs'))) {
     const s = JSON.parse(raw), t = local(s.tz), sent = [];
     for (const h of s.h) if (await db.exists(`sent:${k}:${t.day}:${h}`)) sent.push(h);
-    console.log('sub', k.slice(0, 6), new URL(s.sub.endpoint).hostname, JSON.stringify({ h: s.h, tz: s.tz, done: s.done, skip: s.skip, since: new Date(s.since || 0).toISOString(), sentToday: sent }));
+    console.log('sub', k.slice(0, 6), new URL(s.sub.endpoint).hostname, JSON.stringify({ h: s.h, k: s.k, tz: s.tz, done: s.done, skip: s.skip, since: new Date(s.since || 0).toISOString(), sentToday: sent }));
   }
 }
 if (require.main === module) db.connect().then(() => server.listen(PORT, () => { console.log('ready'); report().catch(e => console.error(e.message)); }));
