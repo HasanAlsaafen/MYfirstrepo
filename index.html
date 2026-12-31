@@ -88,6 +88,10 @@ form.g{display:grid;gap:14px}
 .bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;height:170px}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}.badge{background:var(--soft);border-radius:12px;padding:14px;display:grid;gap:6px;justify-items:center;text-align:center;align-content:start;font-size:14px}.badge b{font-weight:500;font-size:16px}.badge svg{width:46px;height:46px;fill:none;stroke:var(--mut);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;opacity:.55}.badge.ok{background:var(--wine);color:#fff}.badge.ok svg{stroke:#7fe5dc;opacity:1}.badge .bar{width:100%;height:6px;background:var(--bg)}.badge .mut{font-size:13px}
 @media(max-width:420px){nav button{font-size:13px}.rank{grid-template-columns:minmax(0,1fr) 120px}}
+.lng{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#ffffff1f;border-radius:12px;padding:4px;margin:14px 0 4px}.lng button{background:none;color:#fff;border-radius:9px;padding:8px}.lng button[aria-pressed=true]{background:#fff;color:#6d1a36;font-weight:700}
+.frn{display:grid;gap:12px}.frn h3{font-size:18px;margin-top:8px}.frn ul{margin:0;padding-inline-start:20px;display:grid;gap:8px}.frx{font-family:Literata,Georgia,serif;font-weight:600;color:var(--teal);unicode-bidi:isolate;cursor:pointer}.tw{overflow-x:auto}.frtb{border-collapse:collapse;width:100%}.frtb td,.frtb th{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;font-weight:400}.frtb th{color:var(--mut);font-size:14px}
+.frtx{display:grid;gap:12px;margin-top:10px}.frtx .en{font-size:19px;line-height:1.6}.frtx .en span{cursor:pointer}.fk{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.fk button{padding:8px 0;background:var(--bg);font-family:Literata,Georgia,serif;font-size:18px}form>.fk button{border:1px solid var(--line)}
+.ord,.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}.ord{min-height:58px;border-bottom:2px solid var(--line);padding-bottom:8px}.ord button,.bank button{background:var(--bg);font-size:18px;padding:8px 13px}.bank button:disabled{opacity:.25}.frwhy{background:var(--bg);padding:10px 14px;border-radius:10px}
 /* launch screen: the start-up images in icons/ are its first frame (class "still") */
 #spl{position:fixed;inset:0;z-index:20;background:#6d1a36;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;text-align:center;transition:opacity .32s ease-out}#spl.bye{opacity:0;pointer-events:none}
 .sb{display:flex;align-items:flex-end;justify-content:center;gap:5px;width:min(250px,72vw);height:170px;border-bottom:7px solid #d98ba0;border-radius:0 0 3px 3px}
@@ -142,6 +146,7 @@ try { if (sessionStorage.raffOn || location.search || JSON.parse(localStorage.ge
 <input type="file" id="file" accept=".pdf,.epub,.txt,application/pdf,application/epub+zip,text/plain" hidden>
 <input type="file" id="rest" accept=".json,application/json" hidden>
 <script src="texts.js"></script>
+<script src="vendor/french.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
