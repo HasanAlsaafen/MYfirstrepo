@@ -18,7 +18,8 @@ import { init as couplets } from './couplets/screen.js';
 import { init as suggest } from './couplets/suggest.js';
 import { init as pages } from './base/pages.js';
 import { init as settings } from './settings.js';
+import { init as pull } from './base/pull.js';
 import { init as app } from './app.js';
 
 for (const init of [dom, store, key, place, engine, clips, bar, ui, adding, view, keyMenu, tagging, assistant]) init();
-for (const init of [listening, lyrics, couplets, suggest, settings, pages, app]) init();
+for (const init of [listening, lyrics, couplets, suggest, settings, pages, pull, app]) init();

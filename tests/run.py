@@ -4,7 +4,7 @@ import subprocess, sys, tempfile
 import lib, test_assistant, test_couplets, test_layout, test_library, test_player, test_screens
 
 ALL = [test_couplets.running, test_couplets.cards, test_player.controls, test_couplets.changes, test_player.place, test_assistant.lyrics, test_library.library, test_assistant.assistant,
-       test_couplets.suggestions, test_couplets.division, test_layout.layout, test_library.backup, test_couplets.accuracy, test_layout.opening, test_layout.iphone, test_screens.screens, test_screens.network]
+       test_couplets.suggestions, test_couplets.division, test_layout.layout, test_library.backup, test_couplets.accuracy, test_layout.opening, test_layout.iphone, test_screens.screens, test_screens.network, test_screens.pull]
 want = sys.argv[1:]
 if 'half' not in want: lib.build()
 want = [w for w in want if w != 'half']

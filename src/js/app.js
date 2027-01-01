@@ -1,6 +1,7 @@
 import { AI } from './ai/gemini.js';
 import { $, PLAY, au } from './base/dom.js';
 import { born, greet, lift, page } from './base/pages.js';
+import { before, reload } from './base/pull.js';
 import { DB, LIB, S, all, byId, get, openDb, save2, sweep } from './base/store.js';
 import { dlg, say, sheet } from './base/ui.js';
 import { render } from './library/view.js';
@@ -29,16 +30,7 @@ export const newer = async () => {
   }
 };
 
-export const offer = () =>
-  say(
-    'وصل تحديث جديد',
-    () => {
-      leave();
-      location.reload();
-    },
-    true,
-    'تحديث',
-  );
+export const offer = () => say('وصل تحديث جديد', reload, true, 'تحديث');
 
 export const news = async () => {
   if (AI.job || document.hidden || Date.now() - asked < 6e5) return;
@@ -127,7 +119,7 @@ export function init() {
     if (!DB.open) say('المتصفح لا يسمح بالحفظ هنا، ستبقى الأغاني حتى إغلاق الصفحة');
     if (S.cur && !byId(S.cur)) S.cur = null;
     render();
-    page(!LIB.songs.length ? 'lib' : S.cur ? (S.page === 'lib' ? 'lib' : 'play') : 'lib', true);
+    page(before?.page || (!LIB.songs.length ? 'lib' : S.cur ? (S.page === 'lib' ? 'lib' : 'play') : 'lib'), true);
     if (S.cur) {
       let sq = null;
       try {
@@ -143,10 +135,15 @@ export function init() {
       DB.booted = true;
       const d = byId(S.cur).dur;
       greet();
-      await load(S.cur, false, d && S.pos > d - 2 && S.pos < d + 3 ? 0 : S.pos);
+      await load(S.cur, !!before?.on, d && S.pos > d - 2 && S.pos < d + 3 ? 0 : S.pos);
     } else greet();
     DB.booted = true;
-    setTimeout(lift, Math.max(0, 1300 - (Date.now() - born)));
+    // a phone may refuse to go on playing without a tap
+    if (before?.on)
+      setTimeout(() => {
+        if (au.paused) say('اضغط زر التشغيل للمتابعة من المكان نفسه');
+      }, 1500);
+    setTimeout(lift, before ? 0 : Math.max(0, 1300 - (Date.now() - born)));
     if (DB.open) sweep();
     document.fonts?.ready.then(face);
   })();

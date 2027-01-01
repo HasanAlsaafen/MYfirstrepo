@@ -1,0 +1,28 @@
+/* lies behind the page, and shows as the page is pulled down */
+#pull {
+  position: absolute;
+  inset: env(safe-area-inset-top, 0px) 0 auto;
+  height: 120px;
+  background: var(--bg);
+  color: var(--dim);
+}
+[data-p='lib'] #pull {
+  background: var(--deep);
+}
+#pull div {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+#pull svg {
+  width: 34px;
+  height: 34px;
+}
+#pull.go svg {
+  animation: sp 0.8s linear infinite;
+}
+#main.ease {
+  transition: transform 0.2s ease-out;
+}
