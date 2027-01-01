@@ -96,9 +96,17 @@
   .tape.busy .reel, .tape.rolling .reel { animation:turn 2.6s linear infinite; }
   @keyframes turn { to { transform:rotate(-360deg); } }
   @media (prefers-reduced-motion:reduce) {
-    .tape.busy .reel, .tape.rolling .reel, .tape.busy .stripes div { animation:none; }
+    .tape.busy .reel, .tape.rolling .reel, .tape.busy .stripes div, .pulled.refreshing .reel { animation:none; }
     * { transition:none !important; }
   }
+
+  /* Pull down to refresh: the page follows the finger and the tape rewinds. */
+  html.pullable { overscroll-behavior-y:none; }
+  #pull { position:absolute; z-index:-1; top:calc(14px + env(safe-area-inset-top)); inset-inline:16px; margin:0; text-align:center; font-weight:600; opacity:0; }
+  .pulled { transform:translateY(var(--pull, 0px)); }
+  .pulled.settling { transition:transform .3s cubic-bezier(.3, .9, .3, 1); }
+  .pulled .reel { transform:rotate(var(--turn, 0deg)); }
+  .pulled.refreshing .reel { animation:turn .9s linear infinite reverse; }
 
   /* Launch: the tape starts in the middle of the screen, rolls once, then moves up to its place. */
   .landing .tape { transition:transform .45s cubic-bezier(.3, .9, .3, 1); }
@@ -175,6 +183,7 @@
 </style>
 </head>
 <body>
+<p id="pull" aria-hidden="true"></p>
 <main id="main">
   <header class="tape" id="tape">
     <div class="label">
@@ -201,6 +210,19 @@
       const still = location.hash === '#launch-image'; // used once, to draw the pictures in /launch
       const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
       let seen = true, busy = false;
+      // Just refreshed by pulling down: stay lowered for a moment, to say that it is done.
+      try {
+        if (sessionStorage.getItem('refreshed')) {
+          sessionStorage.removeItem('refreshed');
+          const pull = document.getElementById('pull');
+          pull.textContent = 'تم التحديث';
+          pull.style.opacity = 1;
+          main.style.setProperty('--pull', '52px');
+          main.classList.add('pulled');
+          setTimeout(() => { main.classList.add('settling'); main.style.setProperty('--pull', '0px'); pull.style.opacity = 0; }, 900);
+          setTimeout(() => main.classList.remove('pulled', 'settling'), 1250);
+        }
+      } catch {}
       try { seen = sessionStorage.getItem('launched'); sessionStorage.setItem('launched', '1'); busy = localStorage.getItem('current-download'); } catch {}
       if (!still && (!app || seen || busy || location.search || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
       // The iPhone shows its picture on the whole screen, while the page starts below the status bar.
@@ -790,13 +812,81 @@ $('copyBase').addEventListener('click', async () => {
 });
 $('hideShare').addEventListener('click', () => { store.set(SHARE_DONE, 1); $('shareSetup').hidden = true; });
 
+/* ---------- pull down to refresh: an app on the iPhone's Home Screen has no such gesture of its own ---------- */
+const TYPED = 'typed', READY = 64, HELD = 52;
+let refreshing = false;
+const within = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+// A plain reload would show the copy saved on the phone, so the newest page is saved first.
+async function newestPage() {
+  const reply = await fetch('/index.html', { cache: 'no-store' });
+  if (!reply.ok || reply.headers.get('X-App') !== 'video-downloader') throw new Error('not ready');
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+  for (const name of await caches.keys()) await (await caches.open(name)).put('/', reply.clone());
+  const worker = await navigator.serviceWorker.getRegistration();
+  const taken = new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, { once:true }));
+  await worker?.update();
+  if (worker?.installing || worker?.waiting) await within(taken, 6000).catch(() => {});
+}
+async function refreshApp() {
+  refreshing = true;
+  lower(HELD, 'جارٍ التحديث', true);
+  $('main').classList.add('refreshing');
+  try {
+    await within(newestPage(), 12_000);
+    try { sessionStorage.setItem('refreshed', '1'); if (!jobId && $('url').value) sessionStorage.setItem(TYPED, $('url').value); } catch {}
+    location.reload();
+  } catch {
+    $('main').classList.remove('refreshing');
+    lower(HELD, navigator.onLine ? 'لم يرد الخادم. أعد المحاولة بعد قليل.' : 'لا يوجد اتصال بالإنترنت', true);
+    setTimeout(() => { refreshing = false; lower(0, null, true); }, 2000);
+  }
+}
+function lower(y, text, smooth) {
+  const main = $('main');
+  main.classList.add('pulled');
+  main.classList.toggle('settling', Boolean(smooth));
+  main.style.setProperty('--pull', `${y}px`);
+  main.style.setProperty('--turn', `${y * 5}deg`);
+  $('pull').style.opacity = Math.min(1, y / HELD);
+  if (text) $('pull').textContent = text;
+  if (!y) setTimeout(() => { if (main.style.getPropertyValue('--pull') === '0px') main.classList.remove('pulled', 'settling'); }, 320);
+}
+if (navigator.standalone) {
+  document.documentElement.classList.add('pullable');
+  let from = null, far = 0;
+  const end = () => {
+    if (!from) return;
+    from = null;
+    if (far >= READY) refreshApp(); else if (far) lower(0, null, true);
+    far = 0;
+  };
+  addEventListener('touchstart', (e) => {
+    const starting = $('main').classList.contains('focused') && !jobId && $('phone').hidden; // a request is on its way
+    const typing = e.target === document.activeElement && e.target === $('url');
+    from = !refreshing && !starting && !typing && e.touches.length === 1 && scrollY <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    far = 0;
+  }, { passive:true });
+  addEventListener('touchmove', (e) => {
+    if (!from) return;
+    const x = e.touches[0].clientX - from.x, y = e.touches[0].clientY - from.y;
+    if (!far && (y < 0 || Math.abs(x) > Math.abs(y) || e.touches.length > 1 || scrollY > 0)) { if (Math.hypot(x, y) > 4) from = null; return; }
+    if (!far && y < 4) return; // a tap that moved a little stays a tap
+    if (e.cancelable) e.preventDefault();
+    far = Math.max(.1, 130 * (1 - Math.exp(-y / 190))); // heavier the further it goes
+    if (y <= 0) far = .1;
+    lower(far, far >= READY ? 'اترك للتحديث' : 'اسحب للتحديث');
+  }, { passive:false });
+  addEventListener('touchend', end);
+  addEventListener('touchcancel', () => { far = Math.min(far, READY - 1); end(); });
+}
+
 /* ---------- start ---------- */
 drawHistory();
 showGo();
 fetch('/healthz').catch(() => {}); // wakes the server while the link is being pasted
 if ('serviceWorker' in navigator && HOSTED) {
   // When a new version has been saved, show it at once, unless something is in progress.
-  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!search && !jobId && !$('url').value) location.reload(); });
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing && !search && !jobId && !$('url').value) location.reload(); });
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
@@ -811,6 +901,8 @@ function takeShared() {
 addEventListener('hashchange', () => { const link = takeShared(); if (link) ask(link); });
 const shared = takeShared();
 const saved = store.get(CURRENT);
+let typed = null;
+try { typed = sessionStorage.getItem(TYPED); sessionStorage.removeItem(TYPED); } catch {}
 if (shared) ask(shared);
 else if (saved?.id && saved.video) {
   // Reopened while a download was running.
@@ -822,7 +914,7 @@ else if (saved?.id && saved.video) {
     focused(true);
     if (job.status === 'done') finished(saved.id, job); else track(saved.id);
   }).catch((err) => { if (!(err instanceof NetworkError)) store.set(CURRENT, null); });
-}
+} else if (typed) setUrl(typed); // what was in the box before pulling to refresh
 if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && !shared && !saved) {
   if (ANDROID) $('tip').textContent = 'من قائمة Chrome اختر "إضافة إلى الشاشة الرئيسية"، ثم شارك أي فيديو مباشرة إلى هذا التطبيق.';
   if (IOS) $('tip').textContent = 'من زر المشاركة في Safari اختر "إضافة إلى الشاشة الرئيسية" ليفتح كتطبيق.';
