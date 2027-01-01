@@ -135,7 +135,7 @@ const TABS = [['today', 'اليوم', '<path d="M4 20V7l8-4 8 4v13M9 20v-6h6v6"/
 const FOCUS = ['review', 'learn', 'phl', 'fre', 'hzq']; // one task at a time: the tabs step aside
 function go(v, id) { R = { v, id }; render(); $('#main').scrollTop = 0; }
 function render() {
-  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today', prog: 'today', inbox: 'today', texts: 'en' }[R.v] || R.v;
+  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', cats: 'lib', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today', prog: 'today', inbox: 'today', texts: 'en' }[R.v] || R.v;
   $('#nav').innerHTML = TABS.map(t => t[0] === 'ask' ? `<button data-a="ask">${ic(t[2])}${t[1]}</button>` : `<button data-a="go" data-v="${t[0] === 'en' ? lg : t[0] === 'quran' && ui.qt === 'hz' ? 'hz' : t[0]}" ${cur === t[0] ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}</button>`).join('');
   $('#main').innerHTML = V[R.v](); $('#nav').hidden = FOCUS.includes(R.v); checkDay(); noteSoon(); bell();
 }
@@ -162,6 +162,18 @@ function plan(d = D.days.get(dayKey()) || {}) { // what the reader set out to do
   return o;
 }
 const textRow = t => { const p = D.prog.get(t.id), c = t.body.join(' ').split(/\s+/).length; return `<button class="li" data-a="text" data-id="${esc(t.id)}"><div><b class="en">${esc(t.title)}</b><span class="mut"><bdi${t.level ? ' dir="ltr"' : ''}>${esc(t.level || 'نص خاص بك')}</bdi>، نحو ${Math.max(1, Math.round(c / 150))} د</span></div><span class="mut">${p ? (p.of ? `${num(p.score)} من ${num(p.of)}` : 'مقروء') : ''}</span></button>`; };
+/* ---------- the owner's own categories: a book can be in several ---------- */
+const CSUG = ['دين', 'أدب', 'تاريخ', 'فكر', 'علم نفس', 'تطوير الذات', 'علوم', 'تقنية'];
+const ckey = s => s.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه'); // one category however it is spelled
+const cname = s => String(s || '').trim().replace(/\s+/g, ' ').slice(0, 40), cof = b => Array.isArray(b?.cats) ? b.cats : [];
+const cats = () => { const m = new Map(); [...(D.state.get('cats')?.l || []), ...all('books').flatMap(cof)].forEach(c => { if (c && !m.has(ckey(c))) m.set(ckey(c), c); }); return [...m.values()].sort((a, b) => a.localeCompare(b, 'ar')); };
+const hasC = (b, c) => cof(b).some(x => ckey(x) === ckey(c)), saveCats = l => save('state', 'cats', { l });
+function catsOf(f) { // what a form holds: ticked ones and new ones, separated by commas
+  const d = new FormData(f), have = cats(), m = new Map(); [...d.getAll('cat'), ...String(d.get('newcat') || '').split(/[,،\n]/)].map(cname).filter(Boolean).forEach(c => { const k = ckey(c); m.set(k, have.find(x => ckey(x) === k) || c); });
+  const l = [...m.values()], nw = l.filter(c => !have.includes(c)); if (nw.length) saveCats([...have, ...nw]); return l;
+}
+const catF = b => { const have = cats(), l = [...have, ...CSUG.filter(c => !have.some(x => ckey(x) === ckey(c))).slice(0, Math.max(0, 8 - have.length))]; return `<fieldset class="ctf"><legend>التصنيف</legend><div>${l.map(c => `<label><input type="checkbox" name="cat" value="${esc(c)}" ${hasC(b, c) ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div><input name="newcat" maxlength="120" placeholder="أو اكتب تصنيفاً جديداً" aria-label="تصنيف جديد"></fieldset>`; };
+const inCat = b => F.cat === 'none' ? !cof(b).length : !F.cat || hasC(b, F.cat.slice(2)), booksN = n => n ? n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابان' : `${n} ${n < 11 ? 'كتب' : 'كتاباً'}` : 'لا كتب فيه';
 const STAT = { read: 'أقرأ الآن', want: 'أريد قراءتها', done: 'أنهيتها' };
 
 /* ---------- points, levels, streak, badges: all derived from saved data ---------- */
@@ -316,13 +328,22 @@ const V = {
   },
   lib() {
     const bs = all('books'), q = F.q.trim().toLowerCase(), qt = F.st === 'quotes', st = qt ? 'all' : F.st;
-    const list = bs.filter(b => (st === 'all' || b.status === st) && (!q || (b.title + ' ' + (b.author || '')).toLowerCase().includes(q))).sort((a, b) => (b.up || 0) - (a.up || 0));
+    const cs = cats(), inSt = bs.filter(b => st === 'all' || b.status === st); if (F.cat && (F.cat === 'none' ? !cs.length : !cs.includes(F.cat.slice(2)))) F.cat = '';
+    const list = inSt.filter(b => inCat(b) && (!q || (b.title + ' ' + (b.author || '') + ' ' + cof(b).join(' ')).toLowerCase().includes(q))).sort((a, b) => (b.up || 0) - (a.up || 0));
     const qs = all('quotes').sort((a, b) => b.at - a.at), now = bs.filter(b => b.status === 'read').sort((a, b) => (b.up || 0) - (a.up || 0))[0];
     return `<div class="hero big"><div><div class="in" style="padding-bottom:18px"><div class="row"><h1 class="sp">المكتبة</h1><button class="hb" data-a="add">أضف كتاباً</button></div>
     <div class="lng" role="group" aria-label="القسم"><button data-a="filt" data-v="all" aria-pressed="${!qt}">الكتب</button><button data-a="filt" data-v="quotes" aria-pressed="${qt}">الاقتباسات</button></div>
     ${now && !qt ? `<div class="cont"><span class="cov" style="background:${cloth(now.id)}"></span><div class="sp"><b dir="auto">${esc(now.title)}</b><span class="mut">${now.total ? `الصفحة ${now.page || 0} من ${now.total}` : `${pct(now)}%`}</span></div><button class="pri" ${openA(now)}>تابع</button></div>` : ''}</div></div></div>
     <div class="wrap">${qt ? (qs.map(quoteH).join('') || '<div class="empty"><p>لا توجد اقتباسات بعد. حدّد نصاً أثناء القراءة لحفظه هنا.</p></div>')
-      : `${bs.length > 3 || F.st !== 'all' ? `<div class="chips">${[['all', 'الكل'], ...Object.entries(STAT)].map(([k, t]) => `<button data-a="filt" data-v="${k}" aria-pressed="${F.st === k}">${t}</button>`).join('')}</div>` : ''}${bs.length > 5 ? `<input id="libq" type="search" placeholder="ابحث بالعنوان أو المؤلف" aria-label="بحث في المكتبة" value="${esc(F.q)}">` : ''}<div>${list.map(b => `<button class="li" data-a="go" data-v="book" data-id="${esc(b.id)}"><span class="cov" style="background:${cloth(b.id)}"></span><div><b dir="auto" style="text-align:right">${esc(b.title)}</b><span class="mut">${esc(b.author || 'مؤلف غير محدد')}</span><div class="bar" style="height:6px;margin-top:6px"><i style="width:${pct(b)}%"></i></div></div><span class="mut">${b.status === 'done' ? 'انتهى' : pct(b) + '%'}</span></button>`).join('') || `<div class="empty"><h2>${bs.length ? 'لا كتب في هذا التصنيف' : 'الرف فارغ'}</h2><p>أضف ملف PDF أو EPUB أو TXT لتقرأه هنا، أو سجّل كتاباً ورقياً لمتابعة صفحاته.</p></div>`}</div>`}</div>`;
+      : `${bs.length > 3 || F.st !== 'all' ? `<div class="chips">${[['all', 'الكل'], ...Object.entries(STAT)].map(([k, t]) => `<button data-a="filt" data-v="${k}" aria-pressed="${F.st === k}">${t}</button>`).join('')}</div>` : ''}${!bs.length ? '' : cs.length ? `<div class="row ctr"><select id="libc" aria-label="التصنيف" class="sp"><option value="">كل التصنيفات</option>${cs.map(c => `<option value="c:${esc(c)}" ${F.cat === 'c:' + c ? 'selected' : ''}>${esc(c)} (${inSt.filter(b => hasC(b, c)).length})</option>`).join('')}<option value="none" ${F.cat === 'none' ? 'selected' : ''}>بلا تصنيف (${inSt.filter(b => !cof(b).length).length})</option></select><button class="sec" data-a="go" data-v="cats">إدارة التصنيفات</button></div>` : '<button class="sec" style="justify-self:start" data-a="go" data-v="cats">صنّف كتبك</button>'}${bs.length > 5 ? `<input id="libq" type="search" placeholder="ابحث بالعنوان أو المؤلف أو التصنيف" aria-label="بحث في المكتبة" value="${esc(F.q)}">` : ''}<div>${list.map(b => `<button class="li" data-a="go" data-v="book" data-id="${esc(b.id)}"><span class="cov" style="background:${cloth(b.id)}"></span><div><b dir="auto" style="text-align:right">${esc(b.title)}</b><span class="mut">${esc(b.author || 'مؤلف غير محدد')}</span>${cof(b).length ? `<small class="ctl">${esc(cof(b).join('، '))}</small>` : ''}<div class="bar" style="height:6px;margin-top:6px"><i style="width:${pct(b)}%"></i></div></div><span class="mut">${b.status === 'done' ? 'انتهى' : pct(b) + '%'}</span></button>`).join('') || `<div class="empty"><h2>${bs.length ? 'لا كتب هنا' : 'الرف فارغ'}</h2><p>${bs.length ? 'غيّر الحالة أو التصنيف أو البحث لترى بقية كتبك.' : 'أضف ملف PDF أو EPUB أو TXT لتقرأه هنا، أو سجّل كتاباً ورقياً لمتابعة صفحاته.'}</p></div>`}</div>`}</div>`;
+  },
+  cats() {
+    const bs = all('books'), cs = cats(), no = bs.filter(b => !cof(b).length).length;
+    return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="lib">رجوع</button><h1 class="sp" style="font-size:28px">التصنيفات</h1></div>
+    <p class="mut">اختر تصنيفاً لتحدد كتبه دفعة واحدة. يمكن أن يكون الكتاب في أكثر من تصنيف.</p>
+    ${cs.length ? `<div>${cs.map(c => `<button class="li" data-a="cat" data-c="${esc(c)}"><div><b>${esc(c)}</b><span class="mut">${booksN(bs.filter(b => hasC(b, c)).length)}</span></div><span class="mut">تعديل</span></button>`).join('')}</div>${no ? `<p class="mut">كتب بلا تصنيف: ${no}</p>` : ''}` : ''}
+    <button class="pri" style="justify-self:start" data-a="cat" data-c="">تصنيف جديد</button>
+    ${cs.length < 4 ? `<section><h3 style="margin-top:0">اقتراحات</h3><div class="chips" style="flex-wrap:wrap">${CSUG.filter(c => !cs.some(x => ckey(x) === ckey(c))).map(c => `<button data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>` : ''}</div>`;
   },
   book() {
     const b = one('books', R.id); if (!b) return V.lib();
@@ -331,6 +352,7 @@ const V = {
     <div style="display:flex;gap:18px;align-items:flex-end"><div style="flex:none;width:118px;height:168px;border-radius:4px 9px 9px 4px;background:${cloth(b.id)};color:#fff;padding:16px 12px;box-shadow:inset -9px 0 9px #0003;overflow:hidden;font-size:15px;line-height:1.5;font-weight:500">${esc(b.title.slice(0, 60))}</div>
     <div><h1 style="font-size:24px;overflow-wrap:anywhere">${esc(b.title)}</h1><p class="mut">${esc(b.author || '')}</p><p class="num" style="margin-top:8px">${pct(b)}%</p><p class="mut">صفحة ${num(b.page)} من ${num(b.total)}</p></div></div>
     <div class="bar"><i style="width:${pct(b)}%"></i></div>
+    <div class="chips" style="flex-wrap:wrap" role="group" aria-label="التصنيف">${cof(b).map(c => `<button data-a="incat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="ctb" data-a="dlg" data-v="tag">${cof(b).length ? 'غيّر التصنيف' : 'أضف تصنيفاً'}</button></div>
     <div class="row">${b.kind !== 'paper' ? `<button class="pri" data-a="open" data-id="${esc(b.id)}">${b.page ? 'أكمل القراءة' : 'ابدأ القراءة'}</button>` : `<button class="pri" data-a="dlg" data-v="page">سجّل الصفحة التي وصلت إليها</button>`}<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button><button class="sec" data-a="dlg" data-v="edit">تعديل</button><button class="dan" data-a="dlg" data-v="del">حذف</button></div>
     <section><h2>الاقتباسات</h2>${qs.map(quoteH).join('') || '<p class="mut">لم تحفظ اقتباساً من هذا الكتاب بعد.</p>'}</section>${bw.length ? `<section><h2>كلمات من هذا الكتاب (${bw.length})</h2>${wordRows(bw, '')}</section>` : ''}</div>`;
   },
@@ -1268,7 +1290,7 @@ const QF = '"q":[4 objects {"q":"question in English","o":["4 options of similar
 const dlg = $('#dlg');
 const acts = (t, x = '') => `<div class="row"><button class="pri" type="submit">${t}</button><button type="button" class="sec" data-a="x">إلغاء</button>${x}</div>`;
 const stSel = v => `<label>الحالة<select id="f-st" name="status">${Object.entries(STAT).map(([k, t]) => `<option value="${k}" ${v === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
-const bookF = b => `<label>العنوان<input id="f-t" name="title" required maxlength="200" value="${esc(b.title)}"></label><label>المؤلف<input id="f-a" name="author" maxlength="120" value="${esc(b.author)}"></label>${b.kind === 'paper' ? `<label>عدد الصفحات<input id="f-n" name="total" type="number" inputmode="numeric" min="1" max="20000" required value="${b.total || ''}"></label>` : ''}${stSel(b.status || 'read')}`;
+const bookF = b => `<label>العنوان<input id="f-t" name="title" required maxlength="200" value="${esc(b.title)}"></label><label>المؤلف<input id="f-a" name="author" maxlength="120" value="${esc(b.author)}"></label>${b.kind === 'paper' ? `<label>عدد الصفحات<input id="f-n" name="total" type="number" inputmode="numeric" min="1" max="20000" required value="${b.total || ''}"></label>` : ''}${stSel(b.status || 'read')}${catF(b)}`;
 const tokH = a => { const T = toks(a.c), ps = pieces(a); let o = '', at = 0; T.forEach((t, i) => { const on = ps.some(([s, e]) => t.s >= s && t.e <= e); o += esc(a.c.slice(at, t.s)) + `<span role="button" tabindex="0" aria-pressed="${on}" data-a="tok" data-i="${i}">${esc(t.raw)}</span>`; at = t.e; }); return o + esc(a.c.slice(at)); };
 const canMt = 'DecompressionStream' in window && 'WebAssembly' in window;
 const MTB = '<div class="empty" style="padding:14px" id="mtb"><p>للترجمة حسب سياق الجملة، نزّل المترجم مرة واحدة (نحو 30 ميغابايت). يعمل بعدها دون إنترنت.</p><button type="button" class="pri" data-a="getmt">نزّل المترجم</button></div>';
@@ -1279,6 +1301,8 @@ const G = {
   wait: a => `<div class="g"><h2>جارٍ تجهيز الكتاب</h2><p>${esc(a)}</p></div>`,
   file: a => `<form data-f="file"><h2>تفاصيل الكتاب</h2>${bookF(a)}<p class="mut">${a.kind === 'text' ? `يُعرض نص الكتاب دون صوره، في نحو ${a.total} صفحة.` : `عدد الصفحات: ${a.total}`}</p>${acts('أضف إلى الرف')}</form>`,
   edit: () => `<form data-f="edit"><h2>تعديل الكتاب</h2>${bookF(one('books', R.id))}${acts('حفظ')}</form>`,
+  tag: () => `<form data-f="tag"><h2>تصنيف الكتاب</h2>${catF(one('books', R.id))}${acts('حفظ')}</form>`,
+  cat: a => { const old = cats().includes(a.c), bs = all('books').sort((x, y) => x.title.localeCompare(y.title, 'ar')); return `<form data-f="cat"><h2>${old ? 'تعديل التصنيف' : 'تصنيف جديد'}</h2><label>الاسم<input id="f-c" name="name" required maxlength="40" value="${esc(a.c)}"></label><p role="status" id="cmsg" hidden></p>${bs.length ? `<fieldset class="ctk"><legend>الكتب</legend>${bs.map(b => `<label class="opt"><span><b dir="auto">${esc(b.title)}</b>${cof(b).filter(c => c !== a.c).length ? `<small>${esc(cof(b).filter(c => c !== a.c).join('، '))}</small>` : ''}</span><input type="checkbox" name="bk" value="${esc(b.id)}" ${hasC(b, a.c) ? 'checked' : ''}></label>`).join('')}</fieldset>` : ''}${acts('حفظ', old ? '<button type="button" class="dan" data-a="catdel">حذف التصنيف</button>' : '')}</form>`; },
   del: () => `<form data-f="del"><h2>حذف الكتاب؟</h2><p>سيُحذف «${esc(one('books', R.id).title)}» مع ملفه واقتباساته نهائياً.</p>${acts('احذف نهائياً')}</form>`,
   page: () => { const b = one('books', R.id); return `<form data-f="page"><h2>إلى أي صفحة وصلت؟</h2><label>رقم الصفحة من ${b.total}<input id="f-p" name="p" type="number" inputmode="numeric" min="0" max="${b.total}" required value="${b.page || ''}"></label>${acts('سجّل')}</form>`; },
   quote: () => { const b = one('books', X?.id || R.id); return `<form data-f="quote"><h2>اقتباس جديد</h2><label>النص<textarea id="f-q" name="text" dir="auto" required maxlength="2000">${esc(X ? sel : '')}</textarea></label><label>الصفحة<input id="f-qp" name="page" type="number" inputmode="numeric" min="0" value="${X?.doc ? X.p : X?.ch ? pageOf() : b.page || ''}"></label>${acts('احفظ الاقتباس')}</form>`; },
@@ -1347,15 +1371,22 @@ const SUB = {
     st(ok ? ok + (nk ? ' حُفظ المفتاح.' : '') : `${e.message}${keep ? ' حُفظ المفتاح، وستعمل الترجمة تلقائياً حين تتاح الخدمة.' : nk ? ' لم يُحفظ المفتاح.' : ''}${e.info ? ` (${e.info})` : ''}`);
   },
   remind: (v, f) => remindOn(v, f),
-  paper(v) { const id = uid(); save('books', id, { title: v.title.trim(), author: v.author.trim(), total: +v.total, page: v.status === 'done' ? +v.total : 0, status: v.status, kind: 'paper', at: Date.now(), up: Date.now() }); hide(); go('book', id); },
-  async file(v) {
+  tag(v, f) { const b = one('books', R.id); save('books', b.id, { ...b, cats: catsOf(f) }); hide(); render(); },
+  cat(v, f) {
+    const n = cname(v.name).replace(/[,،]/g, ' ').trim(), o = A.c, have = cats(), old = have.includes(o), on = new Set(new FormData(f).getAll('bk')), m = $('#cmsg'); if (!n) return;
+    if (have.some(c => c !== (old ? o : null) && ckey(c) === ckey(n))) { m.hidden = false; m.textContent = `لديك تصنيف بهذا الاسم: ${have.find(c => ckey(c) === ckey(n))}`; return; }
+    for (const b of all('books')) { const was = cof(b), l = was.filter(c => ckey(c) !== ckey(o || n)); if (on.has(b.id)) l.push(n); if (l.join('\n') !== was.join('\n')) save('books', b.id, { ...b, cats: l }); }
+    saveCats([...have.filter(c => c !== o), n]); if (F.cat === 'c:' + o) F.cat = 'c:' + n; hide(); render(); toast(`حُفظ تصنيف «${n}»`);
+  },
+  paper(v, f) { const id = uid(); save('books', id, { title: v.title.trim(), author: v.author.trim(), total: +v.total, page: v.status === 'done' ? +v.total : 0, status: v.status, kind: 'paper', cats: catsOf(f), at: Date.now(), up: Date.now() }); hide(); go('book', id); },
+  async file(v, f) { const cl = catsOf(f);
     const a = A, id = uid(); show('wait', 'يُحفظ الملف على هذا الجهاز.');
     if (!await keep(id, a.blob)) toast('تعذّر حفظ الملف على الجهاز، وسيبقى متاحاً حتى إغلاق التطبيق فقط'); let asset = null, err = '';
     if (assets) try { asset = (await assets.upload(a.blob, { type: a.blob.type })).id; } catch (e) { err = e?.code === 'too_large' ? 'الملف أكبر من 32 ميغابايت، فحُفظ على هذا الجهاز فقط' : e?.code === 'unsupported_type' ? e.message : 'تعذّر رفع الملف، فحُفظ على هذا الجهاز فقط'; }
-    save('books', id, { title: v.title.trim(), author: v.author.trim(), total: a.total, page: v.status === 'done' ? a.total : 0, status: v.status, kind: a.kind, lang: a.lang, asset, at: Date.now(), up: Date.now() });
+    save('books', id, { title: v.title.trim(), author: v.author.trim(), total: a.total, page: v.status === 'done' ? a.total : 0, status: v.status, kind: a.kind, lang: a.lang, asset, cats: cl, at: Date.now(), up: Date.now() });
     hide(); go('book', id); if (err) toast(err);
   },
-  edit(v) { const b = one('books', R.id), t = b.kind === 'paper' ? +v.total : b.total; save('books', b.id, { ...b, title: v.title.trim(), author: v.author.trim(), status: v.status, total: t, page: v.status === 'done' ? t : Math.min(b.page || 0, t) }); hide(); render(); },
+  edit(v, f) { const b = one('books', R.id), t = b.kind === 'paper' ? +v.total : b.total; save('books', b.id, { ...b, title: v.title.trim(), author: v.author.trim(), cats: catsOf(f), status: v.status, total: t, page: v.status === 'done' ? t : Math.min(b.page || 0, t) }); hide(); render(); },
   del() { const b = one('books', R.id); all('quotes').filter(q => q.book === b.id).forEach(q => save('quotes', q.id, null)); save('books', b.id, null); mem.delete(b.id); idbDo('readwrite', s => s.delete(b.id)); if (b.asset) assets?.delete(b.asset).catch(() => {}); hide(); go('lib'); },
   page(v) { const b = one('books', R.id), p = +v.p, d = p - (b.page || 0), end = p >= b.total; save('books', b.id, { ...b, page: p, up: Date.now(), status: end ? 'done' : 'read' }); if (d > 0) log('b', d); hide(); render(); toast(end ? 'أنهيت الكتاب' : d > 0 ? `أُضيف إلى يومك: ${d} صفحة` : 'حُدّثت الصفحة', 'تراجع', () => { save('books', b.id, b); if (d > 0) log('b', -d); render(); }); },
   quote(v) { save('quotes', uid(), { book: X?.id || R.id, text: v.text.trim(), page: num(v.page), at: Date.now() }); sel = ''; hide(); if (!X) render(); toast('حُفظ الاقتباس'); },
@@ -1438,6 +1469,8 @@ const ACT = {
   restore: () => $('#rest').click(),
   backup() { const l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'raff', at: new Date().toISOString(), data: dump() })], { type: 'application/json' })); l.download = `raff-${dayKey()}.json`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 10000); },
   go: d => go(d.v, d.id), x: hide, dlg: d => show(d.v), add: () => show('add'), pick: () => $('#file').click(),
+  cat: d => show('cat', { c: d.c }), incat(d) { F.cat = 'c:' + d.c; F.st = 'all'; F.q = ''; go('lib'); },
+  catdel() { const c = A.c, l = D.state.get('cats')?.l || [], had = all('books').filter(b => hasC(b, c)); had.forEach(b => save('books', b.id, { ...b, cats: cof(b).filter(x => ckey(x) !== ckey(c)) })); saveCats(cats().filter(x => x !== c)); hide(); render(); toast(`حُذف تصنيف «${c}»، وبقيت كتبه`, 'تراجع', () => { had.forEach(h => { const b = one('books', h.id); if (b) save('books', b.id, { ...b, cats: [...cof(b), c] }); }); saveCats([...l, c]); render(); }); },
   filt: d => { F.st = d.v; F.q = ''; render(); }, qtab: d => { F.tab = d.v; render(); }, open: d => openBook(d.id), close: closeRd,
   wird: () => openMus(Math.min(604, qst().done + 1)), mus: d => openMus(+d.p), turn: d => turn(+d.v), text: d => openText(d.id),
   fs: d => { ui.fs = clamp(+(ui.fs + d.v * .1).toFixed(1), .7, 1.8); skin(); }, zoom: d => { if (X.doc) { X.z = clamp(X.z + d.v * .25, 1, 3); drawPdf(); } },
@@ -1497,6 +1530,7 @@ document.addEventListener('click', e => {
   if (X.scan && e.target.closest('.sheet')) scanAt(e.clientX, e.clientY);
 });
 document.addEventListener('change', e => {
+  if (e.target.id === 'libc') { F.cat = e.target.value; render(); $('#libc')?.focus(); return; }
   const t = e.target, g = t.dataset.g, o = t.dataset.o, pl = t.dataset.pl; if (!ready) return;
   if (pl) { const s = set(), off = (s.off || []).filter(x => x !== pl); if (!t.checked) off.push(pl); save('state', 'settings', { ...s, off }); toast(t.checked ? 'أُضيفت إلى خطة اليوم' : 'أُخفيت من خطة اليوم'); return; }
   if (g) { const v = clamp(Math.round(+t.value) || 1, +t.min, +t.max); t.value = v; save('state', 'settings', { ...set(), [g]: v }); if (D.days.has(dayKey())) saveDay({ ...D.days.get(dayKey()) }); toast('حُفظ الهدف'); }
