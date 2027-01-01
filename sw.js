@@ -50,9 +50,13 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   try { s = m.k && await (await (await caches.open('day-raff')).match('/__day'))?.json(); } catch {}
   const d = s?.d?.[today()], x = d?.[m.k];
   if (d && s.badge) try { await self.navigator.setAppBadge?.(d.n); } catch {}
-  await self.registration.showNotification(x?.t || m.title || 'خطة اليوم', { body: x?.b || m.body || '', icon: 'icons/192.png', badge: 'icons/192.png', lang: 'ar', dir: 'rtl', tag: 'raff', renotify: true, data: { go: x?.go || m.go || '' } });
+  const n = { at: Date.now(), t: x?.t || m.title || 'خطة اليوم', b: x?.b || m.body || '', go: x?.go || m.go || '' };
+  try { await (await caches.open('day-raff')).put('/__n/' + n.at, new Response(JSON.stringify(n))); } catch {} // kept for the bell inside the app
+  (await self.clients.matchAll({ type: 'window' })).forEach(w => w.postMessage({}));
+  await self.registration.showNotification(n.t, { body: n.b, icon: 'icons/192.png', badge: 'icons/192.png', lang: 'ar', dir: 'rtl', tag: 'raff', renotify: true, data: { go: n.go, at: n.at } });
 })()));
 self.addEventListener('notificationclick', e => {
-  e.notification.close(); const go = e.notification.data?.go || '';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async w => { if (!w[0]) return self.clients.openWindow('./?go=' + go); await w[0].focus().catch(() => {}); w[0].postMessage({ go }); }));
+  e.notification.close(); const { go = '', at } = e.notification.data || {};
+  const read = async () => { try { const c = await caches.open('day-raff'), k = '/__n/' + at, n = await (await c.match(k))?.json(); if (n) await c.put(k, new Response(JSON.stringify({ ...n, read: 1 }))); } catch {} };
+  e.waitUntil(read().then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true })).then(async w => { if (!w[0]) return self.clients.openWindow('./?go=' + go); await w[0].focus().catch(() => {}); w[0].postMessage({ go }); }));
 });

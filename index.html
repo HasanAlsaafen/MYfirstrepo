@@ -131,6 +131,10 @@ i.l3{background:var(--teal)!important}i.l2{background:light-dark(#74bdb7,#2d857d
 .q{display:grid;gap:8px;margin-bottom:22px}.q button{text-align:left;background:var(--soft);padding:10px 14px}.q .ok{background:var(--teal);color:var(--onteal)}.q .no{background:light-dark(#ffd9dc,#6b1c26)}
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(520px,calc(100% - 24px));max-height:88%;padding:20px;margin:auto;overflow:auto}dialog::backdrop{background:#1a0510a8}
 dialog form,dialog .g{display:grid;gap:14px}
+/* the bell */
+.bell{position:relative}.bell i{position:absolute;top:-5px;inset-inline-end:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#7fe5dc;color:#06201e;font:700 12px/21px Alexandria,sans-serif;text-align:center}nav .dot{position:relative}nav .dot:after{content:"";position:absolute;top:7px;inset-inline-start:calc(50% + 11px);width:9px;height:9px;border-radius:50%;background:#7fe5dc}
+.nt .li{align-items:flex-start}.nt b{font-weight:400}.nt.un b{font-weight:700}.nt small{display:block;font-size:13px}.nd{flex:none;width:10px;height:10px;border-radius:50%;margin-top:9px;background:transparent}.un .nd{background:var(--teal)}
+.rdb{flex:none;display:flex;align-items:center;gap:5px;font-size:14px;padding:7px 11px;background:var(--soft)}.rdb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.rdb[aria-pressed=true]{background:none;color:var(--teal)}.rdb[aria-pressed=false] svg{opacity:.35}
 /* today's plan and shared parts */
 .pl{display:flex;align-items:center;gap:12px;width:100%;text-align:start;border-radius:0;padding:11px 0}.pi{flex:none;width:42px;height:42px;border-radius:12px;color:#fff;display:grid;place-items:center}.pi svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.pi b{font-size:17px}
 .pt{flex:1;display:grid;gap:1px}.pt>b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt small{color:var(--mut);font-size:14px;line-height:1.45}.pt .bar{height:5px;margin-top:5px;display:block}.pt .bar i{border-radius:3px}

@@ -135,9 +135,9 @@ const TABS = [['today', 'اليوم', '<path d="M4 20V7l8-4 8 4v13M9 20v-6h6v6"/
 const FOCUS = ['review', 'learn', 'phl', 'fre', 'hzq']; // one task at a time: the tabs step aside
 function go(v, id) { R = { v, id }; render(); $('#main').scrollTop = 0; }
 function render() {
-  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today', prog: 'today', texts: 'en' }[R.v] || R.v;
+  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today', prog: 'today', inbox: 'today', texts: 'en' }[R.v] || R.v;
   $('#nav').innerHTML = TABS.map(t => t[0] === 'ask' ? `<button data-a="ask">${ic(t[2])}${t[1]}</button>` : `<button data-a="go" data-v="${t[0] === 'en' ? lg : t[0] === 'quran' && ui.qt === 'hz' ? 'hz' : t[0]}" ${cur === t[0] ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}</button>`).join('');
-  $('#main').innerHTML = V[R.v](); $('#nav').hidden = FOCUS.includes(R.v); checkDay(); noteSoon();
+  $('#main').innerHTML = V[R.v](); $('#nav').hidden = FOCUS.includes(R.v); checkDay(); noteSoon(); bell();
 }
 let tt;
 function toast(msg, act, fn) {
@@ -206,6 +206,7 @@ function cheer() {
   const g = game(), old = D.state.get('game'), seen = new Set(old.b || []), nb = g.b.filter(x => x.ok && !seen.has(x.id)), up = g.lv > (old.lv || 1);
   if (!nb.length && !up) return;
   save('state', 'game', { lv: Math.max(g.lv, old.lv || 1), b: [...seen, ...nb.map(x => x.id)] });
+  if (up) inAdd(`بلغت المستوى ${g.lv}`, g.rank, 'prog'); nb.slice(0, 8).forEach(x => inAdd(`شارة جديدة: ${x.t}`, x.d, 'prog'));
   toast([up && `بلغت المستوى ${g.lv}: ${g.rank}`, nb.length && `شارة جديدة: ${nb.slice(0, 2).map(x => x.t).join('، ')}${nb.length > 2 ? ` و${nb.length - 2} غيرها` : ''}`].filter(Boolean).join('. '), 'عرض', () => { if (X) closeRd(); go('prog'); });
 }
 function progView() {
@@ -257,7 +258,21 @@ async function noteNow() { // keeps the wording, the number on the app's icon an
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) noteNow(); });
 const goKind = g => { if (!ready || !g) return; if (X) closeRd(); hide(); if (chat.open) chat.close(); if (g === 'hz') { ui.qt = hzN() || hz().nx ? 'hz' : 'quran'; go(ui.qt); } else if (g === 'lang') { const e = due().length, f = due(frs()).length; ui.lng = !e && f ? 'fr' : 'en'; go(ui.lng); } else go(g === 'book' ? 'lib' : 'today'); };
-navigator.serviceWorker?.addEventListener('message', e => goKind(e.data?.go));
+navigator.serviceWorker?.addEventListener('message', e => { inLoad(); if (e.data?.go) goKind(e.data.go); });
+
+/* ---------- the bell: every reminder that arrived, and new badges ---------- */
+// Each notice is an entry of its own in the cache that the service worker writes to, so the two never overwrite each other.
+let IN = [], inSeq = 0; const inKey = at => `/__n/${at}`, unread = () => IN.filter(n => !n.read).length, inBox = () => caches.open('day-raff');
+async function inLoad() {
+  try { const c = await inBox(), l = []; for (const q of await c.keys()) if (new URL(q.url).pathname.startsWith('/__n/')) { const n = await (await c.match(q))?.json().catch(() => null); if (n?.at) l.push(n); } l.sort((a, b) => b.at - a.at); for (const n of l.splice(60)) await c.delete(inKey(n.at)); IN = l; } catch { return; }
+  if (!ready) return; bell(); if (R.v === 'inbox' && rd.hidden) { const y = $('#main').scrollTop; render(); $('#main').scrollTop = y; }
+}
+function bell() { const n = unread(), b = $('.bell'), i = $('.bell i'), t = $('#nav [data-v=today]'); if (b) { i.hidden = !n; i.textContent = n > 9 ? '9+' : n; b.setAttribute('aria-label', n ? `الإشعارات، غير المقروءة: ${n}` : 'الإشعارات'); } if (t) t.classList.toggle('dot', n > 0 && R.v !== 'today' && R.v !== 'inbox'); }
+const inPut = async n => { try { await (await inBox()).put(inKey(n.at), new Response(JSON.stringify(n))); } catch {} };
+function inAdd(t, b, go) { const n = { at: Date.now() + inSeq++ % 50, t, b, go }; IN = [n, ...IN].slice(0, 60); inPut(n); if (ready) bell(); }
+async function inRead(l, v) { for (const n of l) { n.read = v ? 1 : 0; inPut(n); } bell(); if (v) try { const at = new Set(l.map(n => n.at)); (await (await navigator.serviceWorker.ready).getNotifications()).forEach(n => at.has(n.data?.at) && n.close()); } catch {} } // also leaves the phone's notification list
+const inDay = at => { const k = dayKey(new Date(at)); return k === dayKey() ? 'اليوم' : k === dayKey(plus(-1)) ? 'أمس' : new Date(at).toLocaleDateString('ar', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' }); }, inAt = at => { const d = new Date(at); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) inLoad(); });
 const post = async (p, b) => { const c = new AbortController(), t = setTimeout(() => c.abort(), 100000); try { const r = await fetch(PUSH + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b), signal: c.signal }); if (!r.ok) throw Error('push ' + r.status); } finally { clearTimeout(t); } };
 const pack = (sub, h) => ({ sub: sub.toJSON(), h, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, done: D.days.get(dayKey())?.g ? dayKey() : '', n: game().run, skip: !!rem().skip, k: Object.fromEntries(h.map(x => [x, kindAt(x)])), dk: kindsDone(), dkd: dayKey() });
 const u8 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - s.length % 4) % 4)), c => c.charCodeAt(0));
@@ -293,7 +308,7 @@ const V = {
     const bs = all('books').filter(b => b.status !== 'done').sort((a, b) => (b.up || 0) - (a.up || 0));
     const spine = (w, hh, c, t, p, a) => `<button class="spine" style="width:${w}px;height:${hh}px;background:${c}" ${a} aria-label="${esc(t)}، ${p}٪"><i style="height:${p}%"></i><b>${esc((n => t.length > n ? t.slice(0, n - 2).trim() + '…' : t)(w < 50 ? 17 : 26))}</b><small>${p}%</small></button>`;
     const row = (x, first) => `<button class="goal pl${x.done ? ' done' : ''}" ${x.a}><span class="pi" style="background:${x.c}" aria-hidden="true">${x.done ? ic('<path d="M5 13l4 4L19 7"/>') : x.i}</span><span class="pt"><b dir="auto">${esc(x.t)}</b><small>${x.d}</small>${x.done ? '' : `<span class="bar"><i style="width:${clamp(x.p * 100, 0, 100)}%"></i></span>`}</span>${x.done ? '' : `<span class="go${first ? ' on' : ''}">${x.go || 'ابدأ'}</span>`}</button>`;
-    return `<div class="hero big"><div><div class="in"><div class="row"><h1 class="sp">رفّ القراءة</h1>${GEAR()}</div>
+    return `<div class="hero big"><div><div class="in"><div class="row"><h1 class="sp">رفّ القراءة</h1>${BELL()}${GEAR()}</div>
       <button data-a="go" data-v="prog" class="lvl" aria-label="التقدّم: المستوى ${gm.lv}، ${dayN(st)} متتالية"><b>${st ? `${dayN(st)} متتالية` : 'ابدأ سلسلتك اليوم'}</b><span class="xp"><i style="width:${gm.pc}%"></i></span><span>المستوى ${gm.lv}</span></button>
       <div class="shelf">${spine(52, 172, '#14574f', 'القرآن الكريم', Math.round(q.done / 604 * 100), 'data-a="wird"')}${bs.map(b => spine(clamp(34 + (b.total || 200) / 14, 40, 66), clamp(122 + (b.total || 200) / 9, 128, 174), cloth(b.id), b.title, pct(b), openA(b))).join('')}<button class="spine add" style="width:70px;height:128px" data-a="add">أضف كتاباً</button></div></div>
       <div class="board"></div></div></div>
@@ -380,6 +395,13 @@ const V = {
     return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="fr">رجوع</button><h1 class="sp" style="font-size:26px">كلماتي الفرنسية</h1><button class="pri" data-a="frnew">أضف كلمة</button></div>
     ${w.length ? `<input id="fq" type="search" placeholder="ابحث بالكلمة أو المعنى" aria-label="ابحث في كلماتك الفرنسية" value="${esc(F.fq || '')}"><div id="wl">${wordRows(w, (F.fq || '').trim().toLowerCase())}</div>` : '<div class="empty"><p>تعلّم كلمات إحدى الوحدات، أو المس أي كلمة في النصوص الفرنسية لتحفظها هنا.</p></div>'}</div>`;
   },
+  inbox() {
+    const un = unread(), f = F.in === 'un', l = IN.filter(n => !f || !n.read || R.keep?.includes(n.at)), g = new Map(); l.forEach(n => { const k = inDay(n.at); g.set(k, [...(g.get(k) || []), n]); });
+    return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="today">رجوع</button><h1 class="sp" style="font-size:28px">الإشعارات</h1>${GEAR('rem')}</div>
+    ${IN.length ? `<div class="chips"><button data-a="inf" data-v="all" aria-pressed="${!f}">الكل</button><button data-a="inf" data-v="un" aria-pressed="${f}">غير المقروءة${un ? `: ${un}` : ''}</button></div>${un ? '<button class="sec" style="justify-self:start" data-a="inall">علّم الكل مقروءة</button>' : ''}` : ''}
+    ${[...g].map(([k, x]) => `<section><h3 style="margin-top:0">${k}</h3>${x.map(n => `<div class="wr nt${n.read ? '' : ' un'}"><button class="li" data-a="ingo" data-at="${n.at}"><span class="nd" role="img" aria-label="${n.read ? 'مقروءة' : 'غير مقروءة'}"></span><div><b>${esc(n.t)}</b><span class="mut">${esc(n.b)}</span><small class="mut">${inAt(n.at)}</small></div></button><button class="rdb" data-a="intog" data-at="${n.at}" aria-pressed="${!!n.read}">${ic('<path d="M5 13l4 4L19 7"/>')}مقروءة</button></div>`).join('')}</section>`).join('') || `<div class="empty"><h2>${IN.length ? 'قرأت كل الإشعارات' : 'لا إشعارات بعد'}</h2><p>${IN.length ? 'ستجد القديمة في «الكل».' : rem().on ? 'تُحفظ هنا التذكيرات التي تصلك والشارات الجديدة.' : 'فعّل التذكيرات لتصلك مواعيد خطتك وتُحفظ هنا.'}</p>${IN.length || rem().on ? '' : '<button class="pri" data-a="set" data-id="rem">فعّل التذكيرات</button>'}</div>`}
+    ${IN.some(n => n.read) ? '<button class="dan" style="justify-self:start" data-a="indel">احذف المقروءة</button>' : ''}</div>`;
+  },
   texts() {
     const ts = [...all('texts').sort((a, b) => b.at - a.at), ...TEXTS].filter(t => F.lv === 'mine' ? D.texts.has(t.id) : F.lv === 'new' ? !D.prog.has(t.id) : !F.lv || F.lv === 'all' || t.level === F.lv);
     return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="en">رجوع</button><h1 class="sp" style="font-size:26px">النصوص</h1><button class="pri" data-a="dlg" data-v="newtext">أضف نصاً</button></div>
@@ -461,6 +483,7 @@ const V = {
     return `<div class="wrap"><div class="row"><button class="sec" ${c && !R.from ? 'data-a="set"' : `data-a="go" data-v="${R.from || 'today'}"`}>رجوع</button><h1 class="sp" style="font-size:28px">${c ? c[0] : 'الإعدادات'}</h1></div>${c ? c[2]() + (R.from ? '<button class="sec" style="justify-self:start" data-a="set">كل الإعدادات</button>' : '') : `<section>${Object.entries(P).map(([k, x]) => `<button class="li" data-a="set" data-id="${k}" data-in="1"><div><b>${x[0]}</b><span class="mut">${x[1]()}</span></div><span class="chev" aria-hidden="true"></span></button>`).join('')}</section>`}</div>`;
   }
 };
+const BELL = () => `<button class="gear bell" data-a="go" data-v="inbox" aria-label="الإشعارات">${ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>')}<i hidden></i></button>`;
 const GEAR = (id = '') => `<button class="gear" data-a="set" data-id="${id}" aria-label="${id ? 'إعدادات هذا القسم' : 'الإعدادات'}">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/>')}</button>`;
 /* ---------- English helpers ---------- */
 const rx = w => new RegExp('(?<![A-Za-z])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', 'i');
@@ -1396,6 +1419,10 @@ const ACT = {
   fk(d, b) { const i = b.closest('form').querySelector('#ty, #f-fw'), s = i.selectionStart ?? i.value.length, e = i.selectionEnd ?? s; i.setRangeText(d.v, s, e, 'end'); i.focus({ preventScroll: true }); },
   frc() { if (gemOn()) { chatAb?.abort(); chatAb = null; if (talk.length) chatWas = talk; talk = []; } const was = chatWas; chatCtx = null; if (!chat.open) { chatBig = false; chat.showModal(); } drawChat(); if (gemOn()) { sendChat('مرحباً، لنتحدث بالفرنسية.', false, FRGO); chatWas = was; } },
   cfr(d) { say(talk[+d.i].t.replace(/[*`]/g, '').split('\n').filter(l => l.trim() && !/[\u0600-\u06ff]/.test(l)).join(' '), null, 'fr'); },
+  inf(d) { F.in = d.v; R.keep = []; render(); }, inall() { const l = IN.filter(n => !n.read); inRead(l, 1); render(); toast('عُلّمت كلها مقروءة', 'تراجع', () => { inRead(l, 0); if (R.v === 'inbox') render(); }); },
+  intog(d) { const n = IN.find(n => n.at === +d.at), y = $('#main').scrollTop; if (!n) return; (R.keep ||= []).push(n.at); inRead([n], !n.read); render(); $('#main').scrollTop = y; }, // the row stays in place, so a slip can be undone
+  ingo(d) { const n = IN.find(n => n.at === +d.at); if (!n) return; if (!n.read) inRead([n], 1); if (n.go === 'prog') go('prog'); else goKind(n.go || 'today'); },
+  indel() { const l = IN.filter(n => n.read); IN = IN.filter(n => !n.read); inBox().then(c => l.forEach(n => c.delete(inKey(n.at)))).catch(() => {}); render(); toast('حُذفت المقروءة', 'تراجع', () => { IN = [...IN, ...l].sort((a, b) => b.at - a.at); l.forEach(inPut); if (R.v === 'inbox') render(); }); },
   set(d) { R = { v: 'set', id: d.id || '', from: d.id && !d.in ? R.v : '' }; render(); $('#main').scrollTop = 0; },
   phr(d) { F.xk = d.v; F.xq = ''; if (R.v === 'phr') render(); else go('phr'); }, exo: d => show('expr', exprs().find(x => x.w === d.w)),
   phl() { const s = exSet(), l = exprs(F.xk).filter(x => !s.has(x.w.toLowerCase())).slice(0, 5).map(x => x.w); if (!l.length) return; R = { v: 'phl', l, i: 0, add: [] }; render(); $('#main').scrollTop = 0; },
@@ -1702,7 +1729,7 @@ function launch() { // the launch screen says what is left for today, then opens
 function start() {
   if (back?.R) { R = back.R; Object.assign(F, back.F); }
   if (!D.state.has('game')) { const g = game(); save('state', 'game', { lv: g.lv, b: g.b.filter(x => x.ok).map(x => x.id) }); }
-  const sp = new URLSearchParams(location.search).get('go'); render(); if (sp) goKind(sp); launch(); pushSync(); backfill();
+  const sp = new URLSearchParams(location.search).get('go'); render(); if (sp) goKind(sp); inLoad(); launch(); pushSync(); backfill();
   const x = back?.x;
   if (x) { if (x.t === 'mus') openMus(x.p); else if (x.t === 'text') { openText(x.id); if (X) { X.ans = x.ans || {}; X.fin = x.fin; drawT(); } } else openBook(x.id); }
   if (back?.dl && !['jump', 'toc', 'opt'].includes(back.dl)) try { show(back.dl, back.A); back.f?.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; }); } catch { dl = null; }
