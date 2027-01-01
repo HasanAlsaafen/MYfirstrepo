@@ -886,6 +886,9 @@ function chips() {
 function pageText() { // what is on the screen now, for a question about it
   if (!X) return ''; if (X.tx) return X.tx.s.replace(/[ \t]+/g, ' ').trim().slice(0, 6000);
   if (X.t === 'text' && !X.ch) return textOf(X.id).body.join('\n').slice(0, 9000);
+  if (X.pgd) { // only the part of each paragraph that falls on this page
+    const g = $('#pg').getBoundingClientRect(); return [...document.querySelectorAll('#pg .txt h2, #pg .txt p')].map(p => { const a = [...p.getClientRects()], h = a.reduce((n, b) => n + b.height, 0), at = b => b.right > g.left + 2 && b.left < g.right - 2, k = a.findIndex(at); if (k < 0 || !h) return ''; const s = p.textContent, u = a.slice(0, k).reduce((n, b) => n + b.height, 0) / h, v = u + a[k].height / h, f = u ? s.lastIndexOf(' ', u * s.length) + 1 : 0, e = v > .999 ? s.length : s.indexOf(' ', v * s.length); return s.slice(f, e < 0 ? s.length : e); }).filter(Boolean).join('\n').slice(0, 6000);
+  }
   const pg = $('#pg').getBoundingClientRect(), l = [...document.querySelectorAll('#pg .txt h2, #pg .txt p')], i = Math.max(0, l.findIndex(p => p.getBoundingClientRect().bottom > pg.top + 10)); let o = ''; for (const p of l.slice(i)) { if (o.length > 4000) break; o += p.textContent + '\n'; } return o.trim().slice(0, 6000);
 }
 // The open page as context. A scanned page, or an Arabic PDF (whose stored text is often broken), goes as a picture.
@@ -893,7 +896,7 @@ function pageCtx() {
   if (!X || X.t === 'mus') return null; const b = one('books', X.id), s = pageText(), c = $('#pg canvas'), ar = X.doc && b?.lang === 'ar', name = b?.title || textOf(X.id)?.title || ''; let im;
   if (X.doc && c && (X.scan || (ar && X.tx))) { const k = Math.min(1, 1200 / c.width), o = document.createElement('canvas'); o.width = c.width * k; o.height = c.height * k; o.getContext('2d').drawImage(c, 0, 0, o.width, o.height); im = o.toDataURL('image/jpeg', .75).split(',')[1]; }
   if (!im && s.length < 20) return null; const n = X.doc ? `الصفحة ${X.p}` : X.ch ? `الصفحة ${pageOf()}` : 'هذا النص';
-  return { k: 'p', t: n, pk: `${X.id}|${X.doc ? X.p : X.ch ? X.c + ':' + Math.round($('#pg').scrollTop / 150) : ''}`, full: `الكتاب: ${name}. ${n}.\n${im ? '(نص الصفحة في الصورة المرفقة)' : s}`, ...(im && { im }) };
+  return { k: 'p', t: n, pk: `${X.id}|${X.doc ? X.p : X.ch ? X.c + ':' + (X.pgd ? 'p' + X.i : Math.round($('#pg').scrollTop / 150)) : ''}`, full: `الكتاب: ${name}. ${n}.\n${im ? '(نص الصفحة في الصورة المرفقة)' : s}`, ...(im && { im }) };
 }
 const told = pk => talk.slice(-12).some(m => m.pk === pk && (m.im || !/الصورة المرفقة/.test(m.f))); // this page is already part of the conversation
 const SEND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg>';
@@ -1034,7 +1037,7 @@ const navB = (a, back, fwd, mid) => `<button class="sec ar" data-a="${a}" data-v
 addEventListener('pointerdown', e => { if (e.target.closest?.('[data-a=fk]')) e.preventDefault(); }); // the accent keys leave the phone's keyboard open
 addEventListener('mousedown', e => { if (e.target.closest?.('[data-a=fk]')) e.preventDefault(); });
 addEventListener('keydown', e => { if (e.target.id === 'cq' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); e.target.form.requestSubmit(); } });
-function closeRd() { $('#selbar').hidden = true; hush(); qStop(); if (wake) awake(0); keepPos(true); punch(); X?.doc?.destroy?.(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
+function closeRd() { $('#selbar').hidden = true; hush(); qStop(); if (wake) awake(0); keepPos(true); punch(); X?.doc?.destroy?.(); X?.ro?.disconnect(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
 async function openBook(id) {
   const b = one('books', id); if (!b) return;
   openRd({ t: b.kind, id, en: b.lang === 'en' }, b.title, '<p style="padding:30px;text-align:center">جارٍ فتح الكتاب…</p>');
@@ -1074,21 +1077,40 @@ async function drawPdf() {
     hint();
   } catch (e) { if (e?.name !== 'RenderingCancelledException' && X === x) $('#pg').textContent = 'تعذّر عرض هذه الصفحة.'; }
 }
-function drawText(r = 0) {
-  const c = X.ch[X.c], en = isEn(c.p.slice(0, 8).map(p => p[1]).join(' ')); if (clock) clock.en = en;
-  $('#pg').innerHTML = `<div class="txt ${en ? 'en' : ''}">${c.p.map(p => p[0] ? `<h2>${esc(p[1])}</h2>` : `<p>${esc(p[1])}</p>`).join('')}</div>`;
-  markAll(); hint(); const pg = $('#pg'); requestAnimationFrame(() => { pg.scrollTop = r * Math.max(0, pg.scrollHeight - pg.clientHeight); X && (X.last = pageOf(), foot()); });
+// A chapter is shown as real pages that fit the screen and the font size, or as one long scroll if the owner prefers it.
+function drawText(r = 0, cont) {
+  const c = X.ch[X.c], en = isEn(c.p.slice(0, 8).map(p => p[1]).join(' ')), pg = $('#pg'); if (clock) clock.en = en; X.ltr = en; X.pgd = !ui.scr; X.r = r;
+  pg.innerHTML = `<div class="txt ${en ? 'en' : ''}">${c.p.map(p => p[0] ? `<h2>${esc(p[1])}</h2>` : `<p>${esc(p[1])}</p>`).join('')}</div>`; pg.classList.toggle('pgd', X.pgd); pg.onscroll = null; X.ro?.disconnect();
+  markAll(); hint(); const first = () => { if (!cont) X.last = pageOf(); foot(); };
+  if (X.pgd) {
+    const x = X; X.i = 0; X.n = 1; foot(); lay(); first(); pg.scrollTop = 0; pg.onscroll = () => { pg.scrollLeft = pg.scrollTop = 0; }; // selecting text must not push the page aside
+    let z = pg.clientWidth + 'x' + pg.clientHeight; X.ro = new ResizeObserver(() => { const k = pg.clientWidth + 'x' + pg.clientHeight; if (X !== x || k === z || !pg.clientWidth) return; z = k; lay(); foot(); }); X.ro.observe(pg);
+    document.fonts?.ready.then(() => { if (X === x && X.pgd && pg.firstElementChild?.scrollWidth !== X.sw) { lay(); foot(); } }); return;
+  }
+  requestAnimationFrame(() => { pg.scrollTop = r * Math.max(0, pg.scrollHeight - pg.clientHeight); X?.ch && first(); });
   pg.onscroll = () => { clearTimeout(pg.t); pg.t = setTimeout(() => X?.ch && (foot(), keepPos()), 400); };
 }
-const ratio = () => { const p = $('#pg'), m = p.scrollHeight - p.clientHeight; return m > 4 ? clamp(p.scrollTop / m, 0, 1) : 1; };
+function lay() { // cuts the chapter into columns as wide as the screen; X.r remembers the place while the size changes
+  const pg = $('#pg'), e = pg?.firstElementChild; if (!X?.ch || !X.pgd || !e) return; const W = pg.clientWidth, s = Math.max(20, Math.round((W - 640) / 2));
+  e.style.cssText = `width:${W}px;height:${pg.clientHeight}px;padding:16px ${s}px 10px;column-width:${W - 2 * s}px;column-gap:${2 * s}px`;
+  X.sw = e.scrollWidth; X.n = Math.max(1, Math.ceil((X.sw - s - 1) / W)); X.i = Math.round(X.r * (X.n - 1)); place();
+}
+const place = () => { $('#pg').firstElementChild.style.transform = X.i ? `translateX(${(X.ltr ? -1 : 1) * X.i * $('#pg').clientWidth}px)` : ''; };
+function step(d) {
+  const i = X.i + d; if (i >= 0 && i < X.n) { X.i = i; X.r = X.n > 1 ? i / (X.n - 1) : 0; place(); foot(); } else if (X.ch[X.c + d]) { X.c += d; drawText(d > 0 ? 0 : 1, 1); } else return; getSelection()?.removeAllRanges(); soon();
+}
+const ratio = () => { if (X.pgd) return X.n > 1 ? X.i / (X.n - 1) : 1; const p = $('#pg'), m = p.scrollHeight - p.clientHeight; return m > 4 ? clamp(p.scrollTop / m, 0, 1) : 1; };
 const pageOf = () => Math.max(1, Math.ceil((X.cw.slice(0, X.c).reduce((a, b) => a + b, 0) + ratio() * X.cw[X.c]) / 250));
-function foot() { const p = pageOf(); prog(p / Math.max(1, one('books', X.id)?.total || p)); $('#bot').innerHTML = navB('chap', X.c, X.c < X.ch.length - 1, `<button data-a="dlg" data-v="toc" aria-label="الصفحة ${p}، افتح الفهرس">صفحة ${p}</button>`); }
+function foot() {
+  const p = pageOf(), q = clamp(p / Math.max(1, one('books', X.id)?.total || p), 0, 1); prog(q);
+  if (X.pgd) { $('#bot').innerHTML = navB('turn', X.c || X.i, X.c < X.ch.length - 1 || X.i < X.n - 1, `<button class="pn2" data-a="dlg" data-v="toc" aria-label="الصفحة ${X.i + 1} من ${X.n} في هذا الفصل، قرأت ${Math.round(q * 100)}٪ من الكتاب. افتح الفهرس"><bdi dir="ltr">${X.i + 1} / ${X.n}</bdi><small>${Math.round(q * 100)}٪ من الكتاب</small></button>`); return; }
+  $('#bot').innerHTML = navB('chap', X.c, X.c < X.ch.length - 1, `<button data-a="dlg" data-v="toc" aria-label="الصفحة ${p}، افتح الفهرس">صفحة ${p}</button>`); }
 function keepPos() {
   if (!X || !(X.doc || X.ch)) return;
   const b = one('books', X.id); if (!b) return;
   let p, pos = b.pos, add = 0;
   if (X.doc) { p = X.p; add = X.add || 0; X.add = 0; }
-  else { p = Math.min(pageOf(), b.total || 1e9); pos = { c: X.c, r: +ratio().toFixed(4) }; const d = p - (X.last ?? p); X.last = p; add = d > 0 && d < 16 ? d : 0; }
+  else { p = Math.min(pageOf(), b.total || 1e9); pos = { c: X.c, r: +ratio().toFixed(4) }; const d = p - (X.last ?? p); X.last = Math.max(p, X.last ?? p); add = d > 0 && d < 16 ? d : 0; }
   if (p === b.page && JSON.stringify(pos) === JSON.stringify(b.pos) && !add) return;
   const end = b.total && p >= b.total;
   save('books', b.id, { ...b, ...readH(b, add), page: p, pos: pos || null, up: Date.now(), status: end ? 'done' : 'read' });
@@ -1146,18 +1168,19 @@ function turn(d) {
   if (X.hz || X.hl || X.hs) return;
   if (X.t === 'mus' && Q) { const p = X.p + d; if (p > 0 && p < 605) { X.p = p; drawMus(); } }
   else if (X.doc) { const p = X.p + d; if (p > 0 && p <= X.doc.numPages) { X.p = p; X.add = (X.add || 0) + (d > 0 ? 1 : -1); if (X.add < 0) X.add = 0; drawPdf(); soon(); } }
+  else if (X.ch && X.pgd) step(d);
 }
 let sx = null;
 rd.addEventListener('touchstart', e => sx = e.touches.length === 1 && e.target.closest('#pg') ? [e.touches[0].clientX, e.touches[0].clientY] : null, { passive: true });
 rd.addEventListener('touchend', e => {
   if (!sx || !X || (X.z || 1) > 1 || String(getSelection())) return;
   const dx = e.changedTouches[0].clientX - sx[0], dy = e.changedTouches[0].clientY - sx[1]; sx = null;
-  if (Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
-  const ltr = X.t === 'pdf' && one('books', X.id)?.lang === 'en'; turn((dx > 0) !== ltr ? 1 : -1);
+  if (X.pgd ? Math.abs(dx) < 45 || Math.abs(dy) > Math.abs(dx) * .7 : Math.abs(dx) < 70 || Math.abs(dy) > 50) return;
+  const ltr = X.pgd ? X.ltr : X.t === 'pdf' && one('books', X.id)?.lang === 'en'; turn((dx > 0) !== ltr ? 1 : -1);
 }, { passive: true });
 addEventListener('keydown', e => {
   if (!X || $('#dlg').open || !/^Arrow(Left|Right)$/.test(e.key)) return;
-  const ltr = X.t === 'pdf' && one('books', X.id)?.lang === 'en'; turn((e.key === 'ArrowLeft') !== ltr ? 1 : -1);
+  const ltr = X.pgd ? X.ltr : X.t === 'pdf' && one('books', X.id)?.lang === 'en'; turn((e.key === 'ArrowLeft') !== ltr ? 1 : -1);
 });
 
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('span[role=button][data-a]')) { e.preventDefault(); e.target.click(); } });
@@ -1269,7 +1292,7 @@ const here = () => { const b = X && (X.doc || X.ch) && one('books', X.id); retur
 const saved = k => words().find(x => x.w.toLowerCase() === k.toLowerCase());
 // The word sheet for chosen words of a sentence, by their order in it.
 function openSel(c, ix, alt) {
-  const T = toks(c), w = baseOf(ix.map(i => T[i])), old = saved(w), k = w.toLowerCase(), g = ix.length === 1 && X?.t === 'text' ? textOf(X.id).g?.[k] : '';
+  const T = toks(c), w = baseOf(ix.map(i => T[i])), old = saved(w), k = w.toLowerCase(), g = ix.length === 1 && X?.t === 'text' ? textOf(X.id)?.g?.[k] : '';
   show('word', old ? { ...old, alt } : { w, c, ix, m: g || PACK.find(x => x.w === k)?.m || '', en: '', alt, ...here() });
 }
 function openWord({ w, c, at }) {
@@ -1325,7 +1348,7 @@ const G = {
   del: () => `<form data-f="del"><h2>حذف الكتاب؟</h2><p>سيُحذف «${esc(one('books', R.id).title)}» مع ملفه واقتباساته نهائياً.</p>${acts('احذف نهائياً')}</form>`,
   page: a => { const b = one('books', a?.bid || R.id); return `<form data-f="page"><h2>إلى أي صفحة وصلت؟</h2><label>رقم الصفحة من ${b.total}<input id="f-p" name="p" type="number" inputmode="numeric" min="0" max="${b.total}" required value="${b.page || ''}"></label>${acts('سجّل')}</form>`; },
   quote: () => { const b = one('books', X?.id || R.id); return `<form data-f="quote"><h2>اقتباس جديد</h2><label>النص<textarea id="f-q" name="text" dir="auto" required maxlength="2000">${esc(X ? sel : '')}</textarea></label><label>الصفحة<input id="f-qp" name="page" type="number" inputmode="numeric" min="0" value="${X?.doc ? X.p : X?.ch ? pageOf() : b.page || ''}"></label>${acts('احفظ الاقتباس')}</form>`; },
-  opt: () => { const z = X.t === 'pdf'; return `<div class="g"><h2>خيارات القراءة</h2><div class="row"><span class="sp">${z ? 'حجم الصفحة' : 'حجم الخط'}</span><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="-1">تصغير</button><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="1">تكبير</button></div><div class="row"><span class="sp">لون الصفحة</span><button class="${ui.night ?? themeDark() ? 'sec' : 'pri'}" data-a="night" data-v="0">فاتح</button><button class="${ui.night ?? themeDark() ? 'pri' : 'sec'}" data-a="night" data-v="1">ليلي</button></div>${X.ch ? '<button class="sec" data-a="dlg" data-v="toc">الفهرس</button>' : ''}${X.doc || X.ch ? '<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button>' : ''}${X.t !== 'mus' ? '<button class="sec" data-a="addw">أضف كلمة</button>' : ''}<button data-a="x">إغلاق</button></div>`; },
+  opt: () => { const z = X.t === 'pdf'; return `<div class="g"><h2>خيارات القراءة</h2><div class="row"><span class="sp">${z ? 'حجم الصفحة' : 'حجم الخط'}</span><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="-1">تصغير</button><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="1">تكبير</button></div><div class="row"><span class="sp">لون الصفحة</span><button class="${ui.night ?? themeDark() ? 'sec' : 'pri'}" data-a="night" data-v="0">فاتح</button><button class="${ui.night ?? themeDark() ? 'pri' : 'sec'}" data-a="night" data-v="1">ليلي</button></div>${X.ch ? `<div class="row"><span class="sp">العرض</span><button class="${ui.scr ? 'sec' : 'pri'}" data-a="scr" data-v="0" aria-pressed="${!ui.scr}">صفحات</button><button class="${ui.scr ? 'pri' : 'sec'}" data-a="scr" data-v="1" aria-pressed="${!!ui.scr}">تمرير</button></div><button class="sec" data-a="dlg" data-v="toc">الفهرس</button>` : ''}${X.doc || X.ch ? '<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button>' : ''}${X.t !== 'mus' ? '<button class="sec" data-a="addw">أضف كلمة</button>' : ''}<button data-a="x">إغلاق</button></div>`; },
   jump: () => `<form data-f="jump"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى ${X.doc.numPages}<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="${X.doc.numPages}" required></label>${acts('انتقل')}</form>`,
   qpage: () => `<form data-f="qpage"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى 604<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="604" required></label>${acts('انتقل')}</form>`,
   tj: k => tjH(k),
@@ -1500,7 +1523,7 @@ const ACT = {
   },
   relo: () => reloadApp(), filt: d => { F.st = d.v; F.q = ''; render(); }, qtab: d => { F.tab = d.v; render(); }, open: d => openBook(d.id), close: closeRd,
   wird: () => openMus(Math.min(604, qst().done + 1)), mus: d => openMus(+d.p), turn: d => turn(+d.v), text: d => openText(d.id),
-  fs: d => { ui.fs = clamp(+(ui.fs + d.v * .1).toFixed(1), .7, 1.8); skin(); }, zoom: d => { if (X.doc) { X.z = clamp(X.z + d.v * .25, 1, 3); drawPdf(); } },
+  fs: d => { ui.fs = clamp(+(ui.fs + d.v * .1).toFixed(1), .7, 1.8); skin(); if (X?.pgd) { lay(); foot(); } }, scr: d => { const q = ratio(); ui.scr = d.v === '1'; ls('raff-ui', ui); drawText(q, 1); show('opt'); }, zoom: d => { if (X.doc) { X.z = clamp(X.z + d.v * .25, 1, 3); drawPdf(); } },
   night: d => { ui.night = d.v === '1'; skin(); show('opt'); },
   chap: d => { keepPos(); X.c += +d.v; drawText(0); soon(); }, toc: d => { X.c = +d.i; hide(); drawText(0); soon(); },
   qdone() {
