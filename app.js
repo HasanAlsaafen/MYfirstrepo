@@ -318,7 +318,7 @@ const V = {
   today() {
     const gm = game(), st = gm.run, l = plan(), left = l.filter(x => !x.done), min = left.reduce((a, x) => a + x.min, 0), q = qst();
     const bs = all('books').filter(b => b.status !== 'done').sort((a, b) => (b.up || 0) - (a.up || 0));
-    const spine = (w, hh, c, t, p, a) => `<button class="spine" style="width:${w}px;height:${hh}px;background:${c}" ${a} aria-label="${esc(t)}، ${p}٪"><i style="height:${p}%"></i><b>${esc((n => t.length > n ? t.slice(0, n - 2).trim() + '…' : t)(w < 50 ? 17 : 26))}</b><small>${p}%</small></button>`;
+    const spine = (w, hh, c, t, p, a) => `<button class="spine" style="width:${w}px;height:${hh}px;background:${c}" ${a} aria-label="${esc(t)}، ${p}٪"><i style="height:${p}%"></i><b><bdi>${esc((n => t.length > n ? t.slice(0, n - 2).trim() + '…' : t)(w < 50 ? 17 : 26))}</bdi></b><small>${p}%</small></button>`;
     const row = (x, first) => `<button class="goal pl${x.done ? ' done' : ''}" ${x.a}><span class="pi" style="background:${x.c}" aria-hidden="true">${x.done ? ic('<path d="M5 13l4 4L19 7"/>') : x.i}</span><span class="pt"><b dir="auto">${esc(x.t)}</b><small>${x.d}</small>${x.done ? '' : `<span class="bar"><i style="width:${clamp(x.p * 100, 0, 100)}%"></i></span>`}</span>${x.done ? '' : `<span class="go${first ? ' on' : ''}">${x.go || 'ابدأ'}</span>`}</button>`;
     return `<div class="hero big"><div><div class="in"><div class="row"><h1 class="sp">رفّ القراءة</h1>${BELL()}${GEAR()}</div>
       <button data-a="go" data-v="prog" class="lvl" aria-label="التقدّم: المستوى ${gm.lv}، ${dayN(st)} متتالية"><b>${st ? `${dayN(st)} متتالية` : 'ابدأ سلسلتك اليوم'}</b><span class="xp"><i style="width:${gm.pc}%"></i></span><span>المستوى ${gm.lv}</span></button>
@@ -500,7 +500,7 @@ const V = {
       lang: ['اللغات والمراجعة', () => `${ui.rn || 20} كلمة في الجلسة`, () => `<section><h2>المراجعة</h2>${sl('rn', 'كلمات الجلسة الواحدة', [[10, '10'], [20, '20'], [30, '30'], [50, '50']], ui.rn || 20)}${canSay ? sw('o-hear', 'أسئلة الاستماع', 'لا يبدأ الصوت إلا حين تضغط زر الاستماع.', ui.hear !== false) + sw('o-asay', 'نطق الكلمة بعد الإجابة', '', !!ui.asay) : ''}</section><section><h2>النطق والترجمة</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك ما لم تفعّل Gemma.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>`],
       ai: ['المساعد الذكي', () => gemOn() ? 'مفعّل' : 'غير مفعّل', () => `<section><div class="opt"><span><b>عبر الإنترنت</b><small>${gemOn() ? 'مفعّل. تُرسل الجمل التي تلمسها وأسئلتك إلى Google، وتبقى ترجمة الهاتف عند انقطاع الإنترنت.' : 'ترجمة تفهم السياق، وشات سريع، وتصحيح جملك. تحتاج إلى مفتاح مجاني من Google.'}</small></span><button class="${gemOn() ? 'sec' : 'pri'}" data-a="dlg" data-v="gem" style="flex:none">${gemOn() ? 'إدارة' : 'تفعيل'}</button></div></section>`],
       data: ['بياناتي', () => 'نسخة احتياطية واستعادة', () => `<section><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>`],
-      about: ['عن التطبيق', () => 'المصادر والرخص', () => `<section><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section>`]
+      about: ['عن التطبيق', () => 'إعادة التحميل، المصادر والرخص', () => `<section><button class="sec" data-a="relo">أعد تحميل التطبيق</button><p class="mut" style="margin-top:10px">أو اسحب أي صفحة إلى الأسفل من أعلاها. يجلب هذا آخر نسخة منشورة، ولا يمس كتبك وتقدمك.</p></section><section><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section>`]
     }, c = P[R.id];
     return `<div class="wrap"><div class="row"><button class="sec" ${c && !R.from ? 'data-a="set"' : `data-a="go" data-v="${R.from || 'today'}"`}>رجوع</button><h1 class="sp" style="font-size:28px">${c ? c[0] : 'الإعدادات'}</h1></div>${c ? c[2]() + (R.from ? '<button class="sec" style="justify-self:start" data-a="set">كل الإعدادات</button>' : '') : `<section>${Object.entries(P).map(([k, x]) => `<button class="li" data-a="set" data-id="${k}" data-in="1"><div><b>${x[0]}</b><span class="mut">${x[1]()}</span></div><span class="chev" aria-hidden="true"></span></button>`).join('')}</section>`}</div>`;
   }
@@ -1471,7 +1471,7 @@ const ACT = {
   go: d => go(d.v, d.id), x: hide, dlg: d => show(d.v), add: () => show('add'), pick: () => $('#file').click(),
   cat: d => show('cat', { c: d.c }), incat(d) { F.cat = 'c:' + d.c; F.st = 'all'; F.q = ''; go('lib'); },
   catdel() { const c = A.c, l = D.state.get('cats')?.l || [], had = all('books').filter(b => hasC(b, c)); had.forEach(b => save('books', b.id, { ...b, cats: cof(b).filter(x => ckey(x) !== ckey(c)) })); saveCats(cats().filter(x => x !== c)); hide(); render(); toast(`حُذف تصنيف «${c}»، وبقيت كتبه`, 'تراجع', () => { had.forEach(h => { const b = one('books', h.id); if (b) save('books', b.id, { ...b, cats: [...cof(b), c] }); }); saveCats([...l, c]); render(); }); },
-  filt: d => { F.st = d.v; F.q = ''; render(); }, qtab: d => { F.tab = d.v; render(); }, open: d => openBook(d.id), close: closeRd,
+  relo: () => reloadApp(), filt: d => { F.st = d.v; F.q = ''; render(); }, qtab: d => { F.tab = d.v; render(); }, open: d => openBook(d.id), close: closeRd,
   wird: () => openMus(Math.min(604, qst().done + 1)), mus: d => openMus(+d.p), turn: d => turn(+d.v), text: d => openText(d.id),
   fs: d => { ui.fs = clamp(+(ui.fs + d.v * .1).toFixed(1), .7, 1.8); skin(); }, zoom: d => { if (X.doc) { X.z = clamp(X.z + d.v * .25, 1, 3); drawPdf(); } },
   night: d => { ui.night = d.v === '1'; skin(); show('opt'); },
@@ -1760,6 +1760,29 @@ function launch() { // the launch screen says what is left for today, then opens
   e.classList.add('go'); const end = () => { if (e.classList.contains('bye')) return; e.classList.add('bye'); setTimeout(() => e.remove(), 340); };
   e.onclick = end; setTimeout(end, Math.max(800, 1700 - performance.now()));
 }
+/* ---------- pull down to reload: fetches the newest version, then returns to the same page ---------- */
+const PULL = 76, ptr = $('#ptr'), ptrT = t => { $('#ptr span').textContent = t; }; let pl = null, pulling = false;
+const dirty = () => [...$('#main').querySelectorAll('input:not([type=search]),textarea,select')].some(e => !e.closest('form') ? false : e.type === 'checkbox' || e.type === 'radio' ? e.checked !== e.defaultChecked : e.tagName === 'SELECT' ? [...e.options].some(o => o.defaultSelected) && !e.selectedOptions[0]?.defaultSelected : e.value !== e.defaultValue);
+function ptrEnd() { pl = null; ptr.classList.remove('on', 'hit', 'spin'); ptr.style.transform = ''; }
+async function reloadApp() {
+  if (pulling) return; if (navigator.onLine === false) { ptrEnd(); return toast('لا يوجد اتصال الآن. التطبيق يعمل بنسخته المحفوظة'); }
+  if (dirty() || pend.size) { ptrEnd(); return toast('احفظ ما كتبته في هذه الصفحة أولاً، ثم أعد التحميل'); }
+  pulling = true; ptrT('جارٍ إعادة التحميل…'); ptr.classList.add('on', 'hit', 'spin'); ptr.style.transform = `translate(-50%,${PULL * .6}px)`;
+  const upd = async () => { const g = await navigator.serviceWorker?.getRegistration(); if (!g) return; await g.update(); const w = g.installing; if (w) await new Promise(ok => w.addEventListener('statechange', () => ['activated', 'redundant'].includes(w.state) && ok())); };
+  await Promise.all([Promise.race([upd().catch(() => {}), new Promise(ok => setTimeout(ok, 7000))]), new Promise(ok => setTimeout(ok, 450))]); // a slow network never holds the page
+  try { sessionStorage.raffR = JSON.stringify({ R, F, at: Date.now() }); } catch {} location.reload();
+}
+{ const m = $('#main');
+  m.addEventListener('touchstart', e => { pl = !pulling && ready && e.touches.length === 1 && m.scrollTop <= 0 && !FOCUS.includes(R.v) && !e.target.closest('input,textarea,select') ? { x: e.touches[0].clientX, y: e.touches[0].clientY, d: 0, go: false } : null; if (e.touches.length > 1) ptrEnd(); }, { passive: true });
+  m.addEventListener('touchmove', e => {
+    if (!pl) return; const dx = e.touches[0].clientX - pl.x, dy = e.touches[0].clientY - pl.y;
+    if (!pl.go) { if (dy <= 0 || Math.abs(dx) > dy || m.scrollTop > 0) { if (Math.abs(dx) + Math.abs(dy) > 4) pl = null; return; } pl.go = true; } // a sideways swipe on the shelf stays a swipe
+    if (e.cancelable) e.preventDefault(); pl.d = Math.max(0, dy) * .55; const hit = pl.d >= PULL;
+    if (pl.d > 8) { ptr.classList.add('on'); ptr.classList.toggle('hit', hit); ptrT(hit ? 'اترك لإعادة التحميل' : 'اسحب لإعادة التحميل'); } ptr.style.transform = `translate(-50%,${Math.min(pl.d, PULL * 1.25) * .6}px)`; $('#ptr svg').style.transform = `rotate(${Math.min(pl.d / PULL, 1.2) * 270}deg)`;
+  }, { passive: false });
+  m.addEventListener('touchend', () => { if (!pl) return; const hit = pl.go && pl.d >= PULL; $('#ptr svg').style.transform = ''; pl = null; if (hit) reloadApp(); else ptrEnd(); });
+  m.addEventListener('touchcancel', ptrEnd);
+}
 function start() {
   if (back?.R) { R = back.R; Object.assign(F, back.F); }
   if (!D.state.has('game')) { const g = game(); save('state', 'game', { lv: g.lv, b: g.b.filter(x => x.ok).map(x => x.id) }); }
@@ -1767,9 +1790,10 @@ function start() {
   const x = back?.x;
   if (x) { if (x.t === 'mus') openMus(x.p); else if (x.t === 'text') { openText(x.id); if (X) { X.ans = x.ans || {}; X.fin = x.fin; drawT(); } } else openBook(x.id); }
   if (back?.dl && !['jump', 'toc', 'opt'].includes(back.dl)) try { show(back.dl, back.A); back.f?.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; }); } catch { dl = null; }
+  if (back?.rl) toast('أُعيد تحميل التطبيق');
   back = null;
 }
-if (hot?.ready) hot.ready(d => { back = d; boot(); }); else { back = hot?.data; boot(); }
+if (hot?.ready) hot.ready(d => { back = d; boot(); }); else { back = hot?.data; try { const s = JSON.parse(sessionStorage.raffR || 'null'); sessionStorage.removeItem('raffR'); if (!back && s && Date.now() - s.at < 6e4) back = { R: s.R, F: s.F, rl: 1 }; } catch {} boot(); }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if (/[?&](r|go)=/.test(location.search)) history.replaceState(null, '', './');
 }
