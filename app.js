@@ -1828,6 +1828,10 @@ function start() {
   back = null;
 }
 if (hot?.ready) hot.ready(d => { back = d; boot(); }); else { back = hot?.data; try { const s = JSON.parse(sessionStorage.raffR || 'null'); sessionStorage.removeItem('raffR'); if (!back && s && Date.now() - s.at < 6e4) back = { R: s.R, F: s.F, rl: 1 }; } catch {} boot(); }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, had = !!sw.controller; let seen = Date.now(); sw.register('sw.js', { updateViaCache: 'none' }).then(g => setTimeout(() => g?.update().catch(() => {}), 2500)).catch(() => {});
+  sw.addEventListener('controllerchange', () => { if (had && !pulling && ready && !X && !dlg.open && !chat.open && !FOCUS.includes(R.v)) toast('وصلت نسخة جديدة من التطبيق', 'حدّث الآن', () => reloadApp()); }); // otherwise it shows at the next opening
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - seen > 36e5) { seen = Date.now(); sw.getRegistration().then(g => g?.update()).catch(() => {}); } });
+}
 if (/[?&](r|go)=/.test(location.search)) history.replaceState(null, '', './');
 }

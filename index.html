@@ -167,6 +167,14 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:
 // Once per launch: not on a reload, not when a reminder opened the app, not when switched off in the settings.
 try { if (sessionStorage.raffOn || location.search || JSON.parse(localStorage.getItem('raff-ui') || '{}').spl === false) document.getElementById('spl').remove(); sessionStorage.raffOn = 1; } catch (e) {}
 </script>
+<script>
+// If the app has not started after a while, say so and offer a clean start. It replaces only the app's own files, never the saved books or progress.
+setTimeout(function () {
+  var b = document.getElementById('boot'), s = document.getElementById('spl'), k; if (!b) return; if (s) s.remove();
+  b.textContent = 'تأخر فتح التطبيق. بياناتك محفوظة على هاتفك. '; k = document.createElement('button'); k.className = 'hb'; k.textContent = 'أعد المحاولة'; b.appendChild(document.createElement('br')); b.appendChild(k);
+  k.onclick = function () { var go = function () { location.replace('./'); }; setTimeout(go, 3000); if (!navigator.onLine || !window.caches) return go(); caches.keys().then(function (l) { return Promise.all(l.filter(function (n) { return n.indexOf('raff-s-') === 0; }).map(function (n) { return caches.delete(n); })); }).then(go, go); };
+}, 9000);
+</script>
 <div id="note" role="status" hidden></div>
 <main id="main"><div class="hero"><div><h1>رفّ القراءة</h1><p class="mut" id="boot">جارٍ تحميل بياناتك…</p><div class="shelf"></div></div><div class="board"></div></div></main>
 <div id="ptr" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg><span></span></div>
