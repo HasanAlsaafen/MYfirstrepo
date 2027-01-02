@@ -135,7 +135,7 @@ const TABS = [['today', 'اليوم', '<path d="M4 20V7l8-4 8 4v13M9 20v-6h6v6"/
 const FOCUS = ['review', 'learn', 'phl', 'fre', 'hzq']; // one task at a time: the tabs step aside
 function go(v, id) { R = { v, id }; render(); $('#main').scrollTop = 0; }
 function render() {
-  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', cats: 'lib', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today', prog: 'today', inbox: 'today', texts: 'en' }[R.v] || R.v;
+  const lg = ui.lng === 'fr' ? 'fr' : 'en', cur = { book: 'lib', review: 'en', fr: 'en', fru: 'en', fre: 'en', frl: 'en', cats: 'lib', papers: 'lib', sci: 'lib', hz: 'quran', hzm: 'quran', hzs: 'quran', hzq: 'quran', learn: 'en', words: 'en', phr: 'en', phl: 'en', set: 'today', prog: 'today', inbox: 'today', texts: 'en' }[R.v] || R.v;
   $('#nav').innerHTML = TABS.map(t => t[0] === 'ask' ? `<button data-a="ask">${ic(t[2])}${t[1]}</button>` : `<button data-a="go" data-v="${t[0] === 'en' ? lg : t[0] === 'quran' && ui.qt === 'hz' ? 'hz' : t[0]}" ${cur === t[0] ? 'aria-current="page"' : ''}>${ic(t[2])}${t[1]}</button>`).join('');
   $('#main').innerHTML = V[R.v](); $('#nav').hidden = FOCUS.includes(R.v); checkDay(); noteSoon(); bell();
 }
@@ -155,7 +155,7 @@ function plan(d = D.days.get(dayKey()) || {}) { // what the reader set out to do
   if (hzN()) { const y = hzDay(), g = hz().pg, n = y.l.filter(p => g[p]).length, k = hzLeft().length; if (n) add('hz', '#14574f', ic('<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>'), { done: !k, p: (n - k) / n, d: k ? `بقي ${pagesAr(k)}` : `سمّعت ${pagesAr(y.dn.length)}`, min: hzMin(k), a: k ? 'data-a="hgo"' : 'data-a="qt" data-v="hz"' }); }
   if (hz().nx) { const n = !d.hn && Q && lesNext(); if (d.hn || !Q || n) add('hn', '#14574f', ic('<path d="M12 5v14M5 12h14"/>'), { done: !!d.hn, p: 0, d: d.hn ? 'أتممت درس اليوم' : n ? `${esc(sName(n.l[0][0]))}، ${n.l.length > 1 ? `الآيات ${n.l[0][1]} إلى ${n.l[n.l.length - 1][1]}` : `الآية ${n.l[0][1]}`}` : 'درس قصير', min: 10, a: d.hn ? 'data-a="qt" data-v="hz"' : 'data-a="hles"' }); }
   { const v = d.q || 0; add('q', '#14574f', ic(IQ), { done: v >= s.gq, p: v / s.gq, d: of(v, s.gq, 'صفحات'), min: (s.gq - v) * 2, a: 'data-a="wird"' }); }
-  { const v = d.b || 0, b = all('books').filter(b => b.status !== 'done').sort((a, b) => (b.status === 'read') - (a.status === 'read') || (b.up || 0) - (a.up || 0))[0]; if (b || v) add('b', '#a5352f', ic('<path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/>'), { t: b ? b.title : PLN.b, done: v >= s.gb, p: v / s.gb, d: of(v, s.gb, 'صفحات') + (b && finT(b) ? `، ${finT(b)}` : ''), min: (s.gb - v) * 2, a: b ? openA(b) : 'data-a="go" data-v="lib"', go: 'تابع' }); else add('b', '#a5352f', ic('<path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/>'), { done: false, p: 0, d: 'أضف كتاباً لتبدأ', min: 1, a: 'data-a="add"', go: 'أضف' }); }
+  { const v = d.b || 0, b = all('books').filter(b => b.status !== 'done' && (!b.sci || b.status === 'read')).sort((a, b) => (b.status === 'read') - (a.status === 'read') || (b.up || 0) - (a.up || 0))[0]; if (b || v) add('b', '#a5352f', ic('<path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/>'), { t: b ? b.title : PLN.b, done: v >= s.gb, p: v / s.gb, d: of(v, s.gb, 'صفحات') + (b && finT(b) ? `، ${finT(b)}` : ''), min: (s.gb - v) * 2, a: b ? openA(b) : 'data-a="go" data-v="lib"', go: 'تابع' }); else add('b', '#a5352f', ic('<path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/>'), { done: false, p: 0, d: 'أضف كتاباً لتبدأ', min: 1, a: 'data-a="add"', go: 'أضف' }); }
   { const n = due().length, k = packToday().left, w = Math.max(0, (d.w || 0) - (d.f || 0)); add('en', '#2f4f8f', '<b class="en">Aa</b>', { done: !n && !k, p: w / (w + n + k || 1), d: n || k ? [n && `راجع ${wordsAr(n)}`, k && `${n ? 'و' : ''}تعلّم ${wordsAr(k)}`].filter(Boolean).join('، ') : 'راجعت كلماتك وتعلّمت الجديد', min: (n * 12 + k * 25) / 60, a: n ? 'data-a="rev"' : k ? 'data-a="go" data-v="learn"' : 'data-a="lng" data-v="en"' }); }
   { const v = Math.floor((d.es || 0) / 60), x = TEXTS.find(x => !D.prog.has(x.id)); add('er', '#2f4f8f', ic('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>'), { done: v >= s.ge, p: v / s.ge, d: of(v, s.ge, 'دقائق'), min: s.ge - v, a: x ? `data-a="text" data-id="${esc(x.id)}"` : 'data-a="go" data-v="texts"' }); }
   { const f = frst(), n = due(frs()).length, nx = frNext(), v = d.f || 0; if (frs().length || Object.keys(f.u).length || f.plc) add('fr', '#6b4596', '<b class="en">Fr</b>', { done: !n && (v >= 8 || !nx), p: v / (8 + n), d: n ? `راجع ${wordsAr(n)}` : v >= 8 || !nx ? 'تدرّبت اليوم' : `الوحدة ${nx.n}: ${esc(nx.title)}`, min: n * .2 + (v < 8 && nx ? 8 : 0), a: n ? 'data-a="frev"' : nx ? `data-a="fru" data-n="${nx.n}"` : 'data-a="lng" data-v="fr"' }); }
@@ -172,12 +172,12 @@ function catsOf(f) { // what a form holds: ticked ones and new ones, separated b
   const d = new FormData(f), have = cats(), m = new Map(); [...d.getAll('cat'), ...String(d.get('newcat') || '').split(/[,،\n]/)].map(cname).filter(Boolean).forEach(c => { const k = ckey(c); m.set(k, have.find(x => ckey(x) === k) || c); });
   const l = [...m.values()], nw = l.filter(c => !have.includes(c)); if (nw.length) saveCats([...have, ...nw]); return l;
 }
-const catF = b => { const have = cats(), l = [...have, ...CSUG.filter(c => !have.some(x => ckey(x) === ckey(c))).slice(0, Math.max(0, 8 - have.length))]; return `<fieldset class="ctf"><legend>التصنيف</legend><div>${l.map(c => `<label><input type="checkbox" name="cat" value="${esc(c)}" ${hasC(b, c) || !b.id && R.v === 'today' && c === shelfCat() ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div><input name="newcat" maxlength="120" placeholder="أو اكتب تصنيفاً جديداً" aria-label="تصنيف جديد"></fieldset>`; };
+const catF = b => { if (b?.sci) return ''; const have = cats(), l = [...have, ...CSUG.filter(c => !have.some(x => ckey(x) === ckey(c))).slice(0, Math.max(0, 8 - have.length))]; return `<fieldset class="ctf"><legend>التصنيف</legend><div>${l.map(c => `<label><input type="checkbox" name="cat" value="${esc(c)}" ${hasC(b, c) || !b.id && R.v === 'today' && c === shelfCat() ? 'checked' : ''}><span>${esc(c)}</span></label>`).join('')}</div><input name="newcat" maxlength="120" placeholder="أو اكتب تصنيفاً جديداً" aria-label="تصنيف جديد"></fieldset>`; };
 const inCat = b => F.cat === 'none' ? !cof(b).length : !F.cat || hasC(b, F.cat.slice(2)), booksN = n => n ? n === 1 ? 'كتاب واحد' : n === 2 ? 'كتابان' : `${n} ${n < 11 ? 'كتب' : 'كتاباً'}` : 'لا كتب فيه';
 /* ---------- the shelf: order, pace and the day a book should end ---------- */
 const begun = b => b.status === 'read' && (num(b.page) > 0 || !!b.now), rank = b => b.pin ? 0 : begun(b) ? 1 : 2; // pinned, being read, waiting
 const byShelf = (a, b) => rank(a) - rank(b) || (a.pin && b.pin ? a.pin - b.pin : (b.up || 0) - (a.up || 0));
-const shelfCats = () => { const l = all('books').filter(b => b.status !== 'done'); return cats().filter(c => l.some(b => hasC(b, c))); }, shelfCat = () => ui.sh && shelfCats().find(c => c === ui.sh) || '';
+const shelfCats = () => { const l = bks().filter(b => b.status !== 'done'); return cats().filter(c => l.some(b => hasC(b, c))); }, shelfCat = () => ui.sh && shelfCats().find(c => c === ui.sh) || '';
 const ago = k => Math.round((new Date(dayKey() + 'T12:00') - new Date(k + 'T12:00')) / 864e5);
 const readH = (b, d) => d > 0 && !(!num(b.page) && d > 50) ? { h: Object.fromEntries([...Object.entries(b.h || {}).filter(([k]) => k !== dayKey()), [dayKey(), (b.h?.[dayKey()] || 0) + d]].slice(-30)) } : {}; // a first entry far into a paper book is where it was, not what was read today
 function pace(b) { // pages a day in this book over the last two weeks, idle days included; null when it is too early to tell
@@ -189,6 +189,7 @@ function pace(b) { // pages a day in this book over the last two weeks, idle day
 const fin = b => { const l = num(b.total) - num(b.page), v = b.status === 'done' || !b.total || l <= 0 || !num(b.page) ? null : pace(b); return v ? { n: Math.ceil(l / v), v } : null; };
 const finT = b => { const f = fin(b); if (!f) return ''; const m = Math.round(f.n / 30); return f.n > 365 ? 'تحتاج أكثر من سنة بهذه السرعة' : `تنهيه خلال ${f.n > 60 ? `نحو ${m === 2 ? 'شهرين' : m < 11 ? `${m} أشهر` : `${m} شهراً`}` : f.n === 1 ? 'يوم' : f.n === 2 ? 'يومين' : dayN(f.n)}`; };
 const finL = b => { if (b.status === 'done' || !b.total) return ''; const f = fin(b), v = f && Math.round(f.v); return f ? `${finT(b)}${f.n > 1 && f.n <= 365 ? `، نحو ${plus(f.n).toLocaleDateString('ar', { day: 'numeric', month: 'long', numberingSystem: 'latn' })}` : ''}. معدلك فيه ${v < 1 ? 'أقل من صفحة' : pagesAr(v)} يومياً.` : !num(b.page) ? 'لم تبدأه بعد.' : pace(b) === 0 ? 'لم تقرأ فيه منذ أسبوعين، فلا موعد متوقعاً له.' : 'يظهر موعد الانتهاء المتوقع بعد ثلاثة أيام من القراءة.'; };
+const libSeg = v => `<div class="lng l3s" role="group" aria-label="القسم">${[['all', 'الكتب'], ['papers', 'الأوراق'], ['quotes', 'الاقتباسات']].map(([k, t]) => `<button ${k === 'papers' ? 'data-a="go" data-v="papers"' : `data-a="libgo" data-v="${k}"`} aria-pressed="${v === k}">${t}</button>`).join('')}</div>`;
 const STAT = { read: 'أقرأ الآن', want: 'أريد قراءتها', done: 'أنهيتها' };
 
 /* ---------- points, levels, streak, badges: all derived from saved data ---------- */
@@ -215,7 +216,7 @@ function game() {
     else if (k !== today) { if (run && ice) ice--; else { run = 0; ice = 0; } }
   }
   for (const [ws, w] of W) { const c = CH[wkNo(toDate(ws)) % CH.length]; if (c.f(w) >= c.n) xp += 100; }
-  const books = all('books').filter(b => b.status === 'done').length, texts = D.prog.size, kh = qst().k, nw = words().length;
+  const books = all('books').filter(b => b.status === 'done' && !b.sci).length, texts = D.prog.size, kh = qst().k, nw = words().length;
   xp += books * 100 + texts * 20;
   const lv = Math.floor((1 + Math.sqrt(1 + xp / 12.5)) / 2), lo = 50 * lv * (lv - 1), hi = 50 * lv * (lv + 1);
   const cs = wkOf(new Date()), ch = CH[wkNo(cs) % CH.length], cw = W.get(dayKey(cs)) || { b: 0, s: 0, w: 0, act: 0 };
@@ -331,8 +332,9 @@ async function remindTest() { rmsg('يُرسل الإشعار…'); try { await 
 
 const V = {
   today() {
+    F.sq = null;
     const gm = game(), st = gm.run, l = plan(), left = l.filter(x => !x.done), min = left.reduce((a, x) => a + x.min, 0), q = qst();
-    const scs = shelfCats(), sc = shelfCat(), bs = all('books').filter(b => b.status !== 'done' && (!sc || hasC(b, sc))).sort(byShelf), fl = bs.findIndex(b => rank(b) === 2);
+    const scs = shelfCats(), sc = shelfCat(), bs = bks().filter(b => b.status !== 'done' && (!sc || hasC(b, sc))).sort(byShelf), fl = bs.findIndex(b => rank(b) === 2);
     const spine = (w, hh, c, t, p, a, x = '', s = '') => `<button class="spine${x}" style="width:${w}px;height:${hh}px;background:${c}" ${a} aria-label="${esc(t)}، ${s}${p}٪"><i style="height:${p}%"></i><b><bdi>${esc((n => t.length > n ? t.slice(0, n - 2).trim() + '…' : t)(w < 50 ? 17 : 26))}</bdi></b><small>${x.includes('lt') && !p ? '' : p + '%'}</small></button>`;
     const row = (x, first) => `<button class="goal pl${x.done ? ' done' : ''}" ${x.a}><span class="pi" style="background:${x.c}" aria-hidden="true">${x.done ? ic('<path d="M5 13l4 4L19 7"/>') : x.i}</span><span class="pt"><b dir="auto">${esc(x.t)}</b><small>${x.d}</small>${x.done ? '' : `<span class="bar"><i style="width:${clamp(x.p * 100, 0, 100)}%"></i></span>`}</span>${x.done ? '' : `<span class="go${first ? ' on' : ''}">${x.go || 'ابدأ'}</span>`}</button>`;
     return `<div class="hero big"><div><div class="in"><div class="row"><h1 class="sp">رفّ القراءة</h1>${BELL()}${GEAR()}</div>
@@ -340,21 +342,42 @@ const V = {
       ${scs.length ? `<div class="chips shc" role="group" aria-label="الرفوف"><button data-a="shc" data-c="" aria-pressed="${!sc}">كل الكتب</button>${scs.map(c => `<button data-a="shc" data-c="${esc(c)}" aria-pressed="${sc === c}">${esc(c)}</button>`).join('')}</div>` : ''}
       <div class="shelf">${sc ? '' : spine(52, 172, '#14574f', 'القرآن الكريم', Math.round(q.done / 604 * 100), 'data-a="wird"')}${bs.map((b, i) => (i === fl && (fl || !sc) ? '<span class="bend">لاحقاً</span>' : '') + spine(clamp(34 + (b.total || 200) / 14, 40, 66), clamp(122 + (b.total || 200) / 9, 128, 174), cloth(b.id), b.title, pct(b), `${openA(b)} data-bk="${esc(b.id)}"`, (rank(b) === 2 ? ' lt' : '') + (b.pin ? ' pn' : ''), b.pin ? 'مثبّت، ' : rank(b) === 2 ? 'لاحقاً، ' : '')).join('')}<button class="spine add" style="width:70px;height:128px" data-a="add">أضف كتاباً</button></div></div>
       <div class="board"></div></div></div>
-    <div class="wrap">${bs.length && !ls('raff-lp') ? '<p class="mut" id="lptip">اضغط مطولاً على أي كتاب لتثبيته أو تصنيفه أو تسجيل صفحته.</p>' : ''}<section><div class="sec-h" style="margin-bottom:2px"><h2 class="sp">خطة اليوم</h2><span class="mut">${left.length ? `${l.length > left.length ? `${l.length - left.length} من ${l.length}، ` : ''}بقي نحو ${minAr(min)}` : 'اكتملت'}</span></div>${left.map((x, i) => row(x, !i)).join('')}${left.length ? '' : '<p style="padding:10px 0">أتممت ما خططت له اليوم. ما تقرؤه بعد ذلك زيادة خير.</p>'}${l.filter(x => x.done).map(x => row(x)).join('')}</section>${pushOffer()}</div>`;
+    <div class="wrap">${bs.length && !ls('raff-lp') ? '<p class="mut" id="lptip">اضغط مطولاً على أي كتاب لتثبيته أو تصنيفه أو تسجيل صفحته.</p>' : ''}<section><div class="sec-h" style="margin-bottom:2px"><h2 class="sp">خطة اليوم</h2><span class="mut">${left.length ? `${l.length > left.length ? `${l.length - left.length} من ${l.length}، ` : ''}بقي نحو ${minAr(min)}` : 'اكتملت'}</span></div>${left.map((x, i) => row(x, !i)).join('')}${left.length ? '' : '<p style="padding:10px 0">أتممت ما خططت له اليوم. ما تقرؤه بعد ذلك زيادة خير.</p>'}${l.filter(x => x.done).map(x => row(x)).join('')}</section>${(p => p ? `<section><div class="sec-h"><h2 class="sp">ورقة مقترحة اليوم</h2><button class="sec" data-a="go" data-v="papers">الأوراق</button></div>${sciRow(p)}</section>` : '')(sciDay())}${pushOffer()}</div>`;
   },
   lib() {
-    const bs = all('books'), q = F.q.trim().toLowerCase(), qt = F.st === 'quotes', st = qt ? 'all' : F.st;
+    F.sq = null;
+    const bs = bks(), q = F.q.trim().toLowerCase(), qt = F.st === 'quotes', st = qt ? 'all' : F.st;
     const cs = cats(), inSt = bs.filter(b => st === 'all' || b.status === st); if (F.cat && (F.cat === 'none' ? !cs.length : !cs.includes(F.cat.slice(2)))) F.cat = '';
     const list = inSt.filter(b => inCat(b) && (!q || (b.title + ' ' + (b.author || '') + ' ' + cof(b).join(' ')).toLowerCase().includes(q))).sort((a, b) => !!b.pin - !!a.pin || (b.up || 0) - (a.up || 0));
     const qs = all('quotes').sort((a, b) => b.at - a.at), now = bs.filter(b => b.status === 'read').sort((a, b) => (b.up || 0) - (a.up || 0))[0];
     return `<div class="hero big"><div><div class="in" style="padding-bottom:18px"><div class="row"><h1 class="sp">المكتبة</h1><button class="hb" data-a="add">أضف كتاباً</button></div>
-    <div class="lng" role="group" aria-label="القسم"><button data-a="filt" data-v="all" aria-pressed="${!qt}">الكتب</button><button data-a="filt" data-v="quotes" aria-pressed="${qt}">الاقتباسات</button></div>
+    ${libSeg(qt ? 'quotes' : 'all')}
     ${now && !qt ? `<div class="cont"><span class="cov" style="background:${cloth(now.id)}"></span><div class="sp"><b dir="auto">${esc(now.title)}</b><span class="mut">${now.total ? `الصفحة ${now.page || 0} من ${now.total}${finT(now) ? `<br>${finT(now)}` : ''}` : `${pct(now)}%`}</span></div><button class="pri" ${openA(now)}>تابع</button></div>` : ''}</div></div></div>
     <div class="wrap">${qt ? (qs.map(quoteH).join('') || '<div class="empty"><p>لا توجد اقتباسات بعد. حدّد نصاً أثناء القراءة لحفظه هنا.</p></div>')
       : `${bs.length > 3 || F.st !== 'all' ? `<div class="chips">${[['all', 'الكل'], ...Object.entries(STAT)].map(([k, t]) => `<button data-a="filt" data-v="${k}" aria-pressed="${F.st === k}">${t}</button>`).join('')}</div>` : ''}${!bs.length ? '' : cs.length ? `<div class="row ctr"><select id="libc" aria-label="التصنيف" class="sp"><option value="">كل التصنيفات</option>${cs.map(c => `<option value="c:${esc(c)}" ${F.cat === 'c:' + c ? 'selected' : ''}>${esc(c)} (${inSt.filter(b => hasC(b, c)).length})</option>`).join('')}<option value="none" ${F.cat === 'none' ? 'selected' : ''}>بلا تصنيف (${inSt.filter(b => !cof(b).length).length})</option></select><button class="sec" data-a="go" data-v="cats">إدارة التصنيفات</button></div>` : '<button class="sec" style="justify-self:start" data-a="go" data-v="cats">صنّف كتبك</button>'}${bs.length > 5 ? `<input id="libq" type="search" placeholder="ابحث بالعنوان أو المؤلف أو التصنيف" aria-label="بحث في المكتبة" value="${esc(F.q)}">` : ''}<div>${list.map(b => `<button class="li" data-a="go" data-v="book" data-id="${esc(b.id)}" data-bk="${esc(b.id)}"><span class="cov${b.pin ? ' pn' : ''}" style="background:${cloth(b.id)}"></span><div><b dir="auto" style="text-align:right">${esc(b.title)}</b><span class="mut">${esc(b.author || 'مؤلف غير محدد')}</span>${cof(b).length ? `<small class="ctl">${esc(cof(b).join('، '))}</small>` : ''}<div class="bar" style="height:6px;margin-top:6px"><i style="width:${pct(b)}%"></i></div></div><span class="mut">${b.status === 'done' ? 'انتهى' : pct(b) + '%'}</span></button>`).join('') || `<div class="empty"><h2>${bs.length ? 'لا كتب هنا' : 'الرف فارغ'}</h2><p>${bs.length ? 'غيّر الحالة أو التصنيف أو البحث لترى بقية كتبك.' : 'أضف ملف PDF أو EPUB أو TXT لتقرأه هنا، أو سجّل كتاباً ورقياً لمتابعة صفحاته.'}</p></div>`}</div>`}</div>`;
   },
+  papers() {
+    const s = sst(), q = F.sq, m = sciM(), tp = s.tp.some(t => t.q === F.tp) ? F.tp : '', my = paps().sort((a, b) => (a.status === 'done') - (b.status === 'done') || (b.up || 0) - (a.up || 0)), l = q ? q.l || [] : sugg(tp); if (!q) feed();
+    return `<div class="hero big"><div><div class="in" style="padding-bottom:18px"><div class="row"><h1 class="sp">المكتبة</h1><button class="hb" data-a="dlg" data-v="addp">أضف ورقة</button></div>${libSeg('papers')}</div></div></div>
+    <div class="wrap"><form data-f="sciq" class="sqf"><input id="f-sq" name="q" type="search" enterkeyhint="search" maxlength="300" placeholder="ابحث بالعنوان أو الموضوع أو الرابط" aria-label="بحث عن ورقة" value="${esc(q?.q || '')}"><button class="pri" type="submit">ابحث</button></form>
+    ${q ? `<section><div class="sec-h"><h2 class="sp">نتائج البحث</h2><button class="sec" data-a="sqx">أغلق البحث</button></div>${q.busy ? '<p class="mut" role="status">يجري البحث…</p>' : q.err ? `<p class="mut">${q.err}</p>` : l.map(sciRow).join('') || '<p class="mut">لا نتائج. جرّب كلمات إنجليزية أو جزءاً من العنوان.</p>'}</section>` : `
+    ${my.length ? `<section><h2>أوراقي</h2>${(F.sall ? my : my.slice(0, 3)).map(b => `<button class="li" data-a="go" data-v="book" data-id="${esc(b.id)}" data-bk="${esc(b.id)}"><div><b dir="auto" style="text-align:right">${esc(b.title)}</b><span class="mut">${b.status === 'done' ? 'أنهيتها' : num(b.page) ? `صفحة ${num(b.page)} من ${num(b.total)}` : 'لم تبدأها'}</span><div class="bar"><i style="width:${pct(b)}%"></i></div></div></button>`).join('')}${my.length > 3 && !F.sall ? `<button class="sec" style="margin-top:10px" data-a="sall">اعرض الكل (${my.length})</button>` : ''}</section>` : ''}
+    <section><div class="sec-h"><h2 class="sp">مقترحة لك</h2><button class="sec" data-a="dlg" data-v="tops">المواضيع</button></div>
+    <div class="chips stp" role="group" aria-label="الموضوع"><button data-a="stp" data-q="" aria-pressed="${!tp}">الكل</button>${s.tp.map(t => `<button data-a="stp" data-q="${esc(t.q)}" aria-pressed="${tp === t.q}"><bdi>${esc(t.n)}</bdi></button>`).join('')}</div>
+    <div class="seg2" role="group" aria-label="الترتيب"><button data-a="sm" data-m="new" aria-pressed="${m === 'new'}">الأحدث</button><button data-a="sm" data-m="top" aria-pressed="${m === 'top'}">الأكثر استشهاداً</button></div>
+    ${sciE && !sciB ? `<p class="mut">${sciE}</p>` : ''}${l.map(sciRow).join('') || `<p class="mut" role="status">${!s.tp.length ? 'اختر موضوعاً واحداً على الأقل.' : sciB ? 'تُجلب الأوراق…' : navigator.onLine === false ? 'تظهر الأوراق المقترحة عند الاتصال بالإنترنت.' : sciE ? '' : 'لا أوراق جديدة في هذا الموضوع الآن.'}</p>`}
+    ${l.length && !sciB ? '<button class="sec" style="margin-top:12px" data-a="feed">حدّث القائمة</button>' : ''}</section>`}</div>`;
+  },
+  sci() {
+    const p = R.p; if (!p) return V.papers(); const b = mine(p), ok = p.ax || p.pdf?.length, u = sciLink(p);
+    return `<div class="wrap"><button class="sec" style="justify-self:start" data-a="sciback">رجوع</button>
+    <div><h1 dir="auto" class="scit">${esc(p.t)}</h1><p class="mut" dir="auto">${esc((p.au || []).join(', '))}${p.n > (p.au || []).length ? ' et al.' : ''}</p><p class="mut">${[p.ven, p.d, p.c ? `استشهادات: ${p.c}` : ''].filter(Boolean).map(x => `<bdi>${esc(x)}</bdi>`).join('، ')}</p></div>
+    ${ok || b ? '' : '<p class="mut">لا أعرف نسخة مجانية من هذه الورقة. إن كان لديك ملفها فأضفه لتقرأه هنا.</p>'}
+    <div class="row">${b ? `<button class="pri" data-a="open" data-id="${esc(b.id)}">${b.page ? 'أكمل القراءة' : 'اقرأ الآن'}</button>` : ok ? '<button class="pri" data-a="sciread">اقرأ الآن</button><button class="sec" data-a="scilater">احفظها لوقت لاحق</button>' : '<button class="pri" data-a="sciatt">أضف ملف PDF</button>'}${u ? `<a class="btn sec" href="${esc(u)}" target="_blank" rel="noopener noreferrer">الصفحة الأصلية</a>` : ''}${p.oa && !b ? '<button class="sec" data-a="scihide">لا تهمني</button>' : ''}</div>
+    ${absH(p, 'r')}</div>`;
+  },
   cats() {
-    const bs = all('books'), cs = cats(), no = bs.filter(b => !cof(b).length).length;
+    const bs = bks(), cs = cats(), no = bs.filter(b => !cof(b).length).length;
     return `<div class="wrap"><div class="row"><button class="sec" data-a="go" data-v="lib">رجوع</button><h1 class="sp" style="font-size:28px">التصنيفات</h1></div>
     <p class="mut">اختر تصنيفاً لتحدد كتبه دفعة واحدة. يمكن أن يكون الكتاب في أكثر من تصنيف.</p>
     ${cs.length ? `<div>${cs.map(c => `<button class="li" data-a="cat" data-c="${esc(c)}"><div><b>${esc(c)}</b><span class="mut">${booksN(bs.filter(b => hasC(b, c)).length)}</span></div><span class="mut">تعديل</span></button>`).join('')}</div>${no ? `<p class="mut">كتب بلا تصنيف: ${no}</p>` : ''}` : ''}
@@ -364,13 +387,13 @@ const V = {
   book() {
     const b = one('books', R.id); if (!b) return V.lib();
     const qs = all('quotes').filter(q => q.book === b.id).sort((a, c) => c.at - a.at), bw = words().filter(w => w.b === b.id).sort((a, c) => c.at - a.at);
-    return `<div class="wrap"><button class="sec" style="justify-self:start" data-a="go" data-v="lib">المكتبة</button>
+    return `<div class="wrap"><button class="sec" style="justify-self:start" data-a="go" data-v="${b.sci ? 'papers' : 'lib'}">${b.sci ? 'الأوراق' : 'المكتبة'}</button>
     <div style="display:flex;gap:18px;align-items:flex-end"><div style="flex:none;width:118px;height:168px;border-radius:4px 9px 9px 4px;background:${cloth(b.id)};color:#fff;padding:16px 12px;box-shadow:inset -9px 0 9px #0003;overflow:hidden;font-size:15px;line-height:1.5;font-weight:500">${esc(b.title.slice(0, 60))}</div>
     <div><h1 style="font-size:24px;overflow-wrap:anywhere">${esc(b.title)}</h1><p class="mut">${esc(b.author || '')}</p><p class="num" style="margin-top:8px">${pct(b)}%</p><p class="mut">صفحة ${num(b.page)} من ${num(b.total)}</p></div></div>
     <div class="bar"><i style="width:${pct(b)}%"></i></div>${finL(b) ? `<p class="mut">${finL(b)}</p>` : ''}
-    <div class="chips" style="flex-wrap:wrap" role="group" aria-label="التصنيف">${cof(b).map(c => `<button data-a="incat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="ctb" data-a="dlg" data-v="tag">${cof(b).length ? 'غيّر التصنيف' : 'أضف تصنيفاً'}</button></div>
-    <div class="row">${b.kind !== 'paper' ? `<button class="pri" data-a="open" data-id="${esc(b.id)}">${b.page ? 'أكمل القراءة' : 'ابدأ القراءة'}</button>` : `<button class="pri" data-a="dlg" data-v="page">سجّل الصفحة التي وصلت إليها</button>`}<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button>${b.status === 'done' ? '' : `<button class="sec" data-a="pin" data-id="${esc(b.id)}">${b.pin ? 'ألغِ التثبيت' : 'ثبّت على الرف'}</button>`}<button class="sec" data-a="dlg" data-v="edit">تعديل</button><button class="dan" data-a="dlg" data-v="del">حذف</button></div>
-    <section><h2>الاقتباسات</h2>${qs.map(quoteH).join('') || '<p class="mut">لم تحفظ اقتباساً من هذا الكتاب بعد.</p>'}</section>${bw.length ? `<section><h2>كلمات من هذا الكتاب (${bw.length})</h2>${wordRows(bw, '')}</section>` : ''}</div>`;
+    ${b.sci ? `<p class="mut">${[b.sci.ven, b.sci.d?.slice(0, 4), b.sci.c ? `استشهادات: ${b.sci.c}` : ''].filter(Boolean).map(x => `<bdi>${esc(x)}</bdi>`).join('، ')}${sciLink(b.sci) ? ` <a class="tl" href="${esc(sciLink(b.sci))}" target="_blank" rel="noopener noreferrer">الصفحة الأصلية</a>` : ''}</p>` : `<div class="chips" style="flex-wrap:wrap" role="group" aria-label="التصنيف">${cof(b).map(c => `<button data-a="incat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="ctb" data-a="dlg" data-v="tag">${cof(b).length ? 'غيّر التصنيف' : 'أضف تصنيفاً'}</button></div>`}
+    <div class="row">${b.kind !== 'paper' ? `<button class="pri" data-a="open" data-id="${esc(b.id)}">${b.page ? 'أكمل القراءة' : 'ابدأ القراءة'}</button>` : `<button class="pri" data-a="dlg" data-v="page">سجّل الصفحة التي وصلت إليها</button>`}<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button>${b.status === 'done' || b.sci ? '' : `<button class="sec" data-a="pin" data-id="${esc(b.id)}">${b.pin ? 'ألغِ التثبيت' : 'ثبّت على الرف'}</button>`}<button class="sec" data-a="dlg" data-v="edit">تعديل</button><button class="dan" data-a="dlg" data-v="del">حذف</button></div>
+    ${b.sci ? absH({ ...b.sci, t: b.title }, 'b') : ''}<section><h2>الاقتباسات</h2>${qs.map(quoteH).join('') || `<p class="mut">لم تحفظ اقتباساً من ${b.sci ? 'هذه الورقة' : 'هذا الكتاب'} بعد.</p>`}</section>${bw.length ? `<section><h2>${b.sci ? 'كلمات من هذه الورقة' : 'كلمات من هذا الكتاب'} (${bw.length})</h2>${wordRows(bw, '')}</section>` : ''}</div>`;
   },
   quran() {
     const q = qst(), s = set(), left = 604 - q.done, days = Math.ceil(left / Math.max(1, s.gq));
@@ -516,7 +539,7 @@ const V = {
       lang: ['اللغات والمراجعة', () => `${ui.rn || 20} كلمة في الجلسة`, () => `<section><h2>المراجعة</h2>${sl('rn', 'كلمات الجلسة الواحدة', [[10, '10'], [20, '20'], [30, '30'], [50, '50']], ui.rn || 20)}${canSay ? sw('o-hear', 'أسئلة الاستماع', 'لا يبدأ الصوت إلا حين تضغط زر الاستماع.', ui.hear !== false) + sw('o-asay', 'نطق الكلمة بعد الإجابة', '', !!ui.asay) : ''}</section><section><h2>النطق والترجمة</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك ما لم تفعّل Gemma.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>`],
       ai: ['المساعد الذكي', () => gemOn() ? 'مفعّل' : 'غير مفعّل', () => `<section><div class="opt"><span><b>عبر الإنترنت</b><small>${gemOn() ? 'مفعّل. تُرسل الجمل التي تلمسها وأسئلتك إلى Google، وتبقى ترجمة الهاتف عند انقطاع الإنترنت.' : 'ترجمة تفهم السياق، وشات سريع، وتصحيح جملك. تحتاج إلى مفتاح مجاني من Google.'}</small></span><button class="${gemOn() ? 'sec' : 'pri'}" data-a="dlg" data-v="gem" style="flex:none">${gemOn() ? 'إدارة' : 'تفعيل'}</button></div></section>`],
       data: ['بياناتي', () => 'نسخة احتياطية واستعادة', () => `<section><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>`],
-      about: ['عن التطبيق', () => 'إعادة التحميل، المصادر والرخص', () => `<section><button class="sec" data-a="relo">أعد تحميل التطبيق</button><p class="mut" style="margin-top:10px">أو اسحب أي صفحة إلى الأسفل من أعلاها. يجلب هذا آخر نسخة منشورة، ولا يمس كتبك وتقدمك.</p></section><section><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section>`]
+      about: ['عن التطبيق', () => 'إعادة التحميل، المصادر والرخص', () => `<section><button class="sec" data-a="relo">أعد تحميل التطبيق</button><p class="mut" style="margin-top:10px">أو اسحب أي صفحة إلى الأسفل من أعلاها. يجلب هذا آخر نسخة منشورة، ولا يمس كتبك وتقدمك.</p></section><section><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، وبيانات الأوراق العلمية من OpenAlex، ونصوصها المفتوحة من arXiv (شكراً لـ arXiv على إتاحة بياناته)، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section>`]
     }, c = P[R.id];
     return `<div class="wrap"><div class="row"><button class="sec" ${c && !R.from ? 'data-a="set"' : `data-a="go" data-v="${R.from || 'today'}"`}>رجوع</button><h1 class="sp" style="font-size:28px">${c ? c[0] : 'الإعدادات'}</h1></div>${c ? c[2]() + (R.from ? '<button class="sec" style="justify-self:start" data-a="set">كل الإعدادات</button>' : '') : `<section>${Object.entries(P).map(([k, x]) => `<button class="li" data-a="set" data-id="${k}" data-in="1"><div><b>${x[0]}</b><span class="mut">${x[1]()}</span></div><span class="chev" aria-hidden="true"></span></button>`).join('')}</section>`}</div>`;
   }
@@ -1028,7 +1051,7 @@ const themeDark = () => { const t = document.documentElement.dataset.theme; retu
 function skin() { const n = ui.night ?? themeDark(); rd.className = n ? 'dark' : 'lite'; rd.style.setProperty('--fs', ui.fs); ls('raff-ui', ui); }
 function openRd(x, top, body, bot) {
   X = x; clock = { s: 0, en: x.en }; touched = Date.now(); skin(); rd.hidden = false;
-  rd.innerHTML = `<div class="top"><button data-a="close">إغلاق</button><b dir="auto">${esc(top)}</b><button data-a="dlg" data-v="opt">خيارات</button>${x.t === 'mus' && !x.hz && !x.hl && !x.hs ? '<button data-a="ask">اسأل</button>' : ''}</div><div class="pr" id="pr" dir="${x.en ? 'ltr' : 'rtl'}"><i></i></div><div class="pg" id="pg" tabindex="0">${body}</div><div class="bot" id="bot">${bot || ''}</div>`;
+  rd.innerHTML = `<div class="top"><button data-a="close">إغلاق</button><b dir="auto">${esc(top)}</b>${x.vw ? `<button class="vwb" data-a="vw" data-v="${x.vw === 'pdf' ? 'text' : 'pdf'}" aria-label="${x.vw === 'pdf' ? 'اعرض النص المهيأ للهاتف' : 'اعرض الصفحة الأصلية'}">${x.vw === 'pdf' ? 'نص' : 'PDF'}</button>` : ''}<button data-a="dlg" data-v="opt">خيارات</button>${x.t === 'mus' && !x.hz && !x.hl && !x.hs ? '<button data-a="ask">اسأل</button>' : ''}</div><div class="pr" id="pr" dir="${x.en ? 'ltr' : 'rtl'}"><i></i></div><div class="pg" id="pg" tabindex="0">${body}</div><div class="bot" id="bot">${bot || ''}</div>`;
 }
 const prog = p => { const i = $('#pr i'); if (i) i.style.width = clamp(p * 100, 0, 100) + '%'; };
 const ARR = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'}"/></svg>`;
@@ -1039,13 +1062,14 @@ addEventListener('mousedown', e => { if (e.target.closest?.('[data-a=fk]')) e.pr
 addEventListener('keydown', e => { if (e.target.id === 'cq' && e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); e.target.form.requestSubmit(); } });
 function closeRd() { $('#selbar').hidden = true; hush(); qStop(); if (wake) awake(0); keepPos(true); punch(); X?.doc?.destroy?.(); X?.ro?.disconnect(); X = null; clock = null; rd.hidden = true; rd.innerHTML = ''; render(); }
 async function openBook(id) {
-  const b = one('books', id); if (!b) return;
-  openRd({ t: b.kind, id, en: b.lang === 'en' }, b.title, '<p style="padding:30px;text-align:center">جارٍ فتح الكتاب…</p>');
+  const b = one('books', id); if (!b) return; unpic();
+  openRd({ t: b.kind, id, en: b.lang === 'en', vw: twoWay(b) ? b.kind === 'text' ? b.vw === 'pdf' ? 'pdf' : 'text' : b.vw === 'text' ? 'text' : 'pdf' : '' }, b.title, `<p style="padding:30px;text-align:center">${b.sci ? 'جارٍ فتح الورقة…' : 'جارٍ فتح الكتاب…'}</p>`);
   const me = X;
   try {
-    const f = await bytes(b);
+    if (me.vw === 'pdf' && b.kind === 'text') return await openPeek(b, me); let f; try { f = await bytes(b); } catch (e) { if (!b.sci) throw e; if (b.kind === 'text') { const d = await axText(b.sci.ax); if (!d) throw e; f = new Blob([JSON.stringify({ ch: d.ch, im: d.im })], { type: 'application/json' }); sciPics(b.id, d.im); } else { f = await pdfOf(b.sci); if (!f) throw e; } keep(b.id, f); }
+    if (me.vw === 'text' && b.kind === 'pdf') { me.t = 'text'; if (await openFlow(b, me, f)) return; me.t = 'pdf'; me.vw = 'pdf'; if (X === me) { save('books', b.id, { ...b, vw: 'pdf' }); rd.querySelector('.vwb')?.remove(); toast('لا يمكن استخراج نص واضح من هذا الملف، فيُعرض كما هو'); } }
     if (b.kind === 'pdf') { const doc = await pdfDoc(f); if (X !== me) return doc.destroy(); X.doc = doc; X.p = clamp(b.page || 1, 1, doc.numPages); X.z = 1; drawPdf(); }
-    else { const j = JSON.parse(await f.text()); if (X !== me) return; X.ch = j.ch; X.cw = j.ch.map(wc); X.c = clamp(b.pos?.c || 0, 0, j.ch.length - 1); drawText(b.pos?.r || 0); }
+    else { const j = JSON.parse(await f.text()); if (X !== me) return; X.ch = j.ch; X.im = j.im; X.cw = j.ch.map(c => c.z ? 0 : wc(c)); X.c = clamp(b.pos?.c || 0, 0, j.ch.length - 1); drawText(b.pos?.r || 0); }
   } catch (e) {
     if (X === me) $('#pg').innerHTML = `<p style="padding:30px;text-align:center">${e.message === 'missing' ? 'ملف هذا الكتاب غير موجود على هذا الجهاز. احذفه وأضفه من جديد لتقرأه هنا.' : 'تعذّر فتح الملف. تحقّق من الاتصال ثم أعد المحاولة.'}</p>`;
   }
@@ -1079,47 +1103,274 @@ async function drawPdf() {
 }
 // A chapter is shown as real pages that fit the screen and the font size, or as one long scroll if the owner prefers it.
 function drawText(r = 0, cont) {
-  const c = X.ch[X.c], en = isEn(c.p.slice(0, 8).map(p => p[1]).join(' ')), pg = $('#pg'); if (clock) clock.en = en; X.ltr = en; X.pgd = !ui.scr; X.r = r;
-  pg.innerHTML = `<div class="txt ${en ? 'en' : ''}">${c.p.map(p => p[0] ? `<h2>${esc(p[1])}</h2>` : `<p>${esc(p[1])}</p>`).join('')}</div>`; pg.classList.toggle('pgd', X.pgd); pg.onscroll = null; X.ro?.disconnect();
+  const c = X.ch[X.c], en = isEn(c.p.slice(0, 8).map(p => p[1]).join(' ')), pg = $('#pg'); if (clock) clock.en = en; X.ltr = en; X.pgd = !ui.scr; if (X.im || X.mp) pg.scrollTop = 0; X.r = r;
+  pg.innerHTML = `<div class="txt ${en ? 'en' : ''}">${c.p.map(blkH).join('')}</div>`; unpic(); fillPics(); pg.classList.toggle('pgd', X.pgd); pg.onscroll = null; X.ro?.disconnect();
   markAll(); hint(); const first = () => { if (!cont) X.last = pageOf(); foot(); };
   if (X.pgd) {
     const x = X; X.i = 0; X.n = 1; foot(); lay(); first(); pg.scrollTop = 0; pg.onscroll = () => { pg.scrollLeft = pg.scrollTop = 0; }; // selecting text must not push the page aside
     let z = pg.clientWidth + 'x' + pg.clientHeight; X.ro = new ResizeObserver(() => { const k = pg.clientWidth + 'x' + pg.clientHeight; if (X !== x || k === z || !pg.clientWidth) return; z = k; lay(); foot(); }); X.ro.observe(pg);
     document.fonts?.ready.then(() => { if (X === x && X.pgd && pg.firstElementChild?.scrollWidth !== X.sw) { lay(); foot(); } }); return;
   }
-  requestAnimationFrame(() => { pg.scrollTop = r * Math.max(0, pg.scrollHeight - pg.clientHeight); X?.ch && first(); });
+  fitRich(pg.firstElementChild, pg.clientHeight); requestAnimationFrame(() => { pg.scrollTop = r * Math.max(0, pg.scrollHeight - pg.clientHeight); X?.ch && first(); });
   pg.onscroll = () => { clearTimeout(pg.t); pg.t = setTimeout(() => X?.ch && (foot(), keepPos()), 400); };
 }
 function lay() { // cuts the chapter into columns as wide as the screen; X.r remembers the place while the size changes
   const pg = $('#pg'), e = pg?.firstElementChild; if (!X?.ch || !X.pgd || !e) return; const W = pg.clientWidth, s = Math.max(20, Math.round((W - 640) / 2));
   e.style.cssText = `width:${W}px;height:${pg.clientHeight}px;padding:16px ${s}px 10px;column-width:${W - 2 * s}px;column-gap:${2 * s}px`;
-  X.sw = e.scrollWidth; X.n = Math.max(1, Math.ceil((X.sw - s - 1) / W)); X.i = Math.round(X.r * (X.n - 1)); place();
+  fitRich(e, pg.clientHeight); X.sw = e.scrollWidth; X.n = Math.max(1, Math.ceil((X.sw - s - 1) / W)); X.i = Math.round(X.r * (X.n - 1)); place();
 }
 const place = () => { $('#pg').firstElementChild.style.transform = X.i ? `translateX(${(X.ltr ? -1 : 1) * X.i * $('#pg').clientWidth}px)` : ''; };
 function step(d) {
   const i = X.i + d; if (i >= 0 && i < X.n) { X.i = i; X.r = X.n > 1 ? i / (X.n - 1) : 0; place(); foot(); } else if (X.ch[X.c + d]) { X.c += d; drawText(d > 0 ? 0 : 1, 1); } else return; getSelection()?.removeAllRanges(); soon();
 }
 const ratio = () => { if (X.pgd) return X.n > 1 ? X.i / (X.n - 1) : 1; const p = $('#pg'), m = p.scrollHeight - p.clientHeight; return m > 4 ? clamp(p.scrollTop / m, 0, 1) : 1; };
-const pageOf = () => Math.max(1, Math.ceil((X.cw.slice(0, X.c).reduce((a, b) => a + b, 0) + ratio() * X.cw[X.c]) / 250));
+const pageOf = () => X.mp ? flowPage() : Math.max(1, Math.ceil((X.cw.slice(0, X.c).reduce((a, b) => a + b, 0) + ratio() * X.cw[X.c]) / 250));
 function foot() {
   const p = pageOf(), q = clamp(p / Math.max(1, one('books', X.id)?.total || p), 0, 1); prog(q);
-  if (X.pgd) { $('#bot').innerHTML = navB('turn', X.c || X.i, X.c < X.ch.length - 1 || X.i < X.n - 1, `<button class="pn2" data-a="dlg" data-v="toc" aria-label="الصفحة ${X.i + 1} من ${X.n} في هذا الفصل، قرأت ${Math.round(q * 100)}٪ من الكتاب. افتح الفهرس"><bdi dir="ltr">${X.i + 1} / ${X.n}</bdi><small>${Math.round(q * 100)}٪ من الكتاب</small></button>`); return; }
+  if (X.pgd) { $('#bot').innerHTML = navB('turn', X.c || X.i, X.c < X.ch.length - 1 || X.i < X.n - 1, `<button class="pn2" data-a="dlg" data-v="toc" aria-label="الصفحة ${X.i + 1} من ${X.n} في هذا الفصل، قرأت ${Math.round(q * 100)}٪ من الكتاب. افتح الفهرس"><bdi dir="ltr">${X.i + 1} / ${X.n}</bdi><small>${Math.round(q * 100)}٪ من ${one('books', X.id)?.sci ? 'الورقة' : 'الكتاب'}</small></button>`); return; }
   $('#bot').innerHTML = navB('chap', X.c, X.c < X.ch.length - 1, `<button data-a="dlg" data-v="toc" aria-label="الصفحة ${p}، افتح الفهرس">صفحة ${p}</button>`); }
 function keepPos() {
-  if (!X || !(X.doc || X.ch)) return;
+  if (!X || X.peek || !(X.doc || X.ch)) return;
   const b = one('books', X.id); if (!b) return;
   let p, pos = b.pos, add = 0;
   if (X.doc) { p = X.p; add = X.add || 0; X.add = 0; }
-  else { p = Math.min(pageOf(), b.total || 1e9); pos = { c: X.c, r: +ratio().toFixed(4) }; const d = p - (X.last ?? p); X.last = Math.max(p, X.last ?? p); add = d > 0 && d < 16 ? d : 0; }
+  else { p = Math.min(pageOf(), b.total || 1e9); pos = { c: X.c, r: +ratio().toFixed(4), ...(X.mp && { f: 1, p }) }; const d = p - (X.last ?? p); X.last = Math.max(p, X.last ?? p); add = d > 0 && d < 16 ? d : 0; }
   if (p === b.page && JSON.stringify(pos) === JSON.stringify(b.pos) && !add) return;
   const end = b.total && p >= b.total;
   save('books', b.id, { ...b, ...readH(b, add), page: p, pos: pos || null, up: Date.now(), status: end ? 'done' : 'read' });
   if (add) log('b', add);
-  if (end && b.status !== 'done') toast('أنهيت الكتاب، ونُقل إلى الكتب المنتهية');
+  if (end && b.status !== 'done') toast(b.sci ? 'أنهيت الورقة' : 'أنهيت الكتاب، ونُقل إلى الكتب المنتهية');
 }
 let kt; const soon = () => { clearTimeout(kt); kt = setTimeout(keepPos, 900); };
 addEventListener('visibilitychange', () => { if (document.hidden) { keepPos(); punch(); } });
 addEventListener('pagehide', () => { keepPos(); punch(); });
+
+/* ---------- scientific papers ---------- */
+// Found through OpenAlex; arXiv lets the phone read the full text and the PDF directly. Other open sites go through the owner's small server.
+const OAW = 'https://api.openalex.org/works', OASEL = 'id,doi,ids,display_name,publication_date,cited_by_count,authorships,primary_location,locations,abstract_inverted_index,language';
+const TP0 = [
+  { n: 'موثوقية السحابة', cs: 1, q: '("cloud systems" OR "cloud services" OR "cloud infrastructure") AND (reliability OR incidents OR failures)' },
+  { n: 'أعطال الذاكرة والتخزين', cs: 1, q: '"DRAM errors" OR "DRAM failures" OR "SSD failures" OR "disk failures" OR "storage reliability" OR "memory reliability"' },
+  { n: 'الأنظمة الموزعة', cs: 1, q: '"distributed systems" AND (consensus OR "fault tolerance" OR consistency)' },
+  { n: 'وكلاء الذكاء وRAG', cs: 1, q: '"retrieval-augmented generation" AND (agents OR evaluation)' }];
+const sst = () => ({ tp: TP0, hide: [], ...(D.state.get('sci') || {}) }), bks = () => all('books').filter(b => !b.sci), paps = () => all('books').filter(b => b.sci);
+const SP = new Map(), sciC = ls('raff-sci') || {}; Object.values(sciC).forEach(x => x.l?.forEach(p => SP.set(p.oa, p)));
+const axOf = s => String(s || '').match(/(?:arxiv\.org\/(?:abs|pdf|html)\/|arxiv[.:]\s*|^\s*)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(?:v\d+)?/i)?.[1] || '';
+const mine = p => paps().find(b => ['oa', 'ax', 'doi'].some(k => p[k] && b.sci[k] === p[k]));
+async function oaGet(path, q, again) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
+  try {
+    const r = await fetch(`${OAW}${path}?${new URLSearchParams(q)}`, { signal: c.signal }); if (r.ok) return await r.json();
+    if (r.status === 429 && !again) { const b = await r.json().catch(() => ({})); if (b.retryAfter <= 3) { await new Promise(o => setTimeout(o, b.retryAfter * 1000 + 200)); return oaGet(path, q, true); } }
+    throw Object.assign(Error('oa'), { st: r.status });
+  } finally { clearTimeout(t); }
+}
+const sciErr = e => e?.st === 404 ? 'لم أجد هذه الورقة. جرّب البحث بعنوانها.' : e?.st === 429 ? 'بلغت حد البحث المجاني لهذا اليوم. يتجدد غداً.' : navigator.onLine === false ? 'لا يوجد اتصال الآن.' : 'تعذّر الوصول إلى فهرس الأوراق. حاول بعد قليل.';
+const noTags = s => new DOMParser().parseFromString(String(s || ''), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+function sciOf(w) {
+  const L = w.locations || [], src = l => l?.source?.display_name || '', a = []; for (const [k, v] of Object.entries(w.abstract_inverted_index || {})) for (const i of v) if (i < 2000) a[i] = k;
+  const ax = axOf(w.ids?.arxiv) || axOf(w.doi) || L.map(l => axOf(l.landing_page_url)).find(Boolean) || '', jr = [w.primary_location, ...L].find(l => l?.source && l.source.type !== 'repository');
+  const au = (w.authorships || []).map(x => x.author?.display_name).filter(Boolean);
+  const p = { oa: String(w.id).split('/').pop(), doi: String(w.doi || '').replace('https://doi.org/', ''), ax, t: noTags(w.display_name) || 'بلا عنوان', au: au.slice(0, 4), n: au.length, d: w.publication_date || '', ven: src(jr) || src(w.primary_location) || (ax ? 'arXiv' : ''), c: w.cited_by_count || 0, lg: w.language || 'en',
+    pdf: [...new Set(L.filter(l => l.is_oa && /^https?:/.test(l.pdf_url || '') && !/\/\/arxiv\.org/.test(l.pdf_url)).map(l => l.pdf_url.replace(/^http:/, 'https:')))].slice(0, 4), abs: a.filter(Boolean).join(' ').replace(/^\s*abstract[:.]?\s+/i, '').slice(0, 3500) };
+  SP.set(p.oa, p); return p;
+}
+const sciWho = p => p.n > 2 ? `${p.au[0]} وآخرون` : p.au.join('، '), sciMeta = p => [sciWho(p), p.d.slice(0, 4), p.ven, p.c ? `استشهادات: ${p.c}` : ''].filter(Boolean).map(x => `<bdi>${esc(x)}</bdi>`).join('، ');
+/* suggestions: refreshed once a day, kept for reading offline */
+let sciB = null, sciE = '';
+const feedK = (t, m) => `${m}|${t.q}`, sciM = () => ui.sm === 'top' ? 'top' : 'new';
+async function feedT(t, m) {
+  const f = `locations.source.id:S4306400194,has_abstract:true,language:en,${t.cs ? 'primary_topic.field.id:17,' : ''}to_publication_date:${dayKey()},`, s = `title_and_abstract.search:${t.q}`; let l = [];
+  for (const mo of m === 'top' ? [240] : [6, 18, 60]) { // a narrow subject looks further back
+    const d = new Date(); d.setMonth(d.getMonth() - mo); l = (await oaGet('', { filter: `${f}from_publication_date:${dayKey(d)},${s}`, per_page: 25, select: OASEL, ...(m === 'top' && { sort: 'cited_by_count:desc' }) })).results.map(sciOf).filter(p => p.ax); if (l.length >= 8) break;
+  }
+  if (m === 'new') l.sort((a, b) => b.d.localeCompare(a.d)); sciC[feedK(t, m)] = { at: Date.now(), l: l.slice(0, 20) };
+}
+async function feed(force) {
+  const m = sciM(), tp = sst().tp, old = t => { const c = sciC[feedK(t, m)]; return !c || dayKey(new Date(c.at)) !== dayKey(); }, l = tp.filter(t => force || old(t)); if (!l.length || sciB || navigator.onLine === false) return;
+  sciB = true; sciE = ''; sciDraw(); try { for (const t of l) { await feedT(t, m); sciDraw(); } } catch (e) { sciE = sciErr(e); }
+  sciB = null; const ok = new Set(tp.flatMap(t => [feedK(t, 'new'), feedK(t, 'top')])); Object.keys(sciC).forEach(k => ok.has(k) || delete sciC[k]); ls('raff-sci', sciC); sciDraw();
+}
+const sciDraw = () => { const a = document.activeElement; if (R.v === 'papers' && !F.sq && a?.id !== 'f-sq' && rd.hidden) { const y = $('#main').scrollTop, x = $('.stp')?.scrollLeft; render(); $('#main').scrollTop = y; if (x) $('.stp').scrollLeft = x; } };
+function sugg(q = '') { // one from each subject in turn, without what is saved or dismissed
+  const s = sst(), hid = new Set(s.hide), ls1 = s.tp.filter(t => !q || t.q === q).map(t => (sciC[feedK(t, sciM())]?.l || []).filter(p => !hid.has(p.oa) && !mine(p))), o = new Map(); for (let i = 0; i < 20; i++) for (const l of ls1) if (l[i]) o.set(l[i].oa, l[i]); return [...o.values()];
+}
+function sciDay() { // the paper shown on the first page stays the same all day
+  const s = sst(); if (s.home === 0) return null; const c = ls('raff-scid'), l = sugg(); if (c?.d === dayKey()) { const p = SP.get(c.oa); return p && !mine(p) && !s.hide.includes(p.oa) ? p : null; }
+  const was = c?.was || [], p = l.find(x => !was.includes(x.oa)); if (p) ls('raff-scid', { d: dayKey(), oa: p.oa, was: [...was, p.oa].slice(-60) }); return p || null;
+}
+const sciRow = p => `<button class="li" data-a="sci" data-id="${esc(p.oa)}"><div><b dir="auto" style="text-align:right">${esc(p.t)}</b><span class="mut">${sciMeta(p)}</span>${F.sq ? `<small class="ctl">${mine(p) ? 'في أوراقك' : p.ax ? 'تُقرأ هنا مباشرة' : p.pdf.length ? 'لها نسخة مجانية' : 'لا نسخة مجانية معروفة'}</small>` : ''}</div></button>`;
+async function sciFind(s) { // a link, an arXiv number, a DOI or a title
+  s = s.trim(); const ax = axOf(s), doi = s.match(/10\.\d{4,9}\/[^\s"<>?#]+/)?.[0].replace(/[.,;)]+$/, '').replace(/\.pdf$|\/(?:full|pdf|abstract)$/i, '');
+  if (ax) { try { return { p: sciOf(await oaGet(`/doi:10.48550/arxiv.${ax}`, { select: OASEL })) }; } catch (e) { if (e.st !== 404) throw e; } return { p: { oa: '', doi: '', ax, t: `arXiv ${ax}`, au: [], n: 0, d: '', ven: 'arXiv', c: 0, lg: 'en', pdf: [], abs: '' } }; }
+  if (doi) return { p: sciOf(await oaGet(`/doi:${doi}`, { select: OASEL })) };
+  if (/^https?:\/\//i.test(s)) return { p: { oa: '', doi: '', ax: '', t: decodeURIComponent(s.split(/[?#]/)[0].split('/').pop() || '').replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ') || 'ورقة', au: [], n: 0, d: '', ven: new URL(s).hostname.replace(/^www\./, ''), c: 0, lg: 'en', pdf: [s.replace(/^http:/i, 'https:')], abs: '', link: s } };
+  return { l: (await oaGet('', { search: s.replace(/[|!:,()"]/g, ' '), per_page: 25, select: OASEL })).results.map(sciOf) };
+}
+async function sciSearch(q) {
+  F.sq = { q, busy: 1 }; if (R.v !== 'papers') go('papers'); else render(); const me = F.sq;
+  try { const x = await sciFind(q); if (F.sq !== me) return; if (x.p) { F.sq = null; return sciOpen(x.p); } me.l = x.l; } catch (e) { me.err = sciErr(e); }
+  me.busy = 0; if (F.sq === me && R.v === 'papers') render();
+}
+const sciOpen = p => { if (R.v === 'papers') F.sy = $('#main').scrollTop; const b = mine(p); if (b) return go('book', b.id); R = { v: 'sci', p }; render(); $('#main').scrollTop = 0; };
+const sciLink = p => p.link || (p.ax ? `https://arxiv.org/abs/${p.ax}` : p.doi ? `https://doi.org/${p.doi}` : p.oa ? `https://openalex.org/${p.oa}` : '');
+const absH = (p, k) => p.abs ? `<section><h2>الملخص</h2><div class="txt en absx"><p>${esc(p.abs)}</p></div><p id="sar" class="sarx" ${p.ar ? '' : 'hidden'}>${esc(p.ar)}</p><div class="row">${p.ar ? '' : `<button class="sec" data-a="sciar" data-k="${k}">ترجم الملخص</button>`}<button class="sec" data-a="sciask" data-k="${k}">اسأل عنها</button></div></section>` : '';
+
+/* getting a paper */
+const isPdf = async b => b && b.size > 800 && /%PDF-/.test(await b.slice(0, 1024).text());
+async function getB(u, ms, opt) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { signal: c.signal, ...opt }); if (!r.ok) throw Error(r.status); return { b: await r.blob(), u: r.url }; } finally { clearTimeout(t); } }
+async function pdfOf(p, say) {
+  for (const u of [...(p.ax ? [`https://arxiv.org/pdf/${p.ax}`] : []), ...(p.pdf || [])]) {
+    try { const { b } = await getB(u, 60000, { credentials: 'omit' }); if (await isPdf(b)) return new Blob([b], { type: 'application/pdf' }); } catch {}
+    if (/\/\/arxiv\.org/.test(u)) continue; say?.('موقع الناشر لا يسمح بالقراءة المباشرة، فتُجلب عبر خادمك. قد يستغرق أول طلب دقيقة.');
+    try { const { b } = await getB(`${PUSH}/pdf?u=${encodeURIComponent(u)}`, 110000, { credentials: 'omit' }); if (await isPdf(b)) return new Blob([b], { type: 'application/pdf' }); } catch {}
+  }
+  return null;
+}
+async function axText(ax) { try { const { b, u } = await getB(`https://arxiv.org/html/${ax}`, 45000, { credentials: 'omit' }); return axDoc(await b.text(), u || `https://arxiv.org/html/${ax}`); } catch { return null; } }
+async function sciGet(p, later) {
+  const say = t => { if (dl === 'wait') $('#dlg p') && ($('#dlg p').textContent = t); }; show('wait', 'تُجلب الورقة كاملة لتقرأها دون اتصال.'); const me = A;
+  const gone = () => dl !== 'wait' || A !== me; let d = p.ax ? await axText(p.ax) : null, blob = null, total; if (gone()) return;
+  if (d) { total = Math.max(1, Math.ceil(d.ch.reduce((s, c) => s + (c.z ? 0 : wc(c)), 0) / 250)); blob = new Blob([JSON.stringify({ ch: d.ch, im: d.im })], { type: 'application/json' }); if (!p.abs) p = { ...p, t: d.title || p.t, au: p.au.length ? p.au : d.au.slice(0, 4), n: p.n || d.au.length, abs: d.abs }; }
+  else { say('يُجلب ملف PDF.'); blob = await pdfOf(p, say); if (gone()) return; if (!blob) return show('scifail', { p }); try { const x = await pdfDoc(blob); total = x.numPages; if (!p.oa && !p.ax) p = { ...p, t: await pdfTitle(x) || p.t }; x.destroy(); } catch { return show('scifail', { p }); } if (gone()) return; }
+  const id = uid(); if (!await keep(id, blob)) toast('تعذّر حفظ الملف على الجهاز، وسيبقى متاحاً حتى إغلاق التطبيق فقط'); sciSave(id, p, { kind: d ? 'text' : 'pdf', total }, later);
+  if (d) sciPics(id, d.im); hide(); if (later) { go('book', id); toast('حُفظت في أوراقك، ويمكنك قراءتها دون اتصال'); } else { R = { v: 'book', id }; openBook(id); }
+}
+const sciSave = (id, p, a, later) => save('books', id, { title: p.t.slice(0, 300), author: p.au?.length ? p.au.join(', ') + (p.n > p.au.length ? ' et al.' : '') : '', total: a.total, page: 0, status: later ? 'want' : 'read', kind: a.kind, lang: /^ar/.test(p.lg) || !isEn(p.t) ? 'ar' : 'en', at: Date.now(), up: Date.now(), sci: { oa: p.oa, doi: p.doi, ax: p.ax, d: p.d, ven: p.ven, c: p.c, abs: p.abs, ar: p.ar || '', pdf: p.pdf || [], ...(p.link && { link: p.link }) }, ...(a.kind === 'pdf' && { vw: 'text' }) });
+async function sciPics(id, im) { let sum = 0; for (let i = 0; i < im.length && sum < 25e6; i++) { if (!/^https:/.test(im[i])) continue; try { const { b } = await getB(im[i], 30000, { credentials: 'omit' }); if (!/^image\//.test(b.type)) continue; sum += b.size; await idbDo('readwrite', s => s.put(b, `${id}/i${i}`)); } catch {} } }
+const sciAttach = (p, f) => { sciP = p; $('#file').click(); }; let sciP = null;
+
+/* arXiv's own web version, rebuilt as chapters of plain blocks: [kind, text, html]. Only known tags pass, so nothing from the page can run here. */
+// kinds: 0 paragraph, 1 chapter title, 2 figure, 3 equation, 4 list item, 5 table, 6 code, 7 small print, 8 smaller title, 9 caption
+const MTAG = new Set('math mrow mi mn mo mtext mspace msqrt mroot mfrac msub msup msubsup munder mover munderover mmultiscripts mprescripts none mtable mtr mtd mstyle mpadded mphantom menclose merror'.split(' '));
+const MATT = 'mathvariant stretchy fence separator accent accentunder largeop movablelimits symmetric minsize maxsize lspace rspace width height depth linethickness columnalign rowspacing columnspacing displaystyle scriptlevel notation columnspan rowspan'.split(' ');
+function mathH(e, big) {
+  const g = n => { if (n.nodeType === 3) return esc(n.data); if (n.nodeType !== 1) return ''; const t = n.localName.toLowerCase(); if (t === 'semantics') return g(n.children[0] || n); if (!MTAG.has(t)) return ''; return `<${t}${MATT.map(a => { const v = n.getAttribute(a); return v && /^[\w .%-]{1,40}$/.test(v) ? ` ${a}="${v}"` : ''; }).join('')}${t === 'math' && big ? ' displaystyle="true"' : ''}>${[...n.childNodes].map(g).join('')}</${t}>`; };
+  const h = g(e); return /<m[ion]/.test(h) ? h : `<code>${esc(e.getAttribute('alttext') || e.textContent)}</code>`;
+}
+function axDoc(html, url) {
+  const d = new DOMParser().parseFromString(html, 'text/html'), art = d.querySelector('article.ltx_document, .ltx_page_content, .ltx_document'); if (!art) return null;
+  const bs = d.querySelector('base')?.getAttribute('href'), im = [], ch = []; let cur = null, notes = [];
+  const abs = s => { try { return new URL(s, bs ? new URL(bs, url) : /^[\d.]+v\d+\//.test(s) ? url : url.replace(/\/?$/, '/')).href; } catch { return ''; } };
+  art.querySelectorAll('button,script,style,nav,iframe,object,form,.ltx_ERROR,.ltx_listing_data,.ltx_rdf,.ltx_pagination,.sr-only,annotation,annotation-xml,.ltx_tag_listingline,.ltx_page_footer').forEach(e => e.remove());
+  const tidy1 = s => s.replace(/[\s\u00a0]+/g, ' ').trim(), cls = (e, ...c) => c.some(x => e.classList?.contains(x));
+  const inl = (n, pre) => {
+    if (n.nodeType === 3) return esc(pre ? n.data.replace(/\u00a0/g, ' ') : n.data.replace(/[\s\u00a0]+/g, ' ')); if (n.nodeType !== 1) return ''; const t = n.localName.toLowerCase(); if (t === 'math') return mathH(n); if (t === 'br') return pre ? '\n' : ' '; if (/^(svg|img|video|canvas|picture)$/.test(t)) return '';
+    if (cls(n, 'ltx_note')) { const c = n.querySelector('.ltx_note_content'), m = tidy1(n.querySelector('.ltx_note_mark')?.textContent || '') || String(notes.length + 1); if (c) { c.querySelectorAll('.ltx_note_mark,.ltx_tag_note').forEach(x => x.remove()); notes.push(`<sup>${esc(m)}</sup> ${[...c.childNodes].map(x => inl(x)).join('')}`); } return `<sup>${esc(m)}</sup>`; }
+    const h = [...n.childNodes].map(x => inl(x, pre)).join(''); if (!h.trim()) return h; if (!pre && cls(n, 'ltx_font_medium', 'ltx_font_upright')) return `<span>${h}</span>`; const w = /^(sub|sup)$/.test(t) ? t : pre ? '' : cls(n, 'ltx_font_bold') || t === 'b' || t === 'strong' ? 'b' : cls(n, 'ltx_font_italic', 'ltx_emph') || t === 'i' || t === 'em' ? 'i' : cls(n, 'ltx_font_typewriter') || t === 'code' ? 'code' : '';
+    return w ? `<${w}>${h}</${w}>` : h;
+  };
+  const txt = h => { const x = document.createElement('template'); x.innerHTML = h; return tidy1(x.content.textContent); };
+  const open = (t, z) => { cur = { t: t.slice(0, 120) || `القسم ${ch.length + 1}`, p: [] }; if (z) cur.z = 1; ch.push(cur); };
+  const put = (k, h, t) => { if (!cur) { open('Introduction'); cur.f = 1; } h = k === 6 ? h : h.trim(); t ??= txt(h); if (!t && ![2, 3, 5].includes(k)) return; cur.p.push(/[<&]/.test(h) ? [k, t, h] : [k, t]); const nt = notes; notes = []; nt.forEach(x => cur.p.push([7, txt(x), x])); };
+  const BL = 'div,section,article,p,ul,ol,dl,table,figure,blockquote,pre,h1,h2,h3,h4,h5,h6,.ltx_para,.ltx_p,.ltx_listing', blocky = e => !!e.querySelector(BL);
+  const pic = e => { if (e.localName === 'svg') { const w = parseFloat(e.getAttribute('width')) || 600, h = parseFloat(e.getAttribute('height')) || 400; if (h < 30) return ''; const c = e.cloneNode(true); c.querySelectorAll('script').forEach(x => x.remove()); im.push(new XMLSerializer().serializeToString(c)); return `<img data-i="${im.length - 1}" width="${Math.round(w)}" height="${Math.round(h)}" alt="شكل">`; }
+    const u = abs(e.getAttribute('src') || ''); if (!/^https:/.test(u)) return ''; im.push(u); return `<img data-i="${im.length - 1}" width="${num(e.getAttribute('width')) || 600}" height="${num(e.getAttribute('height')) || 400}" alt="شكل">`; };
+  const tab = e => `<table>${[...e.querySelectorAll('tr,.ltx_tr')].filter(r => r.closest('table,.ltx_tabular') === e).map(r => `<tr>${[...r.children].map(c => { const s = a => { const v = num(c.getAttribute(a)); return v > 1 && v < 60 ? ` ${a}="${v}"` : ''; }, t = c.localName === 'th' || cls(c, 'ltx_th') ? 'th' : 'td'; return `<${t}${s('colspan')}${s('rowspan')}>${[...c.childNodes].map(x => inl(x)).join('').trim()}</${t}>`; }).join('')}</tr>`).join('')}</table>`;
+  const code = e => { const l = [...e.querySelectorAll('.ltx_listingline')]; return (l.length ? l.map(x => inl(x, 1).replace(/\n/g, '').trimEnd()).join('\n') : inl(e, 1)).replace(/^\n+|\s+$/g, ''); };
+  const eqs = e => { for (const r of e.querySelectorAll('tr').length ? e.querySelectorAll('tr') : [e]) { const m = [...r.querySelectorAll('math')].filter(x => !x.parentElement.closest('math')); if (!m.length) { const t = [...r.childNodes].map(x => inl(x)).join('').trim(); if (t) put(0, t); continue; } const g = tidy1(r.querySelector('.ltx_tag_equation,.ltx_tag_equationgroup')?.textContent || ''); put(3, `<span>${m.map(x => mathH(x, 1)).join(' ')}</span>${g ? `<small>${esc(g)}</small>` : ''}`, m.map(x => x.getAttribute('alttext') || '').join(' ')); } };
+  const fig = e => {
+    const caps = [...e.querySelectorAll('figcaption')], main = caps.filter(c => c.parentElement === e).pop() || caps[caps.length - 1], cap = main ? [...main.childNodes].map(x => inl(x)).join('').trim() : '', subs = caps.filter(c => c !== main).map(c => tidy1(c.textContent)).filter(x => x.length > 3).join(' ');
+    const ls2 = [...e.querySelectorAll('.ltx_listing')].filter(x => !x.parentElement.closest('.ltx_listing')), tb = [...e.querySelectorAll('table.ltx_tabular,.ltx_tabular')].filter(x => !x.parentElement.closest('.ltx_tabular')), gs = [...e.querySelectorAll('img,svg')].filter(x => !x.parentElement.closest('svg') && !x.closest('.ltx_tabular')), top = e.classList.contains('ltx_table') || tb.length && !gs.length;
+    const c9 = () => cap && put(9, cap + (subs ? ` <small>${esc(subs)}</small>` : '')); if (top) c9();
+    if (ls2.length) { if (!top) c9(); ls2.forEach(x => put(6, code(x))); } else { const g = gs.map(pic).filter(Boolean); if (g.length) put(2, g.join(''), ''); tb.forEach(x => { const i2 = [...x.querySelectorAll('img,svg')].filter(y => !y.parentElement.closest('svg')).map(pic).filter(Boolean); if (i2.length && tidy1(x.textContent).length < 200) put(2, i2.join(''), ''); else put(5, tab(x), ''); });
+      if (!g.length && !tb.length) e.querySelectorAll('.ltx_p,.ltx_listingline').forEach(x => put(0, [...x.childNodes].map(y => inl(y)).join(''))); if (!top) c9(); }
+  };
+  const list = (e, lv) => { for (const li of e.children) { const tag = tidy1(li.querySelector(':scope > .ltx_tag')?.textContent || ''), m = /^[\w(.)[\]:-]{1,6}$|^.{2,40}[:.]$/.test(tag) ? tag : '•'; li.querySelector(':scope > .ltx_tag')?.remove(); const at = cur ? cur.p.length : 0; kids(li, lv + 1); const f = cur?.p[at]; if (f && f[0] === 0) { f[0] = 4; f[2] = `${esc(m)} ${f[2] || esc(f[1])}`; f[1] = `${m} ${f[1]}`; } } };
+  function blk(e, lv) {
+    const t = e.localName; if (cls(e, 'ltx_title_document', 'ltx_authors', 'ltx_dates', 'ltx_tag', 'ltx_role_institutetext')) return;
+    if (cls(e, 'ltx_abstract')) { open('Abstract'); put(1, 'Abstract'); e.querySelector('.ltx_title')?.remove(); return kids(e, lv); }
+    if (cls(e, 'ltx_section', 'ltx_appendix', 'ltx_bibliography', 'ltx_chapter', 'ltx_acknowledgements', 'ltx_index', 'ltx_part')) { const h = e.querySelector(':scope > .ltx_title'), x = h ? [...h.childNodes].map(y => inl(y)).join('').trim() : '', n = txt(x); notes = []; if (!n && cls(e, 'ltx_acknowledgements')) { put(8, 'Acknowledgements'); return kids(e, lv); } open(n, cls(e, 'ltx_bibliography', 'ltx_appendix') || /^(references|bibliography)$/i.test(n) || ch.some(c => c.a)); if (cls(e, 'ltx_appendix')) cur.a = 1; if (n) put(1, x.replace(/<\/?[bi]>/g, '')); h?.remove(); return kids(e, lv); }
+    if (/^h[1-6]$/.test(t) || cls(e, 'ltx_title')) { const x = [...e.childNodes].map(y => inl(y)).join(''); return put(8, x.replace(/<\/?[bi]>/g, '')); }
+    if (cls(e, 'ltx_bibitem')) return put(7, [...e.childNodes].map(y => inl(y)).join(' ').replace(/\s+/g, ' '));
+    if (cls(e, 'ltx_equation', 'ltx_equationgroup', 'ltx_eqn_table')) return eqs(e);
+    if (t === 'figure' || cls(e, 'ltx_figure', 'ltx_float')) return fig(e);
+    if (t === 'table' || cls(e, 'ltx_tabular')) return put(5, tab(e), '');
+    if (cls(e, 'ltx_listing') || t === 'pre') return put(6, code(e));
+    if (cls(e, 'ltx_biblist')) return kids(e, lv); if (/^(ul|ol|dl)$/.test(t)) return list(e, lv);
+    if (t === 'img' || t === 'svg') { const g = pic(e); return g && put(2, g, ''); }
+    if ((t === 'p' || cls(e, 'ltx_p')) && !blocky(e)) { const g = [...e.querySelectorAll('img,svg')].filter(x => !x.parentElement.closest('svg,math')).map(pic).filter(Boolean); put(0, [...e.childNodes].map(y => inl(y)).join('')); return g.length ? put(2, g.join(''), '') : 0; }
+    if (blocky(e) || e.querySelector('img,svg')) return kids(e, lv); put(0, [...e.childNodes].map(y => inl(y)).join(''));
+  }
+  function kids(e, lv) { let run = ''; const end = () => { if (txt(run)) put(0, run); run = ''; }; for (const n of [...e.childNodes]) { if (n.nodeType === 1 && (n.matches(BL + ',img,svg,.ltx_title,.ltx_bibitem,.ltx_tabular,li') || blocky(n))) { end(); blk(n, lv); } else run += inl(n); } end(); }
+  // names, addresses and licence lines above the abstract (cur.f) are left out
+  const title = tidy1(art.querySelector('.ltx_title_document')?.textContent || ''), au = [...new Set([...art.querySelectorAll('.ltx_personname')].map(x => tidy1([...x.childNodes].find(n => n.textContent.trim())?.textContent || '').replace(/[\d*†‡,]+$/, '').trim()).filter(x => x && x.length < 50))], ab = tidy1(art.querySelector('.ltx_abstract')?.textContent || '').replace(/^abstract[.:]?\s*/i, '').slice(0, 3500);
+  kids(art, 0); const l = ch.filter(c => c.p.some(p => p[0] !== 1) && !(c.f && ch.length > 2 && wc(c) < 150 && !c.p.some(p => p[0] === 2))); return l.reduce((s, c) => s + wc(c), 0) > 250 ? { ch: l, im, title, au, abs: ab } : null; // arXiv's "no web version" page is too short to be a paper
+}
+
+/* any English PDF as flowing text for a small screen: lines are put back into paragraphs; running heads, page numbers and letters inside drawings are dropped */
+async function pdfFlow(doc, say) {
+  const L = [], HN = {}; let pgH = {};
+  for (let p = 1; p <= doc.numPages; p++) {
+    if (p % 5 === 1) say?.(p, doc.numPages); const pg = await doc.getPage(p), tc = await pg.getTextContent(), [x0, y0, x1, y1] = pg.view, W = x1 - x0, H = y1 - y0; await pg.getOperatorList().catch(() => 0); let l = null, pe = 0;
+    const bold = n => { try { return /bold|medi|black|heavy|cmbx|-b$|\.b\+|semib/i.test(pg.commonObjs.get(n)?.name || ''); } catch { return false; } };
+    for (const it of tc.items) {
+      const s = it.str, t = it.transform; if (!s || Math.abs(t[1]) > Math.abs(t[0]) * .2) continue; const h = Math.hypot(t[2], t[3]), x = t[4] - x0, y = t[5] - y0; if (!s.trim()) { if (l && s && !/\s$/.test(l.t)) l.t += ' '; continue; }
+      if (!l || Math.abs(y - l.y) > Math.max(h, l.h) * .55 || x < pe - h * 2 || x - pe > Math.max(h, l.h) * 2.2) { l = { t: '', x, y, e: x, h: 0, n: 0, b: 0, p, W, H }; L.push(l); pe = x; }
+      if (x - pe > h * .14 && l.t && !/\s$/.test(l.t)) l.t += ' '; l.t += s; const n = s.trim().length; if (n > 1 || !l.h) { l.h = (l.h * l.n + h * n) / (l.n + n); if (Math.abs(y - l.y) > .5 && n > l.n) l.y = y; } l.n += n; if (bold(it.fontName)) l.b += n; pe = x + it.width; l.e = Math.max(l.e, pe);
+    }
+    pg.cleanup(); if (p % 8 === 0) await new Promise(r => setTimeout(r));
+  }
+  L.forEach(l => { l.t = l.t.normalize('NFKC').replace(/\s+/g, ' ').replace(/ ?([\u0300-\u036f]) ?(\p{L})/gu, (m, c, x) => ((x === 'ı' ? 'i' : x) + c).normalize('NFC')).replace(/^\s*[\x01-\x1f\x7f\uf000-\uf0ff]+\s*(?=\S)/, '• ').trim(); const k = Math.round(l.h * 2) / 2; HN[k] = (HN[k] || 0) + l.n; }); const body = +Object.entries(HN).sort((a, b) => b[1] - a[1])[0]?.[0] || 10;
+  const key = l => l.t.replace(/\d+/g, '#').toLowerCase(), edge = l => l.y > l.H * .925 || l.y < l.H * .075, rep = {}; L.filter(edge).forEach(l => (rep[key(l)] ||= new Set()).add(l.p));
+  const K = L.filter(l => l.t && !(edge(l) && (rep[key(l)].size > 2 || /^[\divxlc.\s-]+$/i.test(l.t) && l.t.length < 9)) && !(/^\d{1,4}$/.test(l.t) && (l.y < l.H * .14 || l.y > l.H * .9)) && !/^arXiv:\d/.test(l.t));
+  const words1 = new Set(L.flatMap(l => l.t.toLowerCase().match(/[a-z]+-[a-z]+|[a-z]{6,}/g) || []));
+  // the two columns and where their lines end
+  for (const ps of Map.groupBy ? Map.groupBy(K, l => l.p).values() : Object.values(K.reduce((o, l) => ((o[l.p] ||= []).push(l), o), {}))) { const b = ps.filter(l => Math.abs(l.h - body) < 1 && l.t.length > 18), two = b.filter(l => l.x > l.W * .48).length > b.length * .2; for (const l of ps) l.c = two && l.x > l.W * .48 ? 1 : 0; for (const c of [0, 1]) { const q = b.filter(l => l.c === c), at = (a, f) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * f)]; const e = at(q.map(l => l.e), .7), x = at(q.map(l => l.x), .3); const m = ps.filter(l => l.c === c); m.forEach(l => { l.ce = e; l.cx = x; l.cell = m.some(o => o !== l && Math.abs(o.y - l.y) < l.h * .2); }); } } // pieces side by side on one line are table cells
+  const NUMH = /^(?:\d{1,2}(?:\.\d{1,2}){0,3}\.?|[IVX]{1,4}\.|[A-Z]\.(?:\d\.?)*)\s+\p{Lu}/u, NAMEH = /^(abstract|introduction|related work|background|conclusions?|discussion|evaluation|references|bibliography|acknowledge?ments?|appendix.*|summary|results|methodology|methods?|motivation|implementation|future work|limitations)\.?$/i, END = /[.:?!)\]”"]$/;
+  const ch = []; let cur = null, last = null, para = null, prev = null, skip = 0; const open = (t, z) => { cur = { t, p: [] }; if (z) cur.z = 1; ch.push(cur); }, add = (k, l) => { if (!cur) open('Introduction'); const a = [k, l.t, '', l.p]; cur.p.push(a); return a; };
+  const glue = (a, t) => { const m = a[1].match(/([a-zA-Z]+)-$/), n = m && t.match(/^[a-zA-Z]+/); a[1] = n && /^[A-Z]/.test(n[0]) ? (words1.has((m[1] + n[0]).toLowerCase()) ? a[1].slice(0, -1) : a[1]) + t : n ? words1.has(`${m[1]}-${n[0]}`.toLowerCase()) || /^(self|well|high|low|long|short|real|large|small|solid|open|full|half|one|two|three|non|cross|end|run|state)$/i.test(m[1]) ? a[1] + t : a[1].slice(0, -1) + t : `${a[1]} ${t}`; };
+  for (const l of K) {
+    const big = l.h > body * 1.13, small = l.h < body * .93, bo = l.b > l.n * .7, caps = /^[^a-z]{5,}$/.test(l.t), w = l.t.split(' ').length, gap = prev && prev.p === l.p && prev.c === l.c ? prev.y - l.y : 0;
+    const letters = (l.t.match(/\p{L}{2,}/gu) || []).join('').length / l.t.length;
+    if (l.h < body * .66 && l.t.length < 60 || l.t.length < 3 && !/\w/.test(l.t)) continue;
+    if (l.cell && !/^(fig|tab)/i.test(l.t)) { continue; }
+    if (/^abstract\s*[—–:.-]\s*\S/i.test(l.t)) { open('Abstract'); cur.p.push([1, 'Abstract', '', l.p]); const a = add(0, l); a[1] = a[1].replace(/^abstract\s*[—–:.-]\s*/i, ''); last = { a, h: l.h, ind: 0 }; para = a; prev = l; continue; }
+    const named = NAMEH.test(l.t.replace(/^[\dIVX]+\.?\s+/, '')), head = l.t.length < 110 && w < 15 && !/[,;]$/.test(l.t) && ((big || bo || caps) && (NUMH.test(l.t) || named || big && letters > .5 && w < 13) || named && w < 5 && (!prev || gap > body * 1.3 || gap <= 0) || ch.length > 1 && !cur?.z && /^[A-Z]\.\s+\p{Lu}\p{Ll}/u.test(l.t) && w < 9 && !/[.:]$/.test(l.t) && !l.b && l.e < l.ce - l.h * 2 && (gap <= 0 || gap > l.h * 1.25));
+    if (head) {
+      const top = /^(\d{1,2}|[IVX]{1,4})\.?\s/.test(l.t) && !/^\d+\.\d/.test(l.t) || named, same = last?.hd && gap > 0 && gap < l.h * 1.7 && Math.abs(last.h - l.h) < .6 && !NUMH.test(l.t) && !named;
+      if (same) { glue(last.a, l.t); if (last.a[0] === 1 && cur) cur.t = last.a[1].slice(0, 120); } else if (top || !cur) { const r = /^(references|bibliography)/i.test(l.t.replace(/^[\dIVX]+\.?\s+/, '')); open(l.t.slice(0, 120), r || ch.some(c => c.z)); last = { hd: 1, a: add(1, l), h: l.h }; } else last = { hd: 1, a: add(8, l), h: l.h };
+      para = null; prev = l; continue;
+    }
+    const cn = l.t.match(/^(?:fig(?:ure)?\.?|table|algorithm|listing)\s*(?:\d+|[IVX]+\b)\s*(.?)/i), cap = cn && /^$|[.:|—–-]|\p{Lu}/u.test(cn[1]) && (small || bo || l.b || !para || END.test(para[1])), bul = /^[•●▪–◦∙■]\s*\S|^(\(?\d{1,2}[.)]|\([a-z]\)|\[\d+\])\s/.test(l.t);
+    const odd = (l.t.match(/[^A-Za-z\s.,;:'"’“”()\d-]/g) || []).length / l.t.length;
+    if ((letters < .42 || odd > .28) && l.t.length < 80 && !cap && !bul && !cur?.z) { const q = cur?.p[cur.p.length - 1]; if (/[=∑∫≤≥≈→∈<>+−]/.test(l.t) && q?.[0] !== 3) add(3, { t: '', p: l.p }); prev = l; continue; } // formulas do not survive as text: a link to the original page stands in for them
+    const samePara = last && !last.hd && Math.abs(last.h - l.h) < 1, ind = l.x - (l.cx ?? l.x), full = prev && prev.ce ? prev.e > prev.ce - prev.h * 2.2 : true, far = gap > l.h * 1.75;
+    let nw = cur?.z ? !last || last.hd || (/^\[/.test(last.a[1]) || /^\d+\.\s/.test(last.a[1]) ? bul || /^\d+\.\s/.test(l.t) : ind < l.h * .4 && END.test(last.a[1])) : cap || bul || !samePara || far || (last?.a[0] === 4 ? ind < last.bi + l.h * .2 : ind > l.h * .65 && ind < l.h * 4 && !(last.ind > l.h * .65)) || (!full && END.test(last.a[1]));
+    if (nw && !cap && !bul && !cur?.z && para && !END.test(para[1]) && !small && /^[a-z]/.test(l.t) && para !== last?.a) { glue(para, l.t); last = { a: para, h: l.h, ind }; prev = l; continue; } // the sentence went on after a figure or a column
+    if (nw && last && !last.hd && !cap && !bul && samePara && !far && !END.test(last.a[1]) && gap <= 0) nw = false;
+    if (nw) { const a = add(cap ? 9 : small && !cur?.z && !/^abstract$/i.test(cur?.t || '') ? 7 : cur?.z ? 7 : bul ? 4 : 0, l); last = { a, h: l.h, ind, bi: ind }; if (a[0] === 0 || a[0] === 4) para = a; } else { glue(last.a, l.t); last.ind = ind; }
+    prev = l;
+  }
+  // without headings, or with very long ones, every few pages make a chapter
+  const out = []; for (const c of ch.filter(c => c.p.length)) { let b = { ...c, p: [] }, n = 0; out.push(b); for (const p of c.p) { if (n > 4200 && p[0] === 0) { b = { ...c, t: `${c.t.slice(0, 60)}، ص ${p[3]}`, p: [] }; out.push(b); n = 0; } b.p.push(p[2] ? p : [p[0], p[1], '', p[3]]); n += p[1].split(' ').length; } }
+  return out.reduce((s, c) => s + wc(c), 0) > Math.min(150, doc.numPages * 40) ? out : null;
+}
+async function pdfTitle(doc) { try { const tc = await (await doc.getPage(1)).getTextContent(), l = tc.items.filter(i => i.str.trim().length > 1 && Math.abs(i.transform[1]) < 1).map(i => ({ s: i.str, h: Math.hypot(i.transform[2], i.transform[3]) })), m = Math.max(...l.map(x => x.h)); const t = l.filter(x => x.h > m * .97).map(x => x.s).join(' ').replace(/\s+/g, ' ').trim(); return t.length > 8 && t.length < 250 ? t : ''; } catch { return ''; } }
+
+/* drawing the richer blocks */
+let pics = []; const unpic = () => { pics.forEach(u => URL.revokeObjectURL(u)); pics = []; };
+const blkH = p => { const h = p[2] || esc(p[1]); return [`<p>${h}</p>`, `<h2>${h}</h2>`, `<div class="fv fm" data-a="fig" role="button" aria-label="كبّر الشكل">${h}</div>`, p[3] ? `<p class="sm"><button class="tl vp" data-a="vwp" data-p="${p[3]}">معادلة، اعرضها في الأصل</button></p>` : `<div class="eq" dir="ltr" data-a="fig">${h}</div>`, `<p class="bu">${h}</p>`, `<div class="fv tw" dir="ltr" data-a="fig" role="button" aria-label="كبّر الجدول">${h}</div>`, `<pre class="cd" dir="ltr" data-a="fig">${h}</pre>`, `<p class="sm${p[4] ? ' mx' : ''}">${h}</p>`, `<h2 class="h3">${h}</h2>`, `<p class="cp">${h}${p[3] ? ` <button class="tl vp" data-a="vwp" data-p="${p[3]}">اعرضه في الأصل</button>` : ''}</p>`][p[0]] || `<p>${h}</p>`; };
+async function fillPics(root = $('#pg')) { const x = X; if (!x?.im) return; const l = [...root.querySelectorAll('img[data-i]')];
+  l.forEach(e => { const w = e.getAttribute('width'), h = e.getAttribute('height'); e.style.aspectRatio = `${w}/${h}`; e.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`; }); // the place of a picture is kept before it loads, so pages do not shift
+  for (const e of l) { const s = x.im[e.dataset.i]; if (!s) continue; const b = s[0] === '<' ? new Blob([s], { type: 'image/svg+xml' }) : await idbDo('readonly', q => q.get(`${x.id}/i${e.dataset.i}`)); if (X !== x) return; if (b) { const u = URL.createObjectURL(b); pics.push(u); e.src = u; } else { e.referrerPolicy = 'no-referrer'; e.src = s; } } }
+function fitRich(root, H) { // wide equations and tables shrink a little; what still does not fit is cut and opens in full on a tap
+  root.querySelectorAll('.eq,.tw,.cd').forEach(e => { e.style.fontSize = ''; e.classList.remove('mr'); const k = e.clientWidth / e.scrollWidth; if (k < .995) e.style.fontSize = Math.max(e.matches('.eq') ? .6 : .72, k * .97) + 'em'; });
+  root.style.setProperty('--ph', Math.round(H * .62) + 'px'); root.querySelectorAll('.eq,.tw,.cd').forEach(e => { if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) e.classList.add('mr'); });
+}
+// A book that can be seen in two ways: text for the phone, or the original pages.
+const twoWay = b => b && (b.sci?.ax && b.kind === 'text' || b.kind === 'pdf' && (b.lang === 'en' || b.sci));
+async function openFlow(b, me, blob) {
+  let c = await idbDo('readonly', s => s.get(b.id + '/r')), ch = null; if (c) try { c = JSON.parse(await c.text()); if (c.v === 1) ch = c.ch; } catch {}
+  if (X !== me) return true; if (!ch) { const doc = await pdfDoc(blob); try { ch = await pdfFlow(doc, (p, n) => { const e = X === me && $('#pg p'); if (e) e.textContent = `يُجهّز النص للهاتف: الصفحة ${p} من ${n}`; }); } finally { doc.destroy(); } if (ch) idbDo('readwrite', s => s.put(new Blob([JSON.stringify({ v: 1, ch })], { type: 'application/json' }), b.id + '/r')); }
+  if (X !== me) return true; if (!ch) return false;
+  X.mp = b.total; X.ch = ch; X.cw = ch.map(wc); const ps = b.pos; if (ps?.f && ps.p === b.page && ch[ps.c]) { X.c = ps.c; drawText(ps.r); } else { const [k, r] = flowAt(b.page || 1); X.c = k; drawText(r); if (X.pgd) { while (X.i < X.n - 1 && flowPage() < b.page) X.i++; X.r = X.n > 1 ? X.i / (X.n - 1) : 0; place(); X.last = pageOf(); foot(); } } return true;
+}
+function flowAt(pg) { for (let c = 0; c < X.ch.length; c++) { let n = 0; for (const p of X.ch[c].p) { if (p[3] >= pg) return [c, X.cw[c] ? n / X.cw[c] : 0]; n += p[1].split(' ').length; } } return [X.ch.length - 1, 1]; }
+function flowPage() { const q = ratio(), c = X.ch[X.c]; if (q >= 1 && X.c === X.ch.length - 1) return X.mp; let n = q * X.cw[X.c]; for (const p of c.p) { n -= p[1].split(' ').length; if (n <= 0) return p[3]; } return c.p[c.p.length - 1][3]; }
+async function openPeek(b, me) { // the original PDF beside the text version: only to look at, so it does not move the progress
+  let f = await idbDo('readonly', s => s.get(b.id + '/p')); if (!f) { f = await pdfOf({ ax: b.sci.ax, pdf: b.sci.pdf }); if (f) idbDo('readwrite', s => s.put(f, b.id + '/p')); } if (X !== me) return; if (!f) throw Error('net'); const doc = await pdfDoc(f); if (X !== me) return doc.destroy(); X.t = 'pdf'; X.doc = doc; X.peek = 1; X.z = 1; X.p = clamp(Math.ceil((b.page || 1) / Math.max(1, b.total) * doc.numPages * .8), 1, doc.numPages); drawPdf();
+}
 
 /* Quran */
 const loadQ = () => qp ||= (async () => {
@@ -1302,6 +1553,7 @@ function openWord({ w, c, at }) {
   const pv = findPV(c, i), one1 = { ix: [i], c, w: T[i].raw };
   if (pv && !pv.gap) openSel(c, pv.ix, one1); else openSel(c, [i], pv && { ix: pv.ix, c, w: pv.w });
 }
+function markRich(e, find) { e.querySelectorAll('mark').forEach(m => m.replaceWith(...m.childNodes)); e.normalize(); const w = document.createTreeWalker(e, 4), l = []; while (w.nextNode()) if (!w.currentNode.parentElement.closest('math,code')) l.push(w.currentNode); for (const n of l) { const p = find(n.data); if (!p.length) continue; const x = document.createElement('template'); x.innerHTML = wrapP(n.data, p, m => `<mark>${m}</mark>`); n.replaceWith(x.content); } }
 function markAll() {
   const ws = words().map(w => w.w).filter(w => /^[A-Za-z' -]+$/.test(w)).sort((a, b) => b.length - a.length);
   const one1 = ws.filter(w => !w.includes(' ')), many = ws.filter(w => w.includes(' ')), re = one1.length && new RegExp(`(?<![A-Za-z])(?:${one1.map(w => w.replace(/'/g, "['’]")).join('|')})(?![A-Za-z])`, 'gi');
@@ -1312,7 +1564,7 @@ function markAll() {
     for (const [f, z] of find(s)) { let c = null; for (let i = f; i < z; i++) { const b = box[i]; if (!b) continue; if (c && Math.abs(c[1] - b[1]) < 2 && b[0] >= c[0]) c[2] = b[2]; else out.push(c = [...b]); } }
     mk.innerHTML = out.map(b => `<i style="left:${b[0] - 1}px;top:${b[1]}px;width:${b[2] - b[0] + 2}px;height:${b[3] - b[1]}px"></i>`).join('');
   }
-  document.querySelectorAll('#pg .txt p').forEach(e => { const t = e.textContent, p = find(t); if (p.length || e.querySelector('mark')) e.innerHTML = wrapP(t, p, m => `<mark>${m}</mark>`); });
+  document.querySelectorAll('#pg .txt p').forEach(e => { if (e.querySelector(':not(mark)')) return markRich(e, find); const t = e.textContent, p = find(t); if (p.length || e.querySelector('mark')) e.innerHTML = wrapP(t, p, m => `<mark>${m}</mark>`); });
 }
 function hint() { if (ls('raff-hint') || one('books', X?.id)?.lang === 'ar') return; ls('raff-hint', 1); toast('المس أي كلمة إنجليزية ليظهر معناها وتحفظها'); }
 let sel = '';
@@ -1337,18 +1589,22 @@ const G = {
   sel: a => `<div class="g"><h2>ترجمة المحدد</h2><p class="en">${esc(a.t)}</p><p id="star" role="status" style="font-size:18px">${mtOn() || gemOn() ? 'جارٍ الترجمة…' : ''}</p>${mtOn() || gemOn() ? '' : canMt ? MTB : '<p>هذا المتصفح لا يدعم المترجم.</p>'}<div class="row"><button class="sec" data-a="dlg" data-v="quote">احفظه اقتباساً</button><button data-a="x">إغلاق</button></div></div>`,
   add: () => `<div class="g"><h2>أضف كتاباً</h2><button class="pri" data-a="pick">اختر ملفاً (PDF أو EPUB أو TXT)</button><button class="sec" data-a="dlg" data-v="paper">كتاب ورقي أتابع صفحاته</button><button data-a="x">إلغاء</button></div>`,
   paper: () => `<form data-f="paper"><h2>كتاب ورقي</h2>${bookF({ kind: 'paper' })}${acts('أضف إلى الرف')}</form>`,
-  wait: a => `<div class="g"><h2>جارٍ تجهيز الكتاب</h2><p>${esc(a)}</p></div>`,
-  file: a => `<form data-f="file"><h2>تفاصيل الكتاب</h2>${bookF(a)}<p class="mut">${a.kind === 'text' ? `يُعرض نص الكتاب دون صوره، في نحو ${a.total} صفحة.` : `عدد الصفحات: ${a.total}`}</p>${acts('أضف إلى الرف')}</form>`,
+  addp: () => `<form data-f="addp"><h2>أضف ورقة</h2><label>الرابط أو رقم DOI أو رقم arXiv أو العنوان<textarea id="f-ap" name="q" required maxlength="400" dir="auto" style="min-height:76px"></textarea></label><p class="mut">مثال: <bdi dir="ltr">arxiv.org/abs/1706.03762</bdi></p>${acts('ابحث عنها')}<button type="button" class="sec" data-a="scifile">أو اختر ملف PDF من هاتفك</button></form>`,
+  scifail: a => { const u = sciLink(a.p); return `<div class="g"><h2>تعذّر جلب الورقة</h2><p>قد يكون ناشرها يمنع التحميل الآلي أو أن الاتصال ضعيف. افتح صفحتها ونزّل الملف، ثم أضفه هنا وستبقى بياناتها معه.</p>${u ? `<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener noreferrer">افتح صفحة الورقة</a>` : ''}<button class="sec" data-a="sciatt">أضف ملف PDF</button><button class="sec" data-a="sciread">أعد المحاولة</button><button data-a="x">إغلاق</button></div>`; },
+  tops: () => { const s = sst(), l = [...s.tp, ...TP0.filter(t => !s.tp.some(x => x.q === t.q))]; return `<form data-f="tops"><h2>مواضيع الأوراق</h2><p class="mut">تُجلب لك أوراق هذه المواضيع مرة كل يوم.</p><fieldset class="ctk"><legend>المواضيع</legend>${l.map(t => `<label class="opt"><span><b dir="auto">${esc(t.n)}</b></span><input type="checkbox" name="tp" value="${esc(t.q)}" ${s.tp.some(x => x.q === t.q) ? 'checked' : ''}></label>`).join('')}</fieldset><label>موضوع جديد بالإنجليزية<input id="f-tn" name="nt" maxlength="80" dir="ltr" autocapitalize="off" placeholder="memory management"></label><p role="status" id="tmsg" hidden></p><label class="opt"><span>اعرض ورقة مقترحة في صفحة اليوم</span><input type="checkbox" name="home" ${s.home === 0 ? '' : 'checked'}></label>${acts('حفظ')}</form>`; },
+  fig: a => `<div class="g fgd"><div class="zb" id="zb"><div>${a.h}</div></div><div class="row"><button class="sec" data-a="figz" data-v="-1">تصغير</button><button class="sec" data-a="figz" data-v="1">تكبير</button><button class="sp" data-a="x">إغلاق</button></div></div>`,
+  wait: a => `<div class="g"><h2>${/الورقة/.test(a) ? 'جارٍ جلب الورقة' : 'جارٍ تجهيز الكتاب'}</h2><p>${esc(a)}</p></div>`,
+  file: a => `<form data-f="file"><h2>${a.sci ? 'تفاصيل الورقة' : 'تفاصيل الكتاب'}</h2>${bookF(a)}<p class="mut">${a.kind === 'text' ? `يُعرض نص الكتاب دون صوره، في نحو ${a.total} صفحة.` : `عدد الصفحات: ${a.total}`}</p>${acts(a.sci ? 'أضف إلى أوراقي' : 'أضف إلى الرف')}</form>`,
   edit: () => `<form data-f="edit"><h2>تعديل الكتاب</h2>${bookF(one('books', R.id))}${acts('حفظ')}</form>`,
   bk: a => { const b = one('books', a.id), i = esc(b.id), dn = b.status === 'done', x = (k, t) => `<button class="li" data-a="bkx" data-k="${k}" data-id="${i}"><div>${t}</div></button>`; return `<div class="g"><h2 dir="auto" style="text-align:right;overflow-wrap:anywhere">${esc(b.title)}</h2><div><div class="bar"><i style="width:${pct(b)}%"></i></div><p class="mut" style="margin-top:8px">${b.total ? `صفحة ${num(b.page)} من ${num(b.total)}. ` : ''}${finL(b)}</p></div>
     ${b.kind !== 'paper' ? `<button class="pri" data-a="bkx" data-k="open" data-id="${i}">${b.page && !dn ? 'أكمل القراءة' : 'افتح الكتاب'}</button>` : `<button class="pri" data-a="bkx" data-k="page" data-id="${i}">سجّل الصفحة التي وصلت إليها</button>`}
-    <div>${dn ? '' : x('pin', b.pin ? 'ألغِ التثبيت' : 'ثبّته في أول الرف')}${x('tag', cof(b).length ? `غيّر التصنيف<small class="ctl">${esc(cof(b).join('، '))}</small>` : 'أضف تصنيفاً')}${!begun(b) ? x('read', 'انقله إلى ما أقرؤه الآن') : x('want', 'أجّله إلى لاحقاً')}${dn ? '' : x('done', 'أنهيته')}${x('info', 'صفحة الكتاب')}</div><button data-a="x">إغلاق</button></div>`; },
+    <div>${dn || b.sci ? '' : x('pin', b.pin ? 'ألغِ التثبيت' : 'ثبّته في أول الرف')}${b.sci ? '' : x('tag', cof(b).length ? `غيّر التصنيف<small class="ctl">${esc(cof(b).join('، '))}</small>` : 'أضف تصنيفاً')}${!begun(b) ? x('read', 'انقله إلى ما أقرؤه الآن') : x('want', 'أجّله إلى لاحقاً')}${dn ? '' : x('done', 'أنهيته')}${x('info', b.sci ? 'صفحة الورقة' : 'صفحة الكتاب')}</div><button data-a="x">إغلاق</button></div>`; },
   tag: a => `<form data-f="tag"><h2>تصنيف الكتاب</h2>${catF(one('books', a?.bid || R.id))}${acts('حفظ')}</form>`,
-  cat: a => { const old = cats().includes(a.c), bs = all('books').sort((x, y) => x.title.localeCompare(y.title, 'ar')); return `<form data-f="cat"><h2>${old ? 'تعديل التصنيف' : 'تصنيف جديد'}</h2><label>الاسم<input id="f-c" name="name" required maxlength="40" value="${esc(a.c)}"></label><p role="status" id="cmsg" hidden></p>${bs.length ? `<fieldset class="ctk"><legend>الكتب</legend>${bs.map(b => `<label class="opt"><span><b dir="auto">${esc(b.title)}</b>${cof(b).filter(c => c !== a.c).length ? `<small>${esc(cof(b).filter(c => c !== a.c).join('، '))}</small>` : ''}</span><input type="checkbox" name="bk" value="${esc(b.id)}" ${hasC(b, a.c) ? 'checked' : ''}></label>`).join('')}</fieldset>` : ''}${acts('حفظ', old ? '<button type="button" class="dan" data-a="catdel">حذف التصنيف</button>' : '')}</form>`; },
+  cat: a => { const old = cats().includes(a.c), bs = bks().sort((x, y) => x.title.localeCompare(y.title, 'ar')); return `<form data-f="cat"><h2>${old ? 'تعديل التصنيف' : 'تصنيف جديد'}</h2><label>الاسم<input id="f-c" name="name" required maxlength="40" value="${esc(a.c)}"></label><p role="status" id="cmsg" hidden></p>${bs.length ? `<fieldset class="ctk"><legend>الكتب</legend>${bs.map(b => `<label class="opt"><span><b dir="auto">${esc(b.title)}</b>${cof(b).filter(c => c !== a.c).length ? `<small>${esc(cof(b).filter(c => c !== a.c).join('، '))}</small>` : ''}</span><input type="checkbox" name="bk" value="${esc(b.id)}" ${hasC(b, a.c) ? 'checked' : ''}></label>`).join('')}</fieldset>` : ''}${acts('حفظ', old ? '<button type="button" class="dan" data-a="catdel">حذف التصنيف</button>' : '')}</form>`; },
   del: () => `<form data-f="del"><h2>حذف الكتاب؟</h2><p>سيُحذف «${esc(one('books', R.id).title)}» مع ملفه واقتباساته نهائياً.</p>${acts('احذف نهائياً')}</form>`,
   page: a => { const b = one('books', a?.bid || R.id); return `<form data-f="page"><h2>إلى أي صفحة وصلت؟</h2><label>رقم الصفحة من ${b.total}<input id="f-p" name="p" type="number" inputmode="numeric" min="0" max="${b.total}" required value="${b.page || ''}"></label>${acts('سجّل')}</form>`; },
   quote: () => { const b = one('books', X?.id || R.id); return `<form data-f="quote"><h2>اقتباس جديد</h2><label>النص<textarea id="f-q" name="text" dir="auto" required maxlength="2000">${esc(X ? sel : '')}</textarea></label><label>الصفحة<input id="f-qp" name="page" type="number" inputmode="numeric" min="0" value="${X?.doc ? X.p : X?.ch ? pageOf() : b.page || ''}"></label>${acts('احفظ الاقتباس')}</form>`; },
-  opt: () => { const z = X.t === 'pdf'; return `<div class="g"><h2>خيارات القراءة</h2><div class="row"><span class="sp">${z ? 'حجم الصفحة' : 'حجم الخط'}</span><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="-1">تصغير</button><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="1">تكبير</button></div><div class="row"><span class="sp">لون الصفحة</span><button class="${ui.night ?? themeDark() ? 'sec' : 'pri'}" data-a="night" data-v="0">فاتح</button><button class="${ui.night ?? themeDark() ? 'pri' : 'sec'}" data-a="night" data-v="1">ليلي</button></div>${X.ch ? `<div class="row"><span class="sp">العرض</span><button class="${ui.scr ? 'sec' : 'pri'}" data-a="scr" data-v="0" aria-pressed="${!ui.scr}">صفحات</button><button class="${ui.scr ? 'pri' : 'sec'}" data-a="scr" data-v="1" aria-pressed="${!!ui.scr}">تمرير</button></div><button class="sec" data-a="dlg" data-v="toc">الفهرس</button>` : ''}${X.doc || X.ch ? '<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button>' : ''}${X.t !== 'mus' ? '<button class="sec" data-a="addw">أضف كلمة</button>' : ''}<button data-a="x">إغلاق</button></div>`; },
+  opt: () => { const z = X.t === 'pdf'; return `<div class="g"><h2>خيارات القراءة</h2>${X.vw ? `<div class="row"><span class="sp">الصفحات</span><button class="${X.vw === 'text' ? 'pri' : 'sec'}" data-a="vw" data-v="text" aria-pressed="${X.vw === 'text'}">نص للهاتف</button><button class="${X.vw === 'pdf' ? 'pri' : 'sec'}" data-a="vw" data-v="pdf" aria-pressed="${X.vw === 'pdf'}">الأصل</button></div>` : ''}<div class="row"><span class="sp">${z ? 'حجم الصفحة' : 'حجم الخط'}</span><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="-1">تصغير</button><button class="sec" data-a="${z ? 'zoom' : 'fs'}" data-v="1">تكبير</button></div><div class="row"><span class="sp">لون الصفحة</span><button class="${ui.night ?? themeDark() ? 'sec' : 'pri'}" data-a="night" data-v="0">فاتح</button><button class="${ui.night ?? themeDark() ? 'pri' : 'sec'}" data-a="night" data-v="1">ليلي</button></div>${X.ch ? `<div class="row"><span class="sp">العرض</span><button class="${ui.scr ? 'sec' : 'pri'}" data-a="scr" data-v="0" aria-pressed="${!ui.scr}">صفحات</button><button class="${ui.scr ? 'pri' : 'sec'}" data-a="scr" data-v="1" aria-pressed="${!!ui.scr}">تمرير</button></div><button class="sec" data-a="dlg" data-v="toc">الفهرس</button>` : ''}${X.doc || X.ch ? '<button class="sec" data-a="dlg" data-v="quote">أضف اقتباساً</button>' : ''}${X.t !== 'mus' ? '<button class="sec" data-a="addw">أضف كلمة</button>' : ''}<button data-a="x">إغلاق</button></div>`; },
   jump: () => `<form data-f="jump"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى ${X.doc.numPages}<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="${X.doc.numPages}" required></label>${acts('انتقل')}</form>`,
   qpage: () => `<form data-f="qpage"><h2>الانتقال إلى صفحة</h2><label>من 1 إلى 604<input id="f-j" name="p" type="number" inputmode="numeric" min="1" max="604" required></label>${acts('انتقل')}</form>`,
   tj: k => tjH(k),
@@ -1369,13 +1625,14 @@ const hide = () => { dl = null; dlg.close(); };
 dlg.addEventListener('close', () => { if (!dlg.open) dl = null; });
 
 $('#file').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const f = e.target.files[0], sp = sciP; sciP = null; e.target.value = ''; if (!f) return;
   const ext = f.name.split('.').pop().toLowerCase(), name = f.name.replace(/\.[^.]+$/, '');
   show('wait', 'تُقرأ الصفحات والعنوان من الملف.');
   try {
     let a;
     if (ext === 'pdf' || f.type === 'application/pdf') { const d = await pdfDoc(f); a = { kind: 'pdf', blob: new Blob([f], { type: 'application/pdf' }), total: d.numPages, title: name, author: '' }; d.destroy(); }
     else { const t = ext === 'epub' ? await epubText(f) : await plainText(f), all = t.ch.reduce((s, c) => s + wc(c), 0); a = { kind: 'text', blob: new Blob([JSON.stringify({ ch: t.ch })], { type: 'application/json' }), total: Math.max(1, Math.ceil(all / 250)), title: t.title || name, author: t.author || '', lang: isEn(t.ch[Math.floor(t.ch.length / 2)].p.map(p => p[1]).join(' ')) ? 'en' : 'ar' }; }
+    if (sp) { const ok = a.kind === 'pdf', g = ok && !sp.t ? await pdfDoc(f).then(async d => { const t = await pdfTitle(d); d.destroy(); return t; }) : ''; a.title = (sp.t || g || a.title).slice(0, 200); a.author = (sp.au || []).join(', ').slice(0, 120); a.sci = { oa: sp.oa || '', doi: sp.doi || '', ax: sp.ax || '', d: sp.d || '', ven: sp.ven || '', c: sp.c || 0, abs: sp.abs || '', ar: sp.ar || '', pdf: [], ...(sp.link && { link: sp.link }) }; if (!ok) a.sci.ax = ''; }
     a.lang ||= isEn(a.title) ? 'en' : 'ar'; show('file', a);
   } catch (x) { hide(); toast(x?.name === 'PasswordException' ? 'هذا الملف محمي بكلمة مرور، ولا يمكن فتحه هنا' : 'تعذّرت قراءة الملف. تأكد أنه PDF أو EPUB أو TXT سليم'); }
 };
@@ -1413,6 +1670,12 @@ const SUB = {
     st(ok ? ok + (nk ? ' حُفظ المفتاح.' : '') : `${e.message}${keep ? ' حُفظ المفتاح، وستعمل الترجمة تلقائياً حين تتاح الخدمة.' : nk ? ' لم يُحفظ المفتاح.' : ''}${e.info ? ` (${e.info})` : ''}`);
   },
   remind: (v, f) => remindOn(v, f),
+  sciq(v) { if (v.q.trim()) sciSearch(v.q); }, addp(v) { const q = v.q.trim(); if (!q) return; hide(); sciSearch(q); },
+  tops(v, f) {
+    const s = sst(), on = new FormData(f).getAll('tp'), n = cname(v.nt).replace(/[|!:,()"&#?]/g, ' ').replace(/\s+/g, ' ').trim(), m = $('#tmsg'), say = t => { m.hidden = false; m.textContent = t; }; if (n && !/[A-Za-z]{2}/.test(n)) return say('اكتب الموضوع بالإنجليزية، لأن فهرس الأوراق إنجليزي.');
+    const tp = [...s.tp, ...TP0].filter((t, i, a) => on.includes(t.q) && a.findIndex(x => x.q === t.q) === i); if (n && !tp.some(t => t.q.toLowerCase() === n.toLowerCase())) tp.push({ n, q: n }); if (tp.length > 12) return say('اثنا عشر موضوعاً كحد أقصى.');
+    save('state', 'sci', { ...s, tp, home: f.home.checked ? 1 : 0 }); F.tp = n || ''; hide(); render();
+  },
   tag(v, f) { const b = one('books', A?.bid || R.id); save('books', b.id, { ...b, cats: catsOf(f) }); hide(); render(); },
   cat(v, f) {
     const n = cname(v.name).replace(/[,،]/g, ' ').trim(), o = A.c, have = cats(), old = have.includes(o), on = new Set(new FormData(f).getAll('bk')), m = $('#cmsg'); if (!n) return;
@@ -1425,11 +1688,11 @@ const SUB = {
     const a = A, id = uid(); show('wait', 'يُحفظ الملف على هذا الجهاز.');
     if (!await keep(id, a.blob)) toast('تعذّر حفظ الملف على الجهاز، وسيبقى متاحاً حتى إغلاق التطبيق فقط'); let asset = null, err = '';
     if (assets) try { asset = (await assets.upload(a.blob, { type: a.blob.type })).id; } catch (e) { err = e?.code === 'too_large' ? 'الملف أكبر من 32 ميغابايت، فحُفظ على هذا الجهاز فقط' : e?.code === 'unsupported_type' ? e.message : 'تعذّر رفع الملف، فحُفظ على هذا الجهاز فقط'; }
-    save('books', id, { title: v.title.trim(), author: v.author.trim(), total: a.total, page: v.status === 'done' ? a.total : 0, status: v.status, kind: a.kind, lang: a.lang, asset, cats: cl, at: Date.now(), up: Date.now() });
+    save('books', id, { title: v.title.trim(), author: v.author.trim(), total: a.total, page: v.status === 'done' ? a.total : 0, status: v.status, kind: a.kind, lang: a.lang, asset, cats: cl, at: Date.now(), up: Date.now(), ...(a.sci && { sci: a.sci, vw: 'text' }) });
     hide(); go('book', id); if (err) toast(err);
   },
   edit(v, f) { const b = one('books', R.id), t = b.kind === 'paper' ? +v.total : b.total; save('books', b.id, { ...b, title: v.title.trim(), author: v.author.trim(), cats: catsOf(f), status: v.status, total: t, page: v.status === 'done' ? t : Math.min(b.page || 0, t) }); hide(); render(); },
-  del() { const b = one('books', R.id); all('quotes').filter(q => q.book === b.id).forEach(q => save('quotes', q.id, null)); save('books', b.id, null); mem.delete(b.id); idbDo('readwrite', s => s.delete(b.id)); if (b.asset) assets?.delete(b.asset).catch(() => {}); hide(); go('lib'); },
+  del() { const b = one('books', R.id); all('quotes').filter(q => q.book === b.id).forEach(q => save('quotes', q.id, null)); save('books', b.id, null); mem.delete(b.id); idbDo('readwrite', s => s.delete(b.id)); idbDo('readwrite', s => s.delete(IDBKeyRange.bound(b.id + '/', b.id + '/\uffff'))); if (b.asset) assets?.delete(b.asset).catch(() => {}); hide(); go(b.sci ? 'papers' : 'lib'); },
   page(v) { const b = one('books', A?.bid || R.id), p = +v.p, d = p - (b.page || 0), end = p >= b.total; save('books', b.id, { ...b, ...readH(b, d), page: p, up: Date.now(), status: end ? 'done' : 'read' }); if (d > 0) log('b', d); hide(); render(); toast(end ? 'أنهيت الكتاب' : d > 0 ? `أُضيف إلى يومك: ${d} صفحة` : 'حُدّثت الصفحة', 'تراجع', () => { save('books', b.id, b); if (d > 0) log('b', -d); render(); }); },
   quote(v) { save('quotes', uid(), { book: X?.id || R.id, text: v.text.trim(), page: num(v.page), at: Date.now() }); sel = ''; hide(); if (!X) render(); toast('حُفظ الاقتباس'); },
   jump(v) { X.p = +v.p; hide(); drawPdf(); soon(); },
@@ -1513,6 +1776,20 @@ const ACT = {
   go: d => go(d.v, d.id), x: hide, dlg: d => show(d.v), add: () => show('add'), pick: () => $('#file').click(),
   cat: d => show('cat', { c: d.c }), incat(d) { F.cat = 'c:' + d.c; F.st = 'all'; F.q = ''; go('lib'); },
   catdel() { const c = A.c, l = D.state.get('cats')?.l || [], had = all('books').filter(b => hasC(b, c)); had.forEach(b => save('books', b.id, { ...b, cats: cof(b).filter(x => ckey(x) !== ckey(c)) })); saveCats(cats().filter(x => x !== c)); hide(); render(); toast(`حُذف تصنيف «${c}»، وبقيت كتبه`, 'تراجع', () => { had.forEach(h => { const b = one('books', h.id); if (b) save('books', b.id, { ...b, cats: [...cof(b), c] }); }); saveCats([...l, c]); render(); }); },
+  sci: d => { const p = SP.get(d.id); if (p) sciOpen(p); }, sciback() { go('papers'); $('#main').scrollTop = F.sy || 0; }, sciread: () => sciGet(R.p), scilater: () => sciGet(R.p, true), sciatt: () => { hide(); sciAttach(R.p); }, scifile: () => { hide(); sciAttach({}); },
+  scihide() { const p = R.p, s = sst(); save('state', 'sci', { ...s, hide: [...s.hide, p.oa].slice(-400) }); ACT.sciback(); toast('لن تظهر في المقترحات', 'تراجع', () => { const s = sst(); save('state', 'sci', { ...s, hide: s.hide.filter(x => x !== p.oa) }); if (['papers', 'today'].includes(R.v)) render(); }); },
+  async sciar(d, el) {
+    const b = d.k === 'b' ? one('books', R.id) : null, p = b ? b.sci : R.p, o = $('#sar'), me = R; el.disabled = true; el.textContent = 'يُترجم…'; let t = '';
+    if (gemOn()) try { t = await gemText(p.abs); } catch {} if (!t && mtOn()) try { const s = p.abs.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$|\.(?=\S))+/g) || [p.abs]; t = (await toAr(s.map(x => ({ text: x.trim(), html: false })))).join(' '); } catch {}
+    if (R !== me) return; if (!t) { el.disabled = false; el.textContent = 'ترجم الملخص'; return toast('تعذّرت الترجمة. تحقّق من الاتصال ثم أعد المحاولة.'); } o.textContent = t; o.hidden = false; el.remove(); if (b) { const n = one('books', b.id); if (n) save('books', b.id, { ...n, sci: { ...n.sci, ar: t } }); } else p.ar = t;
+  },
+  sciask(d) { const b = d.k === 'b' ? one('books', R.id) : null, p = b ? { ...b.sci, t: b.title } : R.p; openChat({ k: 'p', t: p.t, full: `ورقة علمية بعنوان: ${p.t}\nالملخص:\n${p.abs}`, pk: 'sci|' + (p.oa || p.t) }); },
+  sqx() { F.sq = null; render(); }, sall() { F.sall = 1; render(); }, feed: () => feed(true), stp(d) { F.tp = d.q; const x = $('.stp').scrollLeft; render(); $('.stp').scrollLeft = x; $('.stp [aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, sm(d) { ui.sm = d.m; ls('raff-ui', ui); render(); },
+  libgo(d) { F.st = d.v; F.q = ''; go('lib'); },
+  vw(d) { const id = X.id, b = one('books', id); if (!b || X.vw === d.v) return; keepPos(); punch(); hide(); X.ro?.disconnect(); X.doc?.destroy?.(); save('books', id, { ...one('books', id), vw: d.v }); openBook(id); },
+  vwp(d) { const id = X.id, n = +d.p; ACT.vw({ v: 'pdf' }); const t0 = Date.now(), go1 = () => { if (X?.id !== id || Date.now() - t0 > 20000) return; if (X.doc) { X.p = clamp(n, 1, X.doc.numPages); drawPdf(); } else setTimeout(go1, 60); }; go1(); },
+  fig(d, el) { const c = el.cloneNode(true); c.style.fontSize = ''; const isT = el.matches('.tw,.cd,.eq'); show('fig', { h: el.matches('.cd') ? `<pre class="cd">${c.innerHTML}</pre>` : c.innerHTML.replace(/ src="blob:[^"]*"/g, ''), z: 1, tx: isT }); const z = $('#zb'); z.classList.toggle('zt', isT); fillPics(z); },
+  figz(d) { A.z = clamp(+(A.z + d.v * .35).toFixed(2), .65, 4); const z = $('#zb'), e = z.firstElementChild, x = (z.scrollLeft + z.clientWidth / 2) / z.scrollWidth, y = (z.scrollTop + z.clientHeight / 2) / z.scrollHeight; if (A.tx) e.style.fontSize = A.z + 'em'; else e.style.width = A.z * 100 + '%'; z.scrollLeft = x * z.scrollWidth - z.clientWidth / 2; z.scrollTop = y * z.scrollHeight - z.clientHeight / 2; },
   shc(d) { ui.sh = d.c; ls('raff-ui', ui); const x = $('.shc').scrollLeft; render(); const s = $('.shc'); if (s) { s.scrollLeft = x; s.querySelector('[aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } },
   pin(d) { const b = one('books', d.id); if (!b) return; save('books', b.id, { ...b, pin: b.pin ? 0 : Date.now() }); render(); toast(b.pin ? 'أُلغي التثبيت' : 'ثُبّت في أول الرف'); },
   bkx(d) {
@@ -1577,6 +1854,7 @@ document.addEventListener('click', e => {
   if (b) { if (ready && !b.disabled) ACT[b.dataset.a](b.dataset, b); return; }
   if (e.target === chat && e.clientY < chat.getBoundingClientRect().top) return chat.close(); // a tap on the page behind the sheet
   if (e.target.closest('#chat .it') && getSelection().isCollapsed) return chatWord(e);
+  if (!X && e.target.closest('.absx') && getSelection().isCollapsed) { const w = wordAt(e.clientX, e.clientY); return w && openWord(w); }
   if (!X || !getSelection().isCollapsed) return;
   if (X.t === 'mus' && e.target.closest('.mus p') && !e.target.closest('[data-a]')) { // a tap between lines or words takes the nearest word
     let best = 30, hit = null; for (const w of document.querySelectorAll('.mus i')) for (const r of w.getClientRects()) { const d = Math.max(r.left - e.clientX, 0, e.clientX - r.right) + Math.max(r.top - e.clientY, 0, e.clientY - r.bottom); if (d < best) { best = d; hit = w; } }
@@ -1843,7 +2121,7 @@ async function reloadApp() {
 function start() {
   if (back?.R) { R = back.R; Object.assign(F, back.F); }
   if (!D.state.has('game')) { const g = game(); save('state', 'game', { lv: g.lv, b: g.b.filter(x => x.ok).map(x => x.id) }); }
-  const sp = new URLSearchParams(location.search).get('go'); render(); if (sp) goKind(sp); inLoad(); launch(); pushSync(); backfill();
+  const sp = new URLSearchParams(location.search).get('go'); render(); if (sp) goKind(sp); inLoad(); launch(); setTimeout(() => { if (ready && sst().home !== 0) feed().then(() => { if (R.v === 'today' && rd.hidden && !dlg.open && !chat.open) { const y = $('#main').scrollTop; render(); $('#main').scrollTop = y; } }); }, 5000); pushSync(); backfill();
   const x = back?.x;
   if (x) { if (x.t === 'mus') openMus(x.p); else if (x.t === 'text') { openText(x.id); if (X) { X.ans = x.ans || {}; X.fin = x.fin; drawT(); } } else openBook(x.id); }
   if (back?.dl && !['jump', 'toc', 'opt'].includes(back.dl)) try { show(back.dl, back.A); back.f?.forEach(([i, v]) => { const e = document.getElementById(i); if (e) e.value = v; }); } catch { dl = null; }

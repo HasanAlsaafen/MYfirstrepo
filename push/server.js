@@ -68,6 +68,32 @@ async function tick() {
   console.log('tick', { now, soon, next }); return { ok: true, next };
 }
 const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s += c; if (s.length > 5000) { no(0); q.destroy(); } }); q.on('end', () => { try { ok(JSON.parse(s)); } catch { no(0); } }); q.on('error', no); });
+// Fetches one openly published paper for the reading app, because most sites do not let a web app read their files directly.
+// Only PDF files, only from known academic hosts (each redirect is checked again), a size limit and an hourly limit. Addresses are not logged.
+const PAPER = /(^|\.)(arxiv\.org|usenix\.org|aclanthology\.org|openreview\.net|mlr\.press|neurips\.cc|nips\.cc|jmlr\.org|vldb\.org|cidrdb\.org|ceur-ws\.org|thecvf\.com|aaai\.org|ijcai\.org|isca-archive\.org|ndss-symposium\.org|iacr\.org|dagstuhl\.de|scitepress\.org|plos\.org|mdpi\.com|mdpi-res\.com|frontiersin\.org|nature\.com|springer\.com|springeropen\.com|biomedcentral\.com|hindawi\.com|wiley\.com|peerj\.com|elifesciences\.org|ieee\.org|acm\.org|sciencedirect\.com|tandfonline\.com|sagepub\.com|iop\.org|zenodo\.org|hal\.science|osf\.io|preprints\.org|techrxiv\.org|biorxiv\.org|medrxiv\.org|europepmc\.org|nih\.gov|semanticscholar\.org|core\.ac\.uk|edu|ac\.[a-z]{2}|edu\.[a-z]{2})$/;
+const CAP = 40e6, got = []; let live = 0;
+async function paper(q, r) {
+  const cors = { 'access-control-allow-origin': SITE, vary: 'origin' }, no = (c, error) => { r.writeHead(c, { ...cors, 'content-type': 'application/json' }); r.end(JSON.stringify({ error })); };
+  if (q.headers.origin !== SITE) return no(403, 'origin');
+  const now = Date.now(); while (got.length && got[0] < now - 36e5) got.shift(); if (got.length >= 60 || live >= 3) return no(429, 'busy'); got.push(now); live++;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 90000); r.on('close', () => c.abort());
+  try {
+    let u = new URL(new URL(q.url, 'http://x').searchParams.get('u') || ''), a;
+    for (let i = 0; ; i++) {
+      if (u.protocol !== 'https:' || u.port || u.username || !PAPER.test(u.hostname)) return no(400, 'host');
+      a = await fetch(u, { redirect: 'manual', signal: c.signal, headers: { accept: 'application/pdf,*/*;q=0.5', 'user-agent': `Mozilla/5.0 (compatible; raff-reader/1.0; +${SITE})` } });
+      const l = a.status >= 300 && a.status < 400 && a.headers.get('location'); if (!l) break; await a.body?.cancel(); if (i > 5) return no(502, 'redirects'); u = new URL(l, u);
+    }
+    if (!a.ok || !a.body || +(a.headers.get('content-length') || 0) > CAP) { await a.body?.cancel(); return no(502, 'status ' + a.status); }
+    let n = 0, head = Buffer.alloc(0), on = false;
+    for await (const b of a.body) {
+      n += b.length; if (n > CAP) throw Error('size');
+      if (!on) { head = Buffer.concat([head, b]); if (head.length < 1024 && n < 1024) continue; if (!head.subarray(0, 1024).includes('%PDF-')) { c.abort(); return no(415, 'not a pdf'); } on = true; r.writeHead(200, { ...cors, 'content-type': 'application/pdf', 'cache-control': 'private, max-age=86400' }); r.write(head); continue; }
+      if (!r.write(b)) await new Promise(ok => { r.once('drain', ok); r.once('close', ok); });
+    }
+    if (!on) return no(415, 'not a pdf'); r.end(); console.log('paper', u.hostname, n);
+  } catch (e) { console.log('paper failed', e.message); if (!r.headersSent) no(502, 'fetch'); else r.destroy(); } finally { clearTimeout(t); live--; }
+}
 const server = http.createServer(async (q, r) => {
   const out = (c, o) => { r.writeHead(c, { 'content-type': 'application/json', 'access-control-allow-origin': ORIGINS.includes(q.headers.origin) ? q.headers.origin : SITE, vary: 'origin', 'access-control-allow-headers': 'content-type', 'cache-control': 'no-store' }); r.end(JSON.stringify(o)); };
   const p = q.url.split('?')[0];
@@ -75,6 +101,7 @@ const server = http.createServer(async (q, r) => {
     if (q.method === 'OPTIONS') return out(200, {});
     if (p === '/healthz') return out(200, { ok: true });
     if (p === '/tick') return out(200, await tick());
+    if (p === '/pdf' && q.method === 'GET') return await paper(q, r);
     if (q.method !== 'POST') return out(404, {});
     let b, s; try { b = await body(q); s = clean(b); } catch { return out(400, { error: 'invalid' }); }
     const k = id(s.sub.endpoint);
