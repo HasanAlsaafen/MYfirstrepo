@@ -1,6 +1,6 @@
 // Keeps the page itself on the phone, so it opens at once even while the server is waking up.
 // Change this name with every release, so phones pick the new page up.
-const CACHE = 'shell-v10';
+const CACHE = 'shell-v11';
 const SHELL = [
   '/', '/manifest.webmanifest', '/tape-192.png',
   '/fonts/lalezar-arabic-400-normal.woff2', '/fonts/lalezar-latin-400-normal.woff2',

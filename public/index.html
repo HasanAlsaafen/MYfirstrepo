@@ -96,7 +96,7 @@
   .tape.busy .reel, .tape.rolling .reel { animation:turn 2.6s linear infinite; }
   @keyframes turn { to { transform:rotate(-360deg); } }
   @media (prefers-reduced-motion:reduce) {
-    .tape.busy .reel, .tape.rolling .reel, .tape.busy .stripes div, .pulled.refreshing .reel { animation:none; }
+    .tape.busy .reel, .tape.rolling .reel, .tape.busy .stripes div, .pulled.refreshing .reel, .waiting * { animation:none !important; }
     * { transition:none !important; }
   }
 
@@ -130,6 +130,27 @@
   #ask { margin:0; font-weight:600; }
   .pair.one > * { grid-column:1 / -1; }
   main.focused #start, main.focused .home { display:none; }
+  /* The box takes a link or words to look for on YouTube. */
+  #url.words { direction:rtl; }
+  main.finding .window, main.finding .home, main.finding:not(.retyped) #start { display:none; }
+  main.finding .written { min-height:64px; }
+  main.finding form { position:sticky; top:0; z-index:1; margin:-8px 0; padding:calc(8px + env(safe-area-inset-top)) 0 8px; background:var(--page); }
+  #results { display:grid; gap:14px; }
+  .found { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0, 1fr); gap:6px; }
+  .found .hit { width:100%; min-height:0; padding:6px 0; display:grid; grid-template-columns:136px minmax(0, 1fr); gap:12px; align-items:start; justify-content:stretch; background:none; color:inherit; font-weight:400; text-align:start; border-radius:8px; }
+  .still-frame { position:relative; display:block; aspect-ratio:16/9; border-radius:6px; background:var(--track); overflow:hidden; }
+  .still-frame img { display:block; width:100%; height:100%; object-fit:cover; }
+  .still-frame i { position:absolute; left:5px; bottom:5px; padding:0 6px; border-radius:4px; background:#0d0e22d9; color:#fff; font:600 .78rem/1.6 Readex, sans-serif; font-variant-numeric:tabular-nums; direction:ltr; }
+  .hit b { font-weight:600; font-size:.97rem; line-height:1.5; text-align:right; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .hit small { display:block; color:var(--muted); font-size:.85rem; line-height:1.55; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .take { display:grid; gap:4px; padding:4px 0 10px; }
+  .take a { min-height:44px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-underline-offset:4px; }
+  .waiting .still-frame, .waiting b, .waiting small { animation:breathe 1.2s ease-in-out infinite alternate; }
+  .waiting b, .waiting small { background:var(--track); border-radius:4px; height:1em; margin-top:6px; }
+  .waiting small { width:55%; }
+  @keyframes breathe { to { opacity:.45; } }
+  #openYT { min-height:44px; display:flex; align-items:center; justify-content:center; text-underline-offset:4px; }
+
   .home { border-bottom:1.5px solid var(--edge); }
   .home + .home { border-top:0; margin-top:-16px; }
   .home[open] { padding-bottom:16px; }
@@ -246,18 +267,25 @@
   <form id="form" novalidate>
     <div id="start">
       <p id="ask"></p>
-      <div class="pair">
+      <div id="kinds" class="pair">
         <button id="goVideo" class="big" type="button">فيديو</button>
         <button id="goAudio" class="big plain" type="button">صوت فقط</button>
       </div>
+      <button id="goSearch" class="big wide" type="submit" hidden>بحث في YouTube</button>
     </div>
     <div class="field">
-      <input id="url" type="text" inputmode="url" enterkeyhint="go" placeholder="أو ضع الرابط هنا" aria-label="رابط الفيديو" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button id="clear" type="button" aria-label="مسح الرابط" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+      <input id="url" type="text" enterkeyhint="search" placeholder="ضع الرابط، أو ابحث في YouTube" aria-label="رابط الفيديو، أو كلمات للبحث في YouTube" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="clear" type="button" aria-label="مسح" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
     </div>
   </form>
 
   <p id="error" class="say" role="alert" hidden></p>
+  <section id="results" aria-label="نتائج البحث في YouTube" hidden>
+    <ul class="found" id="found"></ul>
+    <p id="nothing" hidden></p>
+    <button id="more" class="wide plain" type="button" hidden>المزيد من النتائج</button>
+    <a id="openYT" target="_blank" rel="noopener">فتح البحث في YouTube</a>
+  </section>
   <section id="phone" hidden>
     <fieldset id="scope" hidden>
       <legend>ماذا تريد؟</legend>
@@ -273,6 +301,7 @@
     </div>
     <button id="androidRun" class="wide" type="button" hidden>إرسال إلى YTDLnis</button>
     <p id="iosWhere" class="hint" hidden>يتم التحميل داخل a-Shell mini. تجد الملف في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.</p>
+    <button id="toResults" class="plain wide" type="button" hidden>رجوع إلى النتائج</button>
     <details id="setup">
       <summary>تجهيز الهاتف أول مرة</summary>
       <ol id="iosSteps" hidden>
@@ -363,6 +392,7 @@ const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/i.test(naviga
 // On a hosting server YouTube always refuses, so the phone does the work. A copy running at home is plain http.
 const HOSTED = location.protocol === 'https:';
 let video = null, jobId = null, search = 0;
+let finding = null; // the YouTube search on screen, or the one to come back to: { words, page, items, more, open, top }
 
 class NetworkError extends Error {}
 async function api(path, options) {
@@ -446,7 +476,7 @@ function when(at) {
 }
 function drawHistory() {
   const list = listed();
-  $('history').hidden = !list.length || $('main').classList.contains('focused');
+  $('history').hidden = !list.length || /focused|finding/.test($('main').className);
   $('shelf').replaceChildren(...list.map((item) => {
     const row = document.createElement('li'), spine = document.createElement('button'), drop = document.createElement('button');
     const text = document.createElement('span'), title = document.createElement('b'), small = document.createElement('small');
@@ -487,14 +517,21 @@ $('wipe').addEventListener('click', () => {
 /* ---------- screens ---------- */
 function showError(message) { $('error').textContent = message || ''; $('error').hidden = !message; }
 function setUrl(value) { $('url').value = value; showGo(); }
+const tidy = (text) => text.replace(/\s+/g, ' ').trim();
 // Both buttons paste when the box is empty, and use the box when it is not.
 const CAN_PASTE = Boolean(navigator.clipboard?.readText);
 function showGo() {
+  const words = Boolean(tidy($('url').value)) && !findLink($('url').value);
+  $('url').classList.toggle('words', words);
+  $('kinds').hidden = words;
+  $('goSearch').hidden = !words;
+  $('main').classList.toggle('retyped', Boolean(finding) && tidy($('url').value) !== finding.words);
   $('clear').hidden = !$('url').value;
-  $('ask').textContent = $('url').value ? 'كيف تريد تحميله؟' : CAN_PASTE ? 'انسخ رابط الفيديو، ثم اختر:' : 'ضع رابط الفيديو في الخانة، ثم اختر:';
+  $('ask').textContent = words ? 'ابحث عن فيديو بهذه الكلمات:' : $('url').value ? 'كيف تريد تحميله؟' : CAN_PASTE ? 'انسخ رابط الفيديو، ثم اختر:' : 'ضع رابط الفيديو في الخانة، ثم اختر:';
 }
 // A link that arrives by itself waits here: nothing starts before video or sound is chosen.
 function ask(url) {
+  finding = null;
   reset();
   setUrl(url);
   scrollTo(0, 0);
@@ -542,22 +579,26 @@ function forgetJob() {
 }
 function clearScreen() {
   showError();
-  $('tip').hidden = $('card').hidden = $('phone').hidden = $('launched').hidden = true;
+  $('tip').hidden = $('card').hidden = $('phone').hidden = $('launched').hidden = $('results').hidden = true;
+  $('main').classList.remove('finding');
   $('form').hidden = false;
   video = null;
   writeLabel(null);
   tape('idle');
 }
 function reset() {
+  const back = finding && $('results').hidden; // from a chosen result: back to the results
   search += 1;
   forgetJob();
   clearScreen();
+  if (back) return showFound();
+  finding = null;
   setUrl('');
   focused(false);
 }
 
 // Sites that refuse hosting servers: hand the link to an app on the phone.
-function offerPhone(url, kind) {
+function offerPhone(url, kind, known) {
   const yt = youtube(url), site = siteOf(url);
   // Watch later and Liked videos can never be shared, and a Mix (RD) has no end.
   const locked = /^(WL|LL|LM)$/.test(yt?.list || ''), mix = /^RD/.test(yt?.list || '');
@@ -576,7 +617,8 @@ function offerPhone(url, kind) {
     const list = listed();
     if (list.some((item) => item.url === info.url)) { store.set(HISTORY, list.map((item) => (item.url === info.url ? { ...item, title, thumbnail: info.thumbnail } : item))); drawHistory(); }
   });
-  if (choices.one && yt?.id) learn(choices.one, yt.id, `https://www.youtube.com/watch?v=${yt.id}`).catch(() => {});
+  if (known) Object.assign(choices.one, known);
+  else if (choices.one && yt?.id) learn(choices.one, yt.id, `https://www.youtube.com/watch?v=${yt.id}`).catch(() => {});
   if (choices.all) learn(choices.all, `list/${yt.list}`, choices.all.url).catch((err) => {
     if (!err.errors?.some((e) => e.hidden)) return;
     choices.all.unreadable = true;
@@ -600,6 +642,7 @@ function offerPhone(url, kind) {
   $('iosVideo').hidden = kind !== 'video';
   $('iosAudio').hidden = kind !== 'audio';
   $('androidRun').hidden = $('androidSteps').hidden = !ANDROID;
+  $('toResults').hidden = !finding;
   $('setup').open = !store.get(SETUP);
   $('phone').hidden = false;
   focused(true);
@@ -631,7 +674,8 @@ $('androidRun').addEventListener('click', async () => {
 
 const NO_LINK = 'لا يوجد رابط منسوخ. انسخ رابط الفيديو، ثم اضغط الزر.';
 // The whole job in one step: find the link, start, follow it, and get ready to save.
-async function download(text, kind) {
+async function download(text, kind, known) {
+  if (!known) finding = null;
   const url = findLink(text);
   if (!url) { focused(false); return showError(NO_LINK); }
   const mine = ++search;
@@ -640,7 +684,7 @@ async function download(text, kind) {
   setUrl(url);
   $('url').blur();
   scrollTo(0, 0);
-  if (HOSTED && (IOS || ANDROID) && youtube(url)) { offerPhone(url, kind); return launchPhone(kind); }
+  if (HOSTED && (IOS || ANDROID) && youtube(url)) { offerPhone(url, kind, known); return launchPhone(kind); }
   video = { url, kind };
   $('card').hidden = false;
   focused(true);
@@ -774,9 +818,98 @@ async function poll(id, automatic) {
   setTimeout(poll, 1000, id, automatic);
 }
 
+/* ---------- search on YouTube ---------- */
+const views = (n) => `${new Intl.NumberFormat('ar-u-nu-latn', { notation:'compact', maximumFractionDigits:1 }).format(n)} مشاهدة`;
+async function find(words) {
+  finding = { words, page: 0, items: [], more: false, top: 0 };
+  search += 1;
+  forgetJob();
+  clearScreen();
+  setUrl(words);
+  showFound();
+  scrollTo(0, 0);
+  $('found').innerHTML = '<li class="waiting" aria-hidden="true"><span class="hit"><span class="still-frame"></span><span><b></b><small></small></span></span></li>'.repeat(6);
+  await nextPage();
+}
+async function nextPage() {
+  const mine = finding;
+  $('more').disabled = true;
+  showError();
+  tape('busy');
+  try {
+    const { items, more } = await post('/api/search', { words: mine.words, page: mine.page + 1 });
+    if (mine !== finding) return;
+    const seen = new Set(mine.items.map(({ id }) => id));
+    const fresh = items.filter(({ id }) => !seen.has(id));
+    Object.assign(mine, { page: mine.page + 1, more: more && mine.page < 4, items: [...mine.items, ...fresh] });
+    if (!$('results').hidden) drawFound(mine.page > 1 ? fresh[0]?.id : null);
+  } catch (err) {
+    if (mine !== finding) return;
+    if (!mine.page) $('found').replaceChildren();
+    if (!$('results').hidden) showError(err.message);
+  } finally {
+    if (mine === finding) { $('more').disabled = false; if (!$('results').hidden) tape('idle'); }
+  }
+}
+// The results as they were, also after coming back from a download.
+function showFound() {
+  $('main').classList.add('finding');
+  setUrl(finding.words);
+  focused(false);
+  $('results').hidden = false;
+  $('openYT').href = `https://www.youtube.com/results?search_query=${encodeURIComponent(finding.words)}`;
+  $('nothing').hidden = $('more').hidden = true;
+  if (!finding.page) return;
+  drawFound();
+  scrollTo(0, finding.top);
+}
+function drawFound(focusOn) {
+  $('found').replaceChildren(...finding.items.map(foundRow));
+  $('nothing').hidden = finding.items.length > 0;
+  $('nothing').textContent = `لا نتائج عن "${finding.words}". جرّب كلمات أخرى.`;
+  $('more').hidden = !finding.more;
+  if (focusOn) $('found').querySelector(`[data-id="${focusOn}"]`)?.focus({ preventScroll:true });
+}
+function foundRow(item) {
+  const row = document.createElement('li'), hit = document.createElement('button'), take = document.createElement('div');
+  const url = `https://www.youtube.com/watch?v=${item.id}`, thumbnail = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`;
+  hit.type = 'button';
+  hit.className = 'hit';
+  hit.dataset.id = item.id;
+  hit.innerHTML = '<span class="still-frame"><img alt="" loading="lazy" referrerpolicy="no-referrer"></span><span><b dir="auto"></b><small dir="auto"></small><small></small></span>';
+  hit.querySelector('img').src = thumbnail;
+  hit.querySelector('b').textContent = item.title;
+  const [channel, count] = hit.querySelectorAll('small');
+  channel.textContent = item.channel;
+  count.textContent = item.views == null ? '' : views(item.views);
+  if (item.duration) { const time = document.createElement('i'); time.textContent = clock(item.duration); hit.firstChild.append(time); }
+  take.className = 'take';
+  take.innerHTML = '<div class="pair"><button type="button">فيديو</button><button type="button" class="plain">صوت فقط</button></div><a target="_blank" rel="noopener">مشاهدته في YouTube</a>';
+  const open = (on) => { take.hidden = !on; hit.setAttribute('aria-expanded', on); };
+  open(finding.open === item.id);
+  hit.onclick = () => {
+    const on = take.hidden;
+    $('found').querySelectorAll('.take').forEach((other) => { other.hidden = true; });
+    $('found').querySelectorAll('.hit').forEach((other) => other.setAttribute('aria-expanded', false));
+    finding.open = on ? item.id : null;
+    open(on);
+    if (on) take.scrollIntoView({ block:'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  };
+  take.querySelector('a').href = url;
+  take.querySelectorAll('button').forEach((button, i) => {
+    button.onclick = () => {
+      finding.top = scrollY;
+      download(url, i ? 'audio' : 'video', { title: item.title, source: item.channel || 'YouTube', thumbnail, duration: item.duration });
+    };
+  });
+  row.append(hit, take);
+  return row;
+}
+$('more').addEventListener('click', nextPage);
+
 async function pasted() {
   try { return await navigator.clipboard.readText(); }
-  catch { reset(); $('url').focus(); showError('اضغط مطولًا داخل الخانة، ثم اختر Paste.'); return null; }
+  catch { finding = null; reset(); $('url').focus(); showError('اضغط مطولًا داخل الخانة، ثم اختر Paste.'); return null; }
 }
 async function start(kind) {
   if ($('url').value) return download($('url').value, kind);
@@ -786,17 +919,24 @@ async function start(kind) {
 }
 $('goVideo').addEventListener('click', () => start('video'));
 $('goAudio').addEventListener('click', () => start('audio'));
-$('form').addEventListener('submit', (e) => { e.preventDefault(); $('url').blur(); });
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('url').blur();
+  const words = tidy($('url').value);
+  if (words && !findLink(words)) find(words);
+});
 $('url').addEventListener('input', showGo);
 $('url').addEventListener('paste', () => setTimeout(() => { const link = findLink($('url').value); if (link) { setUrl(link); $('url').blur(); showError(); } }));
 $('clear').addEventListener('click', reset);
 $('cancel').addEventListener('click', reset);
+$('toResults').addEventListener('click', reset);
 $('home').addEventListener('click', reset);
 $('again').addEventListener('click', async () => {
   const text = CAN_PASTE ? await pasted() : '';
   if (text === null) return;
   const link = findLink(text);
   if (link) return ask(link);
+  finding = null;
   reset();
   if (CAN_PASTE) showError(NO_LINK);
 });
@@ -914,7 +1054,8 @@ else if (saved?.id && saved.video) {
     focused(true);
     if (job.status === 'done') finished(saved.id, job); else track(saved.id);
   }).catch((err) => { if (!(err instanceof NetworkError)) store.set(CURRENT, null); });
-} else if (typed) setUrl(typed); // what was in the box before pulling to refresh
+} else if (typed && !findLink(typed)) find(typed);
+else if (typed) setUrl(typed); // what was in the box before pulling to refresh
 if (!matchMedia('(display-mode: standalone)').matches && !navigator.standalone && !shared && !saved) {
   if (ANDROID) $('tip').textContent = 'من قائمة Chrome اختر "إضافة إلى الشاشة الرئيسية"، ثم شارك أي فيديو مباشرة إلى هذا التطبيق.';
   if (IOS) $('tip').textContent = 'من زر المشاركة في Safari اختر "إضافة إلى الشاشة الرئيسية" ليفتح كتطبيق.';

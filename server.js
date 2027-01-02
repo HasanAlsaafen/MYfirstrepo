@@ -191,6 +191,61 @@ app.get('/api/title/list/:id', (req, res) => {
   return sendTitle(res, `https://www.youtube.com/playlist?list=${req.params.id}`);
 });
 
+/* ---------- YouTube search: search.py answers, one line for each question ---------- */
+const PYTHON = process.env.PYTHON_PATH || (process.platform === 'win32' ? 'python' : 'python3');
+const SEARCH_TIMEOUT = 20_000, SEARCH_KEEP = 10 * 60 * 1000;
+const asked = new Map(); // questions still waiting: id -> { resolve, reject }
+const answers = new Map(); // recent answers: "page|words" -> { at, answer }
+let seeker = null, questions = 0;
+function startSeeker() {
+  const child = spawn(PYTHON, ['-u', path.join(import.meta.dirname, 'search.py')], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+  seeker = child;
+  let rest = '';
+  child.stdout.setEncoding('utf8').on('data', (chunk) => {
+    const lines = (rest + chunk).split('\n');
+    rest = lines.pop();
+    for (const line of lines) {
+      if (!line.startsWith('{')) continue;
+      const { id, error, ...answer } = JSON.parse(line);
+      if (error) asked.get(id)?.reject(new Error(error)); else asked.get(id)?.resolve(answer);
+    }
+  });
+  child.stdin.on('error', () => {});
+  const gone = () => {
+    if (seeker !== child) return;
+    seeker = null;
+    for (const { reject } of [...asked.values()]) reject(new Error('search.py stopped'));
+  };
+  child.on('error', gone).on('exit', gone);
+  return child;
+}
+function searchYouTube(words, page) {
+  const key = `${page}|${words.toLowerCase()}`, known = answers.get(key);
+  if (known && Date.now() - known.at < SEARCH_KEEP) return Promise.resolve(known.answer);
+  const id = ++questions;
+  return new Promise((resolve, reject) => {
+    asked.set(id, { resolve, reject });
+    setTimeout(() => { if (asked.has(id)) { reject(new Error('timed out')); seeker?.kill(); } }, SEARCH_TIMEOUT).unref();
+    (seeker ?? startSeeker()).stdin.write(`${JSON.stringify({ id, words, page })}\n`);
+  }).then((answer) => {
+    answers.set(key, { at: Date.now(), answer });
+    if (answers.size > 100) answers.delete(answers.keys().next().value);
+    return answer;
+  }).finally(() => asked.delete(id));
+}
+app.post('/api/search', async (req, res) => {
+  const words = String(req.body?.words ?? '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  const page = Number(req.body?.page) || 1;
+  if (!words || !Number.isInteger(page) || page < 1 || page > 5) return res.status(400).json({ error: 'اكتب كلمات البحث أولًا.' });
+  if (asked.size >= MAX_LOOKUPS) return res.status(429).json({ error: 'الموقع مشغول الآن. حاول بعد قليل.' });
+  try {
+    res.json(await searchYouTube(words, page));
+  } catch (err) {
+    console.error(`Search failed: ${err.message.replaceAll(words, '(words)')}`); // what was searched for stays out of the log
+    res.status(502).json({ error: BLOCKED.test(err.message) ? 'YouTube يرفض البحث من الخادم الآن.' : 'تعذر البحث الآن. أعد المحاولة بعد قليل.' });
+  }
+});
+
 let lookups = 0;
 // Used only by pages saved on a phone before December 30, 2026.
 app.post('/api/info', (req, res) => {
@@ -373,6 +428,7 @@ app.get('/api/jobs/:id/file', (req, res) => {
 app.listen(PORT, HOST, (error) => {
   if (error) throw error;
   console.log(`Open: http://localhost:${PORT}`);
+  if (PUBLIC) startSeeker(); // so that the first search is quick too
   if (LAN) {
     for (const addr of Object.values(os.networkInterfaces()).flat()) {
       if (addr.family === 'IPv4' && !addr.internal) console.log(`Phone: http://${addr.address}:${PORT}`);
@@ -416,6 +472,7 @@ if (PUBLIC && SELF) {
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     for (const job of jobs.values()) stop(job.child);
+    seeker?.kill();
     fs.rmSync(ROOT, { recursive: true, force: true });
     process.exit(0);
   });
