@@ -369,7 +369,7 @@ const V = {
     ${l.length && !sciB ? `<div class="row" style="margin-top:12px">${l.length > 20 && !F.smo ? '<button class="sec" data-a="smo">اعرض المزيد</button>' : ''}<button class="sec" data-a="feed">حدّث القائمة</button></div>` : ''}</section>`}</div>`;
   },
   sci() {
-    const p = R.p; if (!p) return V.papers(); const b = mine(p), ok = p.ax || p.pdf?.length, u = sciLink(p);
+    const p = R.p; if (!p) return V.papers(); const b = mine(p), ok = p.ax || p.pm || p.pdf?.length, u = sciLink(p);
     return `<div class="wrap"><button class="sec" style="justify-self:start" data-a="sciback">رجوع</button>
     <div><h1 dir="auto" class="scit">${esc(p.t)}</h1><p class="mut" dir="auto">${esc((p.au || []).join(', '))}${p.n > (p.au || []).length ? ' et al.' : ''}</p><p class="mut">${[p.ven, p.d, p.c ? `استشهادات: ${p.c}` : ''].filter(Boolean).map(x => `<bdi>${esc(x)}</bdi>`).join('، ')}</p></div>
     ${ok || b ? '' : '<p class="mut">لا أعرف نسخة مجانية من هذه الورقة. إن كان لديك ملفها فأضفه لتقرأه هنا.</p>'}
@@ -539,7 +539,7 @@ const V = {
       lang: ['اللغات والمراجعة', () => `${ui.rn || 20} كلمة في الجلسة`, () => `<section><h2>المراجعة</h2>${sl('rn', 'كلمات الجلسة الواحدة', [[10, '10'], [20, '20'], [30, '30'], [50, '50']], ui.rn || 20)}${canSay ? sw('o-hear', 'أسئلة الاستماع', 'لا يبدأ الصوت إلا حين تضغط زر الاستماع.', ui.hear !== false) + sw('o-asay', 'نطق الكلمة بعد الإجابة', '', !!ui.asay) : ''}</section><section><h2>النطق والترجمة</h2>${sl('accent', 'لهجة النطق', [['en-GB', 'بريطانية'], ['en-US', 'أمريكية']], ui.accent || 'en-GB')}${sl('rate', 'سرعة النطق', [[.75, 'بطيئة'], [.9, 'متوسطة'], [1.05, 'سريعة']], ui.rate || .9)}${sw('o-dict', 'التعريف الإنجليزي من الإنترنت', 'تُرسل الكلمة التي تلمسها إلى قاموس على الإنترنت. الترجمة العربية تتم على هاتفك ما لم تفعّل Gemma.', ui.dict !== false)}<div class="opt"><span><b>المترجم</b><small>يترجم الكلمات والجمل حسب السياق على هاتفك، دون إنترنت.</small></span>${mtOn() ? '<span class="mut" style="flex:none">جاهز</span>' : canMt ? '<button class="pri" data-a="getmt" style="flex:none">نزّل (30 ميغابايت)</button>' : '<span class="mut" style="flex:none">غير مدعوم</span>'}</div></section>`],
       ai: ['المساعد الذكي', () => gemOn() ? 'مفعّل' : 'غير مفعّل', () => `<section><div class="opt"><span><b>عبر الإنترنت</b><small>${gemOn() ? 'مفعّل. تُرسل الجمل التي تلمسها وأسئلتك إلى Google، وتبقى ترجمة الهاتف عند انقطاع الإنترنت.' : 'ترجمة تفهم السياق، وشات سريع، وتصحيح جملك. تحتاج إلى مفتاح مجاني من Google.'}</small></span><button class="${gemOn() ? 'sec' : 'pri'}" data-a="dlg" data-v="gem" style="flex:none">${gemOn() ? 'إدارة' : 'تفعيل'}</button></div></section>`],
       data: ['بياناتي', () => 'نسخة احتياطية واستعادة', () => `<section><p class="mut" style="margin:6px 0 12px">كل شيء محفوظ على هذا الجهاز فقط. تشمل النسخة الاحتياطية التقدّم والكلمات والاقتباسات، ولا تشمل ملفات الكتب.</p><div class="row"><button class="sec" data-a="backup">نسخة احتياطية</button><button class="sec" data-a="restore">استعادة</button><button class="dan" data-a="dlg" data-v="wipe">مسح كل البيانات</button></div></section>`],
-      about: ['عن التطبيق', () => 'إعادة التحميل، المصادر والرخص', () => `<section><button class="sec" data-a="relo">أعد تحميل التطبيق</button><p class="mut" style="margin-top:10px">أو اسحب أي صفحة إلى الأسفل من أعلاها. يجلب هذا آخر نسخة منشورة، ولا يمس كتبك وتقدمك.</p></section><section><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، وبيانات الأوراق العلمية من OpenAlex، ونصوصها المفتوحة من arXiv (شكراً لـ arXiv على إتاحة بياناته)، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section>`]
+      about: ['عن التطبيق', () => 'إعادة التحميل، المصادر والرخص', () => `<section><button class="sec" data-a="relo">أعد تحميل التطبيق</button><p class="mut" style="margin-top:10px">أو اسحب أي صفحة إلى الأسفل من أعلاها. يجلب هذا آخر نسخة منشورة، ولا يمس كتبك وتقدمك.</p></section><section><p class="mut" style="margin-top:6px">نص القرآن برواية حفص من مشروع quran-json (رخصة CC BY 4.0)، وترقيم الصفحات وفق مصحف المدينة. وأحكام التجويد برواية حفص من طريق الشاطبية، ومصادرها مذكورة في نافذة كل كلمة. التعريفات الإنجليزية من Wiktionary عبر dictionaryapi.dev، وبيانات الأوراق العلمية من OpenAlex وEurope PMC، ونصوصها المفتوحة من arXiv وPubMed Central (شكراً لـ arXiv على إتاحة بياناته)، والقاموس العربي من FreeDict وArabeyes (رخصة GPL)، والمترجم نموذج Firefox Translations من Mozilla (رخصة MPL 2.0) بمحرك Bergamot.</p></section>`]
     }, c = P[R.id];
     return `<div class="wrap"><div class="row"><button class="sec" ${c && !R.from ? 'data-a="set"' : `data-a="go" data-v="${R.from || 'today'}"`}>رجوع</button><h1 class="sp" style="font-size:28px">${c ? c[0] : 'الإعدادات'}</h1></div>${c ? c[2]() + (R.from ? '<button class="sec" style="justify-self:start" data-a="set">كل الإعدادات</button>' : '') : `<section>${Object.entries(P).map(([k, x]) => `<button class="li" data-a="set" data-id="${k}" data-in="1"><div><b>${x[0]}</b><span class="mut">${x[1]()}</span></div><span class="chev" aria-hidden="true"></span></button>`).join('')}</section>`}</div>`;
   }
@@ -1066,10 +1066,10 @@ async function openBook(id) {
   openRd({ t: b.kind, id, en: b.lang === 'en', vw: twoWay(b) ? b.kind === 'text' ? b.vw === 'pdf' ? 'pdf' : 'text' : b.vw === 'text' ? 'text' : 'pdf' : '' }, b.title, `<p style="padding:30px;text-align:center">${b.sci ? 'جارٍ فتح الورقة…' : 'جارٍ فتح الكتاب…'}</p>`);
   const me = X;
   try {
-    if (me.vw === 'pdf' && b.kind === 'text') return await openPeek(b, me); let f; try { f = await bytes(b); } catch (e) { if (!b.sci) throw e; if (b.kind === 'text') { const d = await axText(b.sci.ax); if (!d) throw e; f = new Blob([JSON.stringify({ ch: d.ch, im: d.im })], { type: 'application/json' }); sciPics(b.id, d.im); } else { f = await pdfOf(b.sci); if (!f) throw e; } keep(b.id, f); }
+    if (me.vw === 'pdf' && b.kind === 'text') return await openPeek(b, me); let f; try { f = await bytes(b); } catch (e) { if (!b.sci) throw e; if (b.kind === 'text') { const d = b.sci.ax && await axText(b.sci.ax) || b.sci.pm && await pmText(b.sci.pm); if (!d) throw e; f = new Blob([JSON.stringify({ ch: d.ch, im: d.im })], { type: 'application/json' }); sciPics(b.id, d.im); } else { f = await pdfOf(b.sci); if (!f) throw e; } keep(b.id, f); }
     if (me.vw === 'text' && b.kind === 'pdf') { me.t = 'text'; if (await openFlow(b, me, f)) return; me.t = 'pdf'; me.vw = 'pdf'; if (X === me) { save('books', b.id, { ...b, vw: 'pdf' }); rd.querySelector('.vwb')?.remove(); toast('لا يمكن استخراج نص واضح من هذا الملف، فيُعرض كما هو'); } }
     if (b.kind === 'pdf') { const doc = await pdfDoc(f); if (X !== me) return doc.destroy(); X.doc = doc; X.p = clamp(b.page || 1, 1, doc.numPages); X.z = 1; drawPdf(); }
-    else { const j = JSON.parse(await f.text()); if (X !== me) return; X.ch = j.ch; X.im = j.im; X.cw = j.ch.map(c => c.z ? 0 : wc(c)); X.c = clamp(b.pos?.c || 0, 0, j.ch.length - 1); drawText(b.pos?.r || 0); }
+    else { const j = JSON.parse(await f.text()); if (X !== me) return; X.ch = j.ch; X.im = j.im; X.cw = j.ch.map(c => c.z ? 0 : wc(c)); if (j.im?.length && b.sci) setTimeout(() => sciPics(b.id, j.im), 3000); X.c = clamp(b.pos?.c || 0, 0, j.ch.length - 1); drawText(b.pos?.r || 0); }
   } catch (e) {
     if (X === me) $('#pg').innerHTML = `<p style="padding:30px;text-align:center">${e.message === 'missing' ? 'ملف هذا الكتاب غير موجود على هذا الجهاز. احذفه وأضفه من جديد لتقرأه هنا.' : 'تعذّر فتح الملف. تحقّق من الاتصال ثم أعد المحاولة.'}</p>`;
   }
@@ -1146,21 +1146,33 @@ addEventListener('visibilitychange', () => { if (document.hidden) { keepPos(); p
 addEventListener('pagehide', () => { keepPos(); punch(); });
 
 /* ---------- scientific papers ---------- */
-// Found through OpenAlex; arXiv lets the phone read the full text and the PDF directly. Other open sites go through the owner's small server.
+// Computing papers are found through OpenAlex and read from arXiv; psychology and medicine are found through Europe PMC and read from PubMed Central. Other open sites go through the owner's small server.
 const OAW = 'https://api.openalex.org/works', OASEL = 'id,doi,ids,display_name,publication_date,cited_by_count,authorships,primary_location,locations,abstract_inverted_index,language';
 const TP0 = [
   { n: 'موثوقية السحابة', cs: 1, q: '("cloud systems" OR "cloud services" OR "cloud infrastructure") AND (reliability OR incidents OR failures)' },
   { n: 'أعطال الذاكرة والتخزين', cs: 1, q: '(DRAM OR SSD OR "storage systems" OR "erasure coding") AND (failures OR errors)' },
   { n: 'الأنظمة الموزعة', cs: 1, q: '"distributed systems" AND (consensus OR "fault tolerance" OR consistency)' },
-  { n: 'وكلاء الذكاء وRAG', cs: 1, q: '"retrieval-augmented generation" AND (agents OR evaluation)' }];
-const sst = () => ({ tp: TP0, hide: [], ...(D.state.get('sci') || {}) }), bks = () => all('books').filter(b => !b.sci), paps = () => all('books').filter(b => b.sci);
+  { n: 'وكلاء الذكاء وRAG', cs: 1, q: '"retrieval-augmented generation" AND (agents OR evaluation)' },
+  { n: 'الوسواس القهري (OCD)', src: 'pmc', q: 'TITLE:"obsessive-compulsive" OR TITLE:"obsessive compulsive"' },
+  { n: 'علم النفس', src: 'pmc', q: 'JOURNAL:"Nature human behaviour" OR JOURNAL:"Nature reviews psychology" OR JOURNAL:"Psychological science" | JOURNAL:"Communications psychology" | JOURNAL:"Psychological medicine" OR JOURNAL:"World psychiatry"' }];
+// offered in the list of subjects, not followed until chosen; " | " asks for each part on its own and mixes the answers
+const TPX = [
+  { n: 'العلاج المعرفي السلوكي (CBT)', src: 'pmc', q: 'TITLE:"cognitive behavioral therapy" OR TITLE:"cognitive behavioural therapy" OR TITLE:"exposure and response prevention"' },
+  { n: 'القلق', src: 'pmc', q: 'TITLE:"anxiety disorder" OR TITLE:"anxiety disorders" OR TITLE:"generalized anxiety" OR TITLE:"social anxiety"' },
+  { n: 'العادات وتغيير السلوك', src: 'pmc', q: 'TITLE:"habit formation" OR TITLE:"habits" OR TITLE:"behavior change" OR TITLE:"behaviour change"' },
+  { n: 'الذاكرة والتعلّم', src: 'pmc', q: 'TITLE:"working memory" OR TITLE:"episodic memory" OR TITLE:"memory consolidation" OR TITLE:"retrieval practice"' },
+  { n: 'الانتباه والتركيز', src: 'pmc', q: 'TITLE:"sustained attention" OR TITLE:"selective attention" OR TITLE:"mind wandering" OR TITLE:"cognitive control"' }];
+const sst = () => { const o = D.state.get('sci') || {}; return { hide: [], ...o, v: 2, tp: !o.tp ? TP0 : o.v ? o.tp : [...o.tp, ...TP0.filter(t => t.src && !o.tp.some(x => x.q === t.q))] }; }, bks = () => all('books').filter(b => !b.sci), paps = () => all('books').filter(b => b.sci);
 const SP = new Map(), sciC = ls('raff-sci') || {}; Object.values(sciC).forEach(x => x.l?.forEach(p => SP.set(p.oa, p)));
 const axOf = s => String(s || '').match(/(?:arxiv\.org\/(?:abs|pdf|html)\/|arxiv[.:]\s*|^\s*)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[A-Z]{2})?\/\d{7})(?:v\d+)?/i)?.[1] || '';
-const mine = p => paps().find(b => ['oa', 'ax', 'doi'].some(k => p[k] && b.sci[k] === p[k]));
-async function oaGet(path, q, again) {
+const pmOf = s => { const m = String(s || '').match(/(?:\/pmc\/articles\/|pmc\.ncbi\.nlm\.nih\.gov\/articles\/|europepmc\.org\/articles?\/(?:pmc\/)?)(?:PMC)?(\d{4,9})|\bPMC(\d{4,9})\b/i); return m ? 'PMC' + (m[1] || m[2]) : ''; };
+const mine = p => paps().find(b => ['oa', 'ax', 'pm', 'doi'].some(k => p[k] && b.sci[k] === p[k]));
+const EPW = 'https://www.ebi.ac.uk/europepmc/webservices/rest/search', PMCB = 'https://pmc-oa-opendata.s3.amazonaws.com/';
+const epGet = (query, q) => oaGet('', { query, format: 'json', resultType: 'core', ...q }, true, EPW).then(r => r.resultList?.result || []);
+async function oaGet(path, q, again, base = OAW) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 20000);
   try {
-    const r = await fetch(`${OAW}${path}?${new URLSearchParams(q)}`, { signal: c.signal }); if (r.ok) return await r.json();
+    const r = await fetch(`${base}${path}?${new URLSearchParams(q)}`, { signal: c.signal }); if (r.ok) return await r.json();
     if (r.status === 429 && !again) { const b = await r.json().catch(() => ({})); if (b.retryAfter <= 3) { await new Promise(o => setTimeout(o, b.retryAfter * 1000 + 200)); return oaGet(path, q, true); } }
     throw Object.assign(Error('oa'), { st: r.status });
   } finally { clearTimeout(t); }
@@ -1171,15 +1183,27 @@ function sciOf(w) {
   const L = w.locations || [], src = l => l?.source?.display_name || '', a = []; for (const [k, v] of Object.entries(w.abstract_inverted_index || {})) for (const i of v) if (i < 2000) a[i] = k;
   const ax = axOf(w.ids?.arxiv) || axOf(w.doi) || L.map(l => axOf(l.landing_page_url)).find(Boolean) || '', jr = [w.primary_location, ...L].find(l => l?.source && l.source.type !== 'repository');
   const au = (w.authorships || []).map(x => x.author?.display_name).filter(Boolean);
-  const p = { oa: String(w.id).split('/').pop(), doi: String(w.doi || '').replace('https://doi.org/', ''), ax, t: noTags(w.display_name) || 'بلا عنوان', au: au.slice(0, 4), n: au.length, d: w.publication_date || '', ven: src(jr) || src(w.primary_location) || (ax ? 'arXiv' : ''), c: w.cited_by_count || 0, lg: w.language || 'en',
+  const p = { oa: String(w.id).split('/').pop(), doi: String(w.doi || '').replace('https://doi.org/', ''), ax, pm: pmOf(w.ids?.pmcid) || L.map(l => pmOf(l.landing_page_url)).find(Boolean) || '', t: noTags(w.display_name) || 'بلا عنوان', au: au.slice(0, 4), n: au.length, d: w.publication_date || '', ven: src(jr) || src(w.primary_location) || (ax ? 'arXiv' : ''), c: w.cited_by_count || 0, lg: w.language || 'en',
     pdf: [...new Set(L.filter(l => l.is_oa && /^https?:/.test(l.pdf_url || '') && !/\/\/arxiv\.org/.test(l.pdf_url)).map(l => l.pdf_url.replace(/^http:/, 'https:')))].slice(0, 4), abs: a.filter(Boolean).join(' ').replace(/^\s*abstract[:.]?\s+/i, '').slice(0, 3500) };
+  SP.set(p.oa, p); return p;
+}
+function epOf(r) { // a record from Europe PMC in the same shape
+  const au = (r.authorList?.author || []).map(a => a.collectiveName || [a.firstName, a.lastName].filter(Boolean).join(' ') || a.fullName).filter(Boolean), pm = r.pmcid || '';
+  const p = { oa: pm || `${r.source}${r.id}`, pm, doi: r.doi || '', ax: '', t: noTags(r.title).replace(/\.$/, '') || 'بلا عنوان', au: au.slice(0, 4), n: au.length, d: r.firstPublicationDate || r.pubYear || '', ven: noTags(r.journalInfo?.journal?.title || r.journalTitle).split(' : ')[0], c: r.citedByCount || 0, lg: 'en', pdf: [], abs: noTags(String(r.abstractText || '').replace(/<h4>/g, ' ').replace(/<\/h4>/g, ': ')).replace(/^\s*abstract[:.]?\s+/i, '').slice(0, 3500) };
   SP.set(p.oa, p); return p;
 }
 const sciMeta = p => [p.au[0] && `<bdi>${esc(p.au[0])}</bdi>${p.n > 2 ? ' وآخرون' : p.au[1] ? `، <bdi>${esc(p.au[1])}</bdi>` : ''}`, p.d.slice(0, 4), p.ven && `<bdi>${esc(p.ven)}</bdi>`, p.c ? `استشهادات: ${p.c}` : ''].filter(Boolean).join('، ');
 /* suggestions: refreshed once a day, kept for reading offline */
 let sciB = null, sciE = '';
 const feedK = (t, m) => `${m}|${t.q}`, sciM = () => ui.sm === 'top' ? 'top' : 'new';
+async function feedP(t, m) {
+  const ok = ` AND OPEN_ACCESS:y AND HAS_ABSTRACT:y AND LANG:eng AND FIRST_PDATE:[1950-01-01 TO ${dayKey()}]`, qs = t.q.split(' | '), mix = a => { const o = new Map(); for (let i = 0; i < 30; i++) for (const l of a) if (l[i]?.pmcid) o.set(l[i].pmcid, l[i]); return [...o.values()].map(epOf); };
+  let l = mix(await Promise.all(qs.map(q => epGet(`(${q})${ok}`, { pageSize: Math.ceil(24 / qs.length), sort: m === 'top' ? 'CITED desc' : 'FIRST_PDATE_D desc' }))));
+  if (l.length < 6 && t.w) { const have = new Set(l.map(p => p.oa)); l = [...l, ...mix([await epGet(`(TITLE:"${t.w}" OR ABSTRACT:"${t.w}")${ok}`, { pageSize: 20 })]).filter(p => !have.has(p.oa))]; } // a rare phrase in titles is also looked up in summaries
+  l = l.slice(0, 20); if (m === 'top') l.sort((a, b) => b.c - a.c); sciC[feedK(t, m)] = { at: Date.now(), l: m === 'top' ? l : l.slice(0, 12) };
+}
 async function feedT(t, m) {
+  if (t.src === 'pmc') return feedP(t, m);
   const f = `locations.source.id:S4306400194,has_abstract:true,language:en,${t.cs ? 'primary_topic.field.id:17,' : ''}to_publication_date:${dayKey()},`, s = `title_and_abstract.search:${t.q}`; let l = [];
   for (const mo of m === 'top' ? [240] : [6, 18, 60]) { // a narrow subject looks further back
     const d = new Date(); d.setMonth(d.getMonth() - mo); l = (await oaGet('', { filter: `${f}from_publication_date:${dayKey(d)},${s}`, per_page: 25, select: OASEL, ...(m === 'top' && { sort: 'cited_by_count:desc' }) })).results.map(sciOf).filter(p => p.ax); if (l.length >= 8) break;
@@ -1199,9 +1223,11 @@ function sciDay() { // the paper shown on the first page stays the same all day
   const s = sst(); if (s.home === 0) return null; const c = ls('raff-scid'), l = sugg(); if (c?.d === dayKey()) { const p = SP.get(c.oa); return p && !mine(p) && !s.hide.includes(p.oa) ? p : null; }
   const was = c?.was || [], p = l.find(x => !was.includes(x.oa)); if (p) ls('raff-scid', { d: dayKey(), oa: p.oa, was: [...was, p.oa].slice(-60) }); return p || null;
 }
-const sciRow = p => `<button class="li" data-a="sci" data-id="${esc(p.oa)}"><div><b dir="auto" style="text-align:right">${esc(p.t)}</b><span class="mut">${sciMeta(p)}</span>${F.sq ? `<small class="ctl">${mine(p) ? 'في أوراقك' : p.ax ? 'تُقرأ هنا مباشرة' : p.pdf.length ? 'لها نسخة مجانية' : 'لا نسخة مجانية معروفة'}</small>` : ''}</div></button>`;
+const sciRow = p => `<button class="li" data-a="sci" data-id="${esc(p.oa)}"><div><b dir="auto" style="text-align:right">${esc(p.t)}</b><span class="mut">${sciMeta(p)}</span>${F.sq ? `<small class="ctl">${mine(p) ? 'في أوراقك' : p.ax || p.pm ? 'تُقرأ هنا مباشرة' : p.pdf.length ? 'لها نسخة مجانية' : 'لا نسخة مجانية معروفة'}</small>` : ''}</div></button>`;
 async function sciFind(s) { // a link, an arXiv number, a DOI or a title
-  s = s.trim(); const ax = axOf(s), doi = s.match(/10\.\d{4,9}\/[^\s"<>?#]+/)?.[0].replace(/[.,;)]+$/, '').replace(/\.pdf$|\/(?:full|pdf|abstract)$/i, '');
+  s = s.trim(); const pm = pmOf(s), md = s.match(/(?:pubmed\.ncbi\.nlm\.nih\.gov|europepmc\.org\/article\/med)\/(\d+)/i)?.[1];
+  if (pm || md) { const r = (await epGet(pm ? `PMCID:${pm}` : `EXT_ID:${md} AND SRC:MED`, { pageSize: 1 }))[0]; if (r && (r.pmcid || !r.doi)) return { p: epOf(r) }; if (r) return sciFind(r.doi); throw Object.assign(Error('pm'), { st: 404 }); }
+  const ax = axOf(s), doi = s.match(/10\.\d{4,9}\/[^\s"<>?#]+/)?.[0].replace(/[.,;)]+$/, '').replace(/\.pdf$|\/(?:full|pdf|abstract)$/i, '');
   if (ax) { try { return { p: sciOf(await oaGet(`/doi:10.48550/arxiv.${ax}`, { select: OASEL })) }; } catch (e) { if (e.st !== 404) throw e; } return { p: { oa: '', doi: '', ax, t: `arXiv ${ax}`, au: [], n: 0, d: '', ven: 'arXiv', c: 0, lg: 'en', pdf: [], abs: '' } }; }
   if (doi) return { p: sciOf(await oaGet(`/doi:${doi}`, { select: OASEL })) };
   if (/^https?:\/\//i.test(s)) return { p: { oa: '', doi: '', ax: '', t: decodeURIComponent(s.split(/[?#]/)[0].split('/').pop() || '').replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ') || 'ورقة', au: [], n: 0, d: '', ven: new URL(s).hostname.replace(/^www\./, ''), c: 0, lg: 'en', pdf: [s.replace(/^http:/i, 'https:')], abs: '', link: s } };
@@ -1213,31 +1239,41 @@ async function sciSearch(q) {
   me.busy = 0; if (F.sq === me && R.v === 'papers') render();
 }
 const sciOpen = p => { if (R.v === 'papers') F.sy = $('#main').scrollTop; const b = mine(p); if (b) return go('book', b.id); R = { v: 'sci', p }; render(); $('#main').scrollTop = 0; };
-const sciLink = p => p.link || (p.ax ? `https://arxiv.org/abs/${p.ax}` : p.doi ? `https://doi.org/${p.doi}` : p.oa ? `https://openalex.org/${p.oa}` : '');
+const sciLink = p => p.link || (p.ax ? `https://arxiv.org/abs/${p.ax}` : p.pm ? `https://pmc.ncbi.nlm.nih.gov/articles/${p.pm}/` : p.doi ? `https://doi.org/${p.doi}` : p.oa ? `https://openalex.org/${p.oa}` : '');
 const absH = (p, k) => p.abs ? `<section><h2>الملخص</h2><div class="txt en absx"><p>${esc(p.abs)}</p></div><p id="sar" class="sarx" ${p.ar ? '' : 'hidden'}>${esc(p.ar)}</p><div class="row">${p.ar ? '' : `<button class="sec" data-a="sciar" data-k="${k}">ترجم الملخص</button>`}<button class="sec" data-a="sciask" data-k="${k}">اسأل عنها</button></div></section>` : '';
 
 /* getting a paper */
 const isPdf = async b => b && b.size > 800 && /%PDF-/.test(await b.slice(0, 1024).text());
 async function getB(u, ms, opt) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(u, { signal: c.signal, ...opt }); if (!r.ok) throw Error(r.status); return { b: await r.blob(), u: r.url }; } finally { clearTimeout(t); } }
 async function pdfOf(p, say) {
-  for (const u of [...(p.ax ? [`https://arxiv.org/pdf/${p.ax}`] : []), ...(p.pdf || [])]) {
-    try { const { b } = await getB(u, 60000, { credentials: 'omit' }); if (await isPdf(b)) return new Blob([b], { type: 'application/pdf' }); } catch {}
+  for (const u of [...(p.ax ? [`https://arxiv.org/pdf/${p.ax}`] : []), ...(p.pm ? [`${PMCB}${p.pm}.1/${p.pm}.1.pdf`] : []), ...(p.pdf || [])]) {
+    if (!u.startsWith(PMCB)) try { const { b } = await getB(u, 60000, { credentials: 'omit' }); if (await isPdf(b)) return new Blob([b], { type: 'application/pdf' }); } catch {}
     if (/\/\/arxiv\.org/.test(u)) continue; say?.('موقع الناشر لا يسمح بالقراءة المباشرة، فتُجلب عبر خادمك. قد يستغرق أول طلب دقيقة.');
     try { const { b } = await getB(`${PUSH}/pdf?u=${encodeURIComponent(u)}`, 110000, { credentials: 'omit' }); if (await isPdf(b)) return new Blob([b], { type: 'application/pdf' }); } catch {}
   }
   return null;
 }
 async function axText(ax) { try { const { b, u } = await getB(`https://arxiv.org/html/${ax}`, 45000, { credentials: 'omit' }); return axDoc(await b.text(), u || `https://arxiv.org/html/${ax}`); } catch { return null; } }
+async function pmText(pm) { try { const { b } = await getB(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?${new URLSearchParams({ db: 'pmc', id: pm.slice(3), tool: 'raff-reader' })}`, 60000, { credentials: 'omit' }), d = pmDoc(await b.text(), pm); if (d) await picSize(d); return d; } catch { return null; } }
+async function picSize(d) { // this source does not give the size of its pictures, and pages are cut by it
+  const z = await Promise.all(d.im.map(u => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(), 12000); i.referrerPolicy = 'no-referrer'; i.onload = () => { clearTimeout(t); ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = () => { clearTimeout(t); ok(); }; i.src = u; })));
+  for (const c of d.ch) for (const p of c.p) if (p[2]?.includes('data-i=')) p[2] = p[2].replace(/data-i="(\d+)" width="\d+" height="\d+"/g, (m, i) => z[i]?.[0] ? `data-i="${i}" width="${z[i][0]}" height="${z[i][1]}"` : m);
+}
 async function sciGet(p, later) {
   const say = t => { if (dl === 'wait') $('#dlg p') && ($('#dlg p').textContent = t); }; show('wait', 'تُجلب الورقة كاملة لتقرأها دون اتصال.'); const me = A;
-  const gone = () => dl !== 'wait' || A !== me; let d = p.ax ? await axText(p.ax) : null, blob = null, total; if (gone()) return;
+  const gone = () => dl !== 'wait' || A !== me; let d = p.ax ? await axText(p.ax) : null, blob = null, total; if (gone()) return; if (!d && p.pm) d = await pmText(p.pm); if (gone()) return;
   if (d) { total = Math.max(1, Math.ceil(d.ch.reduce((s, c) => s + (c.z ? 0 : wc(c)), 0) / 250)); blob = new Blob([JSON.stringify({ ch: d.ch, im: d.im })], { type: 'application/json' }); if (!p.abs) p = { ...p, t: d.title || p.t, au: p.au.length ? p.au : d.au.slice(0, 4), n: p.n || d.au.length, abs: d.abs }; }
   else { say('يُجلب ملف PDF.'); blob = await pdfOf(p, say); if (gone()) return; if (!blob) return show('scifail', { p }); try { const x = await pdfDoc(blob); total = x.numPages; if (!p.oa && !p.ax) p = { ...p, t: await pdfTitle(x) || p.t }; x.destroy(); } catch { return show('scifail', { p }); } if (gone()) return; }
   const id = uid(); if (!await keep(id, blob)) toast('تعذّر حفظ الملف على الجهاز، وسيبقى متاحاً حتى إغلاق التطبيق فقط'); sciSave(id, p, { kind: d ? 'text' : 'pdf', total }, later);
   if (d) sciPics(id, d.im); hide(); if (later) { go('book', id); toast('حُفظت في أوراقك، ويمكنك قراءتها دون اتصال'); } else { R = { v: 'book', id }; openBook(id); }
 }
-const sciSave = (id, p, a, later) => save('books', id, { title: p.t.slice(0, 300), author: p.au?.length ? p.au.join(', ') + (p.n > p.au.length ? ' et al.' : '') : '', total: a.total, page: 0, status: later ? 'want' : 'read', kind: a.kind, lang: /^ar/.test(p.lg) || !isEn(p.t) ? 'ar' : 'en', at: Date.now(), up: Date.now(), sci: { oa: p.oa, doi: p.doi, ax: p.ax, d: p.d, ven: p.ven, c: p.c, abs: p.abs, ar: p.ar || '', pdf: p.pdf || [], ...(p.link && { link: p.link }) }, ...(a.kind === 'pdf' && { vw: 'text' }) });
-async function sciPics(id, im) { let sum = 0; for (let i = 0; i < im.length && sum < 25e6; i++) { if (!/^https:/.test(im[i])) continue; try { const { b } = await getB(im[i], 30000, { credentials: 'omit' }); if (!/^image\//.test(b.type)) continue; sum += b.size; await idbDo('readwrite', s => s.put(b, `${id}/i${i}`)); } catch {} } }
+const sciSave = (id, p, a, later) => save('books', id, { title: p.t.slice(0, 300), author: p.au?.length ? p.au.join(', ') + (p.n > p.au.length ? ' et al.' : '') : '', total: a.total, page: 0, status: later ? 'want' : 'read', kind: a.kind, lang: /^ar/.test(p.lg) || !isEn(p.t) ? 'ar' : 'en', at: Date.now(), up: Date.now(), sci: { oa: p.oa, doi: p.doi, ax: p.ax, pm: p.pm || '', d: p.d, ven: p.ven, c: p.c, abs: p.abs, ar: p.ar || '', pdf: p.pdf || [], ...(p.link && { link: p.link }) }, ...(a.kind === 'pdf' && { vw: 'text' }) });
+const picQ = new Set(); // books whose pictures are being kept now
+async function sciPics(id, im) { // pictures are kept for reading offline; what is missing is asked for again when the paper is opened
+  if (picQ.has(id) || navigator.onLine === false) return; picQ.add(id); let sum = 0;
+  for (let i = 0; i < im.length && sum < 25e6; i++) { const u = im[i]; if (!/^https:/.test(u) || await idbDo('readonly', s => s.count(`${id}/i${i}`)).catch(() => 1)) continue; try { const own = u.startsWith(PMCB), { b } = await getB(own ? `${PUSH}/pdf?u=${encodeURIComponent(u)}` : u, own ? 110000 : 30000, { credentials: 'omit' }); if (!/^image\//.test(b.type)) continue; if (!one('books', id)) break; sum += b.size; await idbDo('readwrite', s => s.put(b, `${id}/i${i}`)); } catch { if (u.startsWith(PMCB)) break; } }
+  picQ.delete(id);
+}
 const sciAttach = (p, f) => { sciP = p; $('#file').click(); }; let sciP = null;
 
 /* arXiv's own web version, rebuilt as chapters of plain blocks: [kind, text, html]. Only known tags pass, so nothing from the page can run here. */
@@ -1298,6 +1334,70 @@ function axDoc(html, url) {
   kids(art, 0); const l = ch.filter(c => c.p.some(p => p[0] !== 1) && !(c.f && ch.length > 2 && wc(c) < 150 && !c.p.some(p => p[0] === 2))); return l.reduce((s, c) => s + wc(c), 0) > 250 ? { ch: l, im, title, au, abs: ab } : null; // arXiv's "no web version" page is too short to be a paper
 }
 
+/* a paper from PubMed Central (the journals' own XML) as the same plain blocks */
+function pmDoc(xml, pm) {
+  const d = new DOMParser().parseFromString(xml, 'text/xml'), art = d.querySelector('article'), up = (e, s) => e?.querySelector(`:scope > ${s}`), body = up(art, 'body'); if (!body || d.querySelector('parsererror')) return null;
+  const ver = art.querySelector('article-id[pub-id-type="pmcid-ver"]')?.textContent.trim() || `${pm}.1`, im = [], ch = [], fl = new Map(); let cur = null, notes = [];
+  const tidy1 = s => s.replace(/[\s\u00a0]+/g, ' ').trim(), is = (e, l) => e.nodeType === 1 && l.split(' ').includes(e.localName.toLowerCase()), href = e => e.getAttributeNS('http://www.w3.org/1999/xlink', 'href') || e.getAttribute('xlink:href') || '';
+  const txt = h => { const x = document.createElement('template'); x.innerHTML = h; return tidy1(x.content.textContent); };
+  const TAG = { bold: 'b', italic: 'i', sub: 'sub', sup: 'sup', monospace: 'code' };
+  const inl = (n, pre) => {
+    if (n.nodeType === 3 || n.nodeType === 4) return esc(pre ? n.data : n.data.replace(/[\s\u00a0]+/g, ' ')); if (n.nodeType !== 1) return ''; const t = n.localName.toLowerCase();
+    if (t === 'math') return mathH(n); if (t === 'tex-math') return `<code>${esc(tidy1(n.textContent.replace(/\\(documentclass|usepackage|setlength|begin\{document\}|end\{document\}).*?(\n|$)/g, ' ')))}</code>`; if (t === 'break') return pre ? '\n' : ' ';
+    if (t === 'inline-graphic') return pic(n).replace('<img ', '<img class="ig" ').replace('alt="شكل"', 'alt="رمز"'); if (is(n, 'graphic media object-id supplementary-material label-alternatives')) return '';
+    if (t === 'alternatives' || t === 'inline-formula') { const m = n.querySelector('math, *|math') || n.querySelector('tex-math'); if (m) return inl(m); }
+    if (t === 'name') return [...n.children].map(x => inl(x)).join(' ');
+    if (t === 'fn') { const m = tidy1(up(n, 'label')?.textContent || '') || String(notes.length + 1); notes.push(`<sup>${esc(m)}</sup> ${[...n.children].filter(x => x.localName !== 'label').map(x => inl(x)).join(' ')}`); return `<sup>${esc(m)}</sup>`; }
+    const h = [...n.childNodes].map(x => inl(x, pre)).join(''), w = TAG[t]; return w && h.trim() ? `<${w}>${h}</${w}>` : h;
+  };
+  const html = e => e ? [...e.childNodes].map(x => inl(x)).join('').replace(/\s+/g, ' ').trim() : '';
+  const open = (t, z) => { cur = { t: t.slice(0, 120) || `القسم ${ch.length + 1}`, p: [] }; if (z) cur.z = 1; ch.push(cur); };
+  const put = (k, h, t) => { if (!cur) open('Introduction'); h = k === 6 ? h : h.trim(); t ??= txt(h); if (!t && ![2, 3, 5].includes(k)) return; cur.p.push(/[<&]/.test(h) ? [k, t, h] : [k, t]); const nt = notes; notes = []; nt.forEach(x => cur.p.push([7, txt(x), x])); };
+  const pic = e => { let f = href(e).split('/').pop(); if (!f) return ''; f = f.replace(/\.(tiff?|eps|svg|bmp)$/i, '.jpg'); if (!/\.(jpe?g|png|gif)$/i.test(f)) f += '.jpg'; if (im.length > 150) return ''; im.push(`${PMCB}${ver}/${encodeURIComponent(f)}`); return `<img data-i="${im.length - 1}" width="800" height="560" alt="شكل">`; };
+  const pics1 = e => [...e.querySelectorAll('graphic')].filter(g => { const a = g.parentElement; return a.localName !== 'alternatives' || a.querySelector('graphic') === g; }).map(pic).filter(Boolean);
+  const head = e => { const l = tidy1(up(e, 'label')?.textContent || ''), c = up(e, 'caption'), ttl = html(up(c, 'title') || up(e, 'title')), ps = c ? [...c.children].filter(x => x.localName === 'p').map(html).join(' ') : ''; return [l && `<b>${esc(l)}</b>`, ttl, ps].filter(Boolean).join(' '); };
+  const tab = e => `<table>${[...e.querySelectorAll('tr')].map(r => `<tr>${[...r.children].map(c => { const s = a => { const v = num(c.getAttribute(a)); return v > 1 && v < 60 ? ` ${a}="${v}"` : ''; }, t = c.localName === 'th' ? 'th' : 'td'; return `<${t}${s('colspan')}${s('rowspan')}>${html(c)}</${t}>`; }).join('')}</tr>`).join('')}</table>`;
+  const SOLID = 'fig fig-group table-wrap table-wrap-group disp-formula disp-formula-group list def-list disp-quote boxed-text statement verse-group preformat code p sec graphic speech array';
+  const list = e => { const o = e.getAttribute('list-type') || '', n = { order: i => `${i + 1}.`, 'alpha-lower': i => `${String.fromCharCode(97 + i)}.`, 'alpha-upper': i => `${String.fromCharCode(65 + i)}.`, 'roman-lower': i => `${['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'][i] || i + 1}.` }[o]; [...e.children].filter(x => x.localName === 'list-item').forEach((li, i) => { const g = up(li, 'label'), m = tidy1(g?.textContent || '') || (n ? n(i) : '•'); g?.remove(); const at = cur ? cur.p.length : 0; kids(li); const f = cur?.p[at]; if (f && f[0] === 0) { f[0] = 4; f[2] = `${esc(m)} ${f[2] || esc(f[1])}`; f[1] = `${m} ${f[1]}`; } }); };
+  const quoteless = s => s.replace(/<\/?b>/g, '');
+  function sec(e, lv, z) { const l = tidy1(up(e, 'label')?.textContent || ''), t = quoteless(html(up(e, 'title'))), h = (l && !t.startsWith(l) ? `${esc(l)} ${t}` : t).replace(/^\p{Ll}/u, x => x.toUpperCase()); if (!lv) { open(txt(h), z); if (h) put(1, h); } else if (h) put(8, h); kids(e, lv + 1); }
+  function blk(e, lv) {
+    const t = e.localName.toLowerCase(); if (is(e, 'label title caption object-id attrib permissions sec-meta supplementary-material media alt-text long-desc')) return;
+    if (t === 'sec') return sec(e, lv); if (t === 'list') return list(e);
+    if (t === 'fig') { const g = pics1(e); if (g.length) put(2, g.join(''), ''); const c = head(e); return c && put(9, c); }
+    if (t === 'fig-group' || t === 'table-wrap-group') { const c = head(e); if (c) put(9, c); return [...e.children].forEach(x => is(x, 'fig table-wrap') && blk(x, lv)); }
+    if (t === 'table-wrap' || t === 'array') { const c = head(e), tb = [...e.querySelectorAll('table, tbody')].filter(x => x.localName === 'table' || !x.closest('table')); if (c) put(9, c); if (tb.length) tb.forEach(x => put(5, tab(x), '')); else { const g = pics1(e); if (g.length) put(2, g.join(''), ''); } const f = up(e, 'table-wrap-foot'); if (f) [...f.querySelectorAll('fn, p')].filter(x => x.localName === 'fn' || !x.closest('fn')).forEach(x => put(7, html(x))); return; }
+    if (t === 'disp-formula-group') return [...e.children].forEach(x => blk(x, lv));
+    if (t === 'disp-formula') { const m = [...e.getElementsByTagNameNS('*', 'math')], x = e.querySelector('tex-math'), g = tidy1(up(e, 'label')?.textContent || ''); if (m.length) return put(3, `<span>${m.map(y => mathH(y, 1)).join(' ')}</span>${g ? `<small>${esc(g)}</small>` : ''}`, ''); if (x) return put(3, `<span>${inl(x)}</span>`, ''); const p = pics1(e); if (p.length) return put(2, p.join(''), ''); return put(0, html(e)); }
+    if (t === 'preformat' || t === 'code') return put(6, [...e.childNodes].map(x => inl(x, 1)).join('').replace(/^\n+|\s+$/g, ''));
+    if (t === 'graphic') { const g = pic(e); return g && put(2, g, ''); }
+    if (t === 'def-list') return [...e.children].filter(x => x.localName === 'def-item').forEach(x => put(4, `<b>${html(up(x, 'term'))}</b> ${[...x.children].filter(y => y.localName === 'def').map(html).join(' ')}`));
+    if (t === 'boxed-text' || t === 'statement') { const c = head(e); if (c) put(8, quoteless(c)); return kids(e, lv + 1); }
+    if (t === 'ref-list') return refs(e); if (t === 'fn-group') return [...e.children].forEach(x => x.localName === 'fn' && put(7, html(x)));
+    if (t === 'p') { const ids = [...e.querySelectorAll('xref')].flatMap(x => (x.getAttribute('rid') || '').split(/\s+/)); kids(e, lv); return ids.forEach(i => { const f = fl.get(i); if (f) { fl.delete(i); blk(f, lv); } }); }
+    kids(e, lv);
+  }
+  function kids(e, lv = 1) { let run = ''; const end = () => { if (txt(run)) put(0, run); run = ''; }; for (const n of [...e.childNodes]) { if (is(n, 'label title caption') && is(e, 'sec list-item boxed-text statement ack app glossary notes')) continue; if (is(n, SOLID + ' ref-list fn-group glossary')) { end(); blk(n, lv); } else if (n.nodeType === 1 && !is(n, 'fn') && n.querySelector('p, list, table-wrap, fig')) { end(); blk(n, lv); } else run += inl(n); } end(); }
+  const person = a => [...a.querySelectorAll('name, collab, string-name')].map(n => n.localName === 'name' ? tidy1(`${up(n, 'surname')?.textContent || ''} ${up(n, 'given-names')?.textContent || ''}`) : tidy1(n.textContent)).join(', ');
+  function refs(e) {
+    const t = tidy1(up(e, 'title')?.textContent || '') || 'References'; open(t, 1); put(1, esc(t));
+    for (const r of e.querySelectorAll('ref')) {
+      const l = tidy1(up(r, 'label')?.textContent || ''), c = r.querySelector('mixed-citation') || r.querySelector('element-citation, citation, nlm-citation') || r; c.querySelectorAll('pub-id, ext-link, uri, comment, object-id').forEach(x => x.remove()); let h;
+      if (c.querySelector('source, article-title') && !/[.,:;]/.test([...c.childNodes].filter(x => x.nodeType === 3).map(x => x.data).join(''))) { const g = s => tidy1(c.querySelector(s)?.textContent || ''), p = g('fpage'), z = g('lpage'); h = [person(c) + (c.querySelector('etal') ? ', et al' : ''), g('article-title'), c.querySelector('source') && `<i>${esc(g('source'))}</i> ${[g('year'), g('volume')].filter(Boolean).join(';')}${p ? `:${p}${z ? '-' + z : ''}` : ''}`].map((x, i) => i < 2 ? esc(x || '') : x).filter(Boolean).join('. ').replace(/([.?!])\./g, '$1'); } else h = [...c.childNodes].map(x => inl(x)).reduce((a, x) => a + (/[\p{L}\d]$/u.test(txt(a)) && !/\s$/.test(a) && /^(<\w+>)*[\p{L}\d]/u.test(x) ? ' ' : '') + x, '').replace(/\s+/g, ' ').trim();
+      put(7, `${l ? esc(l) + ' ' : ''}${h.replace(/\[\s*\]|\(\s*\)|\bdoi:\s*(?=$|[.\s])/gi, '').replace(/\s+([.,;])/g, '$1')}`);
+    }
+  }
+  const ab = [...art.querySelectorAll(':scope > front abstract')].find(a => !a.getAttribute('abstract-type')), abT = ab ? [...ab.querySelectorAll('title, p')].filter(x => !/^abstract$/i.test(x.textContent.trim())).map(x => x.localName === 'title' ? tidy1(x.textContent).replace(/[.:]?$/, ':') : tidy1(x.textContent)).join(' ').slice(0, 3500) : '';
+  if (ab) { open('Abstract'); put(1, 'Abstract'); for (const x of [...ab.children]) if (x.localName === 'sec') sec(x, 1); else if (x.localName !== 'title') blk(x, 1); }
+  for (const g of art.querySelectorAll(':scope > floats-group > *')) if (g.id || g.getAttribute('id')) fl.set(g.getAttribute('id'), g);
+  cur = null; for (const e of [...body.children]) if (e.localName === 'sec') sec(e, 0); else { if (!cur) { open('Introduction'); } blk(e, 1); }
+  if (fl.size) { open('Figures and tables'); [...fl.values()].forEach(x => blk(x, 1)); }
+  for (const e of up(art, 'back')?.children || []) { if (e.localName === 'ref-list') refs(e); else if (is(e, 'sec ack app glossary notes')) sec(e, 0, 1); else if (e.localName === 'app-group') [...e.children].forEach(x => x.localName === 'app' && sec(x, 0, 1)); else if (e.localName === 'fn-group') { open('Notes', 1); put(1, 'Notes'); blk(e, 1); } }
+  ch.forEach(c => { if (c.t.startsWith('القسم ') && c.z) c.t = 'Notes'; });
+  const au = [...art.querySelectorAll(':scope > front contrib-group contrib')].filter(c => /^(author)?$/.test(c.getAttribute('contrib-type') || '') && !c.closest('[content-type=editor]')).map(c => { const n = c.querySelector('name'); return n ? tidy1(`${up(n, 'given-names')?.textContent || ''} ${up(n, 'surname')?.textContent || ''}`) : tidy1(c.querySelector('collab')?.textContent || ''); }).filter(Boolean);
+  const l = ch.filter(c => c.p.some(p => p[0] !== 1)); return l.reduce((s, c) => s + (c.z ? 0 : wc(c)), 0) > 250 ? { ch: l, im, title: tidy1(art.querySelector('front article-title')?.textContent || ''), au, abs: abT } : null;
+}
+
 /* any English PDF as flowing text for a small screen: lines are put back into paragraphs; running heads, page numbers and letters inside drawings are dropped */
 async function pdfFlow(doc, say) {
   const L = [], HN = {}; let pgH = {};
@@ -1352,14 +1452,14 @@ async function pdfTitle(doc) { try { const tc = await (await doc.getPage(1)).get
 let pics = []; const unpic = () => { pics.forEach(u => URL.revokeObjectURL(u)); pics = []; };
 const blkH = p => { const h = p[2] || esc(p[1]); return [`<p>${h}</p>`, `<h2>${h}</h2>`, `<div class="fv fm" data-a="fig" role="button" aria-label="كبّر الشكل">${h}</div>`, p[3] ? `<p class="sm"><button class="tl vp" data-a="vwp" data-p="${p[3]}">معادلة، اعرضها في الأصل</button></p>` : `<div class="eq" dir="ltr" data-a="fig">${h}</div>`, `<p class="bu">${h}</p>`, `<div class="fv tw" dir="ltr" data-a="fig" role="button" aria-label="كبّر الجدول">${h}</div>`, `<pre class="cd" dir="ltr" data-a="fig">${h}</pre>`, `<p class="sm${p[4] ? ' mx' : ''}">${h}</p>`, `<h2 class="h3">${h}</h2>`, `<p class="cp">${h}${p[3] ? ` <button class="tl vp" data-a="vwp" data-p="${p[3]}">اعرضه في الأصل</button>` : ''}</p>`][p[0]] || `<p>${h}</p>`; };
 async function fillPics(root = $('#pg')) { const x = X; if (!x?.im) return; const l = [...root.querySelectorAll('img[data-i]')];
-  l.forEach(e => { const w = e.getAttribute('width'), h = e.getAttribute('height'); e.style.aspectRatio = `${w}/${h}`; e.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`; }); // the place of a picture is kept before it loads, so pages do not shift
+  l.forEach(e => { const w = e.getAttribute('width'), h = e.getAttribute('height'); e.style.aspectRatio = `${w}/${h}`; if (w < 300 && !e.matches('.ig')) e.style.width = w + 'px'; e.src = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E`; }); // the place of a picture is kept before it loads, so pages do not shift
   for (const e of l) { const s = x.im[e.dataset.i]; if (!s) continue; const b = s[0] === '<' ? new Blob([s], { type: 'image/svg+xml' }) : await idbDo('readonly', q => q.get(`${x.id}/i${e.dataset.i}`)); if (X !== x) return; if (b) { const u = URL.createObjectURL(b); pics.push(u); e.src = u; } else { e.referrerPolicy = 'no-referrer'; e.src = s; } } }
 function fitRich(root, H) { // wide equations and tables shrink a little; what still does not fit is cut and opens in full on a tap
   root.querySelectorAll('.eq,.tw,.cd').forEach(e => { e.style.fontSize = ''; e.classList.remove('mr'); const k = e.clientWidth / e.scrollWidth; if (k < .995) e.style.fontSize = Math.max(e.matches('.eq') ? .6 : .72, k * .97) + 'em'; });
   root.style.setProperty('--ph', Math.round(H * .62) + 'px'); root.querySelectorAll('.eq,.tw,.cd').forEach(e => { if (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) e.classList.add('mr'); });
 }
 // A book that can be seen in two ways: text for the phone, or the original pages.
-const twoWay = b => b && (b.sci?.ax && b.kind === 'text' || b.kind === 'pdf' && (b.lang === 'en' || b.sci));
+const twoWay = b => b && ((b.sci?.ax || b.sci?.pm) && b.kind === 'text' || b.kind === 'pdf' && (b.lang === 'en' || b.sci));
 async function openFlow(b, me, blob) {
   let c = await idbDo('readonly', s => s.get(b.id + '/r')), ch = null; if (c) try { c = JSON.parse(await c.text()); if (c.v === 1) ch = c.ch; } catch {}
   if (X !== me) return true; if (!ch) { const doc = await pdfDoc(blob); try { ch = await pdfFlow(doc, (p, n) => { const e = X === me && $('#pg p'); if (e) e.textContent = `يُجهّز النص للهاتف: الصفحة ${p} من ${n}`; }); } finally { doc.destroy(); } if (ch) idbDo('readwrite', s => s.put(new Blob([JSON.stringify({ v: 1, ch })], { type: 'application/json' }), b.id + '/r')); }
@@ -1369,7 +1469,7 @@ async function openFlow(b, me, blob) {
 function flowAt(pg) { for (let c = 0; c < X.ch.length; c++) { let n = 0; for (const p of X.ch[c].p) { if (p[3] >= pg) return [c, X.cw[c] ? n / X.cw[c] : 0]; n += p[1].split(' ').length; } } return [X.ch.length - 1, 1]; }
 function flowPage() { const q = ratio(), c = X.ch[X.c]; if (q >= 1 && X.c === X.ch.length - 1) return X.mp; let n = q * X.cw[X.c]; for (const p of c.p) { n -= p[1].split(' ').length; if (n <= 0) return p[3]; } return c.p[c.p.length - 1][3]; }
 async function openPeek(b, me) { // the original PDF beside the text version: only to look at, so it does not move the progress
-  let f = await idbDo('readonly', s => s.get(b.id + '/p')); if (!f) { f = await pdfOf({ ax: b.sci.ax, pdf: b.sci.pdf }); if (f) idbDo('readwrite', s => s.put(f, b.id + '/p')); } if (X !== me) return; if (!f) throw Error('net'); const doc = await pdfDoc(f); if (X !== me) return doc.destroy(); X.t = 'pdf'; X.doc = doc; X.peek = 1; X.z = 1; X.p = clamp(Math.ceil((b.page || 1) / Math.max(1, b.total) * doc.numPages * .8), 1, doc.numPages); drawPdf();
+  let f = await idbDo('readonly', s => s.get(b.id + '/p')); if (!f) { f = await pdfOf({ ax: b.sci.ax, pm: b.sci.pm, pdf: b.sci.pdf }); if (f) idbDo('readwrite', s => s.put(f, b.id + '/p')); } if (X !== me) return; if (!f) throw Error('net'); const doc = await pdfDoc(f); if (X !== me) return doc.destroy(); X.t = 'pdf'; X.doc = doc; X.peek = 1; X.z = 1; X.p = clamp(Math.ceil((b.page || 1) / Math.max(1, b.total) * doc.numPages * .8), 1, doc.numPages); drawPdf();
 }
 
 /* Quran */
@@ -1591,7 +1691,7 @@ const G = {
   paper: () => `<form data-f="paper"><h2>كتاب ورقي</h2>${bookF({ kind: 'paper' })}${acts('أضف إلى الرف')}</form>`,
   addp: () => `<form data-f="addp"><h2>أضف ورقة</h2><label>الرابط أو رقم DOI أو رقم arXiv أو العنوان<textarea id="f-ap" name="q" required maxlength="400" dir="auto" style="min-height:76px"></textarea></label><p class="mut">مثال: <bdi dir="ltr">arxiv.org/abs/1706.03762</bdi></p>${acts('ابحث عنها')}<button type="button" class="sec" data-a="scifile">أو اختر ملف PDF من هاتفك</button></form>`,
   scifail: a => { const u = sciLink(a.p); return `<div class="g"><h2>تعذّر جلب الورقة</h2><p>قد يكون ناشرها يمنع التحميل الآلي أو أن الاتصال ضعيف. افتح صفحتها ونزّل الملف، ثم أضفه هنا وستبقى بياناتها معه.</p>${u ? `<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener noreferrer">افتح صفحة الورقة</a>` : ''}<button class="sec" data-a="sciatt">أضف ملف PDF</button><button class="sec" data-a="sciread">أعد المحاولة</button><button data-a="x">إغلاق</button></div>`; },
-  tops: () => { const s = sst(), l = [...s.tp, ...TP0.filter(t => !s.tp.some(x => x.q === t.q))]; return `<form data-f="tops"><h2>مواضيع الأوراق</h2><p class="mut">تُجلب لك أوراق هذه المواضيع مرة كل يوم.</p><fieldset class="ctk"><legend>المواضيع</legend>${l.map(t => `<label class="opt"><span><b dir="auto">${esc(t.n)}</b></span><input type="checkbox" name="tp" value="${esc(t.q)}" ${s.tp.some(x => x.q === t.q) ? 'checked' : ''}></label>`).join('')}</fieldset><label>موضوع جديد بالإنجليزية<input id="f-tn" name="nt" maxlength="80" dir="ltr" autocapitalize="off" placeholder="memory management"></label><p role="status" id="tmsg" hidden></p><label class="opt"><span>اعرض ورقة مقترحة في صفحة اليوم</span><input type="checkbox" name="home" ${s.home === 0 ? '' : 'checked'}></label>${acts('حفظ')}</form>`; },
+  tops: () => { const s = sst(), l = [...s.tp, ...[...TP0, ...TPX].filter(t => !s.tp.some(x => x.q === t.q))], g = (t, f) => `<fieldset><legend>${t}</legend>${l.filter(f).map(t => `<label class="opt"><span><b dir="auto">${esc(t.n)}</b></span><input type="checkbox" name="tp" value="${esc(t.q)}" ${s.tp.some(x => x.q === t.q) ? 'checked' : ''}></label>`).join('')}</fieldset>`; return `<form data-f="tops"><h2>مواضيع الأوراق</h2><p class="mut">تُجلب لك أوراق هذه المواضيع مرة كل يوم.</p>${g('علم النفس', t => t.src)}${g('الحوسبة', t => !t.src)}<fieldset class="ctf"><legend>موضوع آخر</legend><div role="radiogroup" aria-label="مجاله"><label><input type="radio" name="ns" value="pmc" checked><span>نفس وصحة</span></label><label><input type="radio" name="ns" value=""><span>حوسبة وعلوم</span></label></div><label class="fl">اكتبه بالإنجليزية<input id="f-tn" name="nt" maxlength="80" dir="ltr" autocapitalize="off" placeholder="decision making"></label></fieldset><p role="status" id="tmsg" hidden></p><label class="opt"><span>اعرض ورقة مقترحة في صفحة اليوم</span><input type="checkbox" name="home" ${s.home === 0 ? '' : 'checked'}></label>${acts('حفظ')}</form>`; },
   fig: a => `<div class="g fgd"><div class="zb" id="zb"><div>${a.h}</div></div><div class="row"><button class="sec" data-a="figz" data-v="-1">تصغير</button><button class="sec" data-a="figz" data-v="1">تكبير</button><button class="sp" data-a="x">إغلاق</button></div></div>`,
   wait: a => `<div class="g"><h2>${/الورقة/.test(a) ? 'جارٍ جلب الورقة' : 'جارٍ تجهيز الكتاب'}</h2><p>${esc(a)}</p></div>`,
   file: a => `<form data-f="file"><h2>${a.sci ? 'تفاصيل الورقة' : 'تفاصيل الكتاب'}</h2>${bookF(a)}<p class="mut">${a.kind === 'text' ? `يُعرض نص الكتاب دون صوره، في نحو ${a.total} صفحة.` : `عدد الصفحات: ${a.total}`}</p>${acts(a.sci ? 'أضف إلى أوراقي' : 'أضف إلى الرف')}</form>`,
@@ -1632,7 +1732,7 @@ $('#file').onchange = async e => {
     let a;
     if (ext === 'pdf' || f.type === 'application/pdf') { const d = await pdfDoc(f); a = { kind: 'pdf', blob: new Blob([f], { type: 'application/pdf' }), total: d.numPages, title: name, author: '' }; d.destroy(); }
     else { const t = ext === 'epub' ? await epubText(f) : await plainText(f), all = t.ch.reduce((s, c) => s + wc(c), 0); a = { kind: 'text', blob: new Blob([JSON.stringify({ ch: t.ch })], { type: 'application/json' }), total: Math.max(1, Math.ceil(all / 250)), title: t.title || name, author: t.author || '', lang: isEn(t.ch[Math.floor(t.ch.length / 2)].p.map(p => p[1]).join(' ')) ? 'en' : 'ar' }; }
-    if (sp) { const ok = a.kind === 'pdf', g = ok && !sp.t ? await pdfDoc(f).then(async d => { const t = await pdfTitle(d); d.destroy(); return t; }) : ''; a.title = (sp.t || g || a.title).slice(0, 200); a.author = (sp.au || []).join(', ').slice(0, 120); a.sci = { oa: sp.oa || '', doi: sp.doi || '', ax: sp.ax || '', d: sp.d || '', ven: sp.ven || '', c: sp.c || 0, abs: sp.abs || '', ar: sp.ar || '', pdf: [], ...(sp.link && { link: sp.link }) }; if (!ok) a.sci.ax = ''; }
+    if (sp) { const ok = a.kind === 'pdf', g = ok && !sp.t ? await pdfDoc(f).then(async d => { const t = await pdfTitle(d); d.destroy(); return t; }) : ''; a.title = (sp.t || g || a.title).slice(0, 200); a.author = (sp.au || []).join(', ').slice(0, 120); a.sci = { oa: sp.oa || '', doi: sp.doi || '', ax: sp.ax || '', pm: sp.pm || '', d: sp.d || '', ven: sp.ven || '', c: sp.c || 0, abs: sp.abs || '', ar: sp.ar || '', pdf: [], ...(sp.link && { link: sp.link }) }; if (!ok) a.sci.ax = a.sci.pm = ''; }
     a.lang ||= isEn(a.title) ? 'en' : 'ar'; show('file', a);
   } catch (x) { hide(); toast(x?.name === 'PasswordException' ? 'هذا الملف محمي بكلمة مرور، ولا يمكن فتحه هنا' : 'تعذّرت قراءة الملف. تأكد أنه PDF أو EPUB أو TXT سليم'); }
 };
@@ -1673,8 +1773,8 @@ const SUB = {
   sciq(v) { if (v.q.trim()) sciSearch(v.q); }, addp(v) { const q = v.q.trim(); if (!q) return; hide(); sciSearch(q); },
   tops(v, f) {
     const s = sst(), on = new FormData(f).getAll('tp'), n = cname(v.nt).replace(/[|!:,()"&#?]/g, ' ').replace(/\s+/g, ' ').trim(), m = $('#tmsg'), say = t => { m.hidden = false; m.textContent = t; }; if (n && !/[A-Za-z]{2}/.test(n)) return say('اكتب الموضوع بالإنجليزية، لأن فهرس الأوراق إنجليزي.');
-    const tp = [...s.tp, ...TP0].filter((t, i, a) => on.includes(t.q) && a.findIndex(x => x.q === t.q) === i); if (n && !tp.some(t => t.q.toLowerCase() === n.toLowerCase())) tp.push({ n, q: n }); if (tp.length > 12) return say('اثنا عشر موضوعاً كحد أقصى.');
-    save('state', 'sci', { ...s, tp, home: f.home.checked ? 1 : 0 }); F.tp = n || ''; hide(); render();
+    const tp = [...s.tp, ...TP0, ...TPX].filter((t, i, a) => on.includes(t.q) && a.findIndex(x => x.q === t.q) === i), nq = v.ns ? `TITLE:"${n}"` : n; if (n && !tp.some(t => t.q.toLowerCase() === nq.toLowerCase())) tp.push({ n, q: nq, ...(v.ns && { src: 'pmc', w: n }) }); if (tp.length > 14) return say('أربعة عشر موضوعاً كحد أقصى.');
+    save('state', 'sci', { ...s, tp, home: f.home.checked ? 1 : 0 }); F.tp = n ? nq : ''; hide(); render();
   },
   tag(v, f) { const b = one('books', A?.bid || R.id); save('books', b.id, { ...b, cats: catsOf(f) }); hide(); render(); },
   cat(v, f) {

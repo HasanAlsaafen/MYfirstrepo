@@ -72,15 +72,19 @@ const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s +=
 // Only PDF files, only from known academic hosts (each redirect is checked again), a size limit and an hourly limit. Addresses are not logged.
 const PAPER = /(^|\.)(arxiv\.org|usenix\.org|aclanthology\.org|openreview\.net|mlr\.press|neurips\.cc|nips\.cc|jmlr\.org|vldb\.org|cidrdb\.org|ceur-ws\.org|thecvf\.com|aaai\.org|ijcai\.org|isca-archive\.org|ndss-symposium\.org|iacr\.org|dagstuhl\.de|scitepress\.org|plos\.org|mdpi\.com|mdpi-res\.com|frontiersin\.org|nature\.com|springer\.com|springeropen\.com|biomedcentral\.com|hindawi\.com|wiley\.com|peerj\.com|elifesciences\.org|ieee\.org|acm\.org|sciencedirect\.com|tandfonline\.com|sagepub\.com|iop\.org|zenodo\.org|hal\.science|osf\.io|preprints\.org|techrxiv\.org|biorxiv\.org|medrxiv\.org|europepmc\.org|nih\.gov|semanticscholar\.org|core\.ac\.uk|edu|ac\.[a-z]{2}|edu\.[a-z]{2})$/;
 const CAP = 40e6, got = []; let live = 0;
+// PubMed Central's open files: only the articles' own pictures and PDFs, from this one address.
+const BOX = 'pmc-oa-opendata.s3.amazonaws.com', box = u => u.hostname === BOX && /^\/PMC\d+\.\d+\/[\w.%+-]+\.(?:jpe?g|png|gif|pdf)$/i.test(u.pathname), gotP = [];
+const picT = h => h[0] === 0xff && h[1] === 0xd8 ? 'image/jpeg' : h.subarray(0, 4).toString('latin1') === '\x89PNG' ? 'image/png' : h.subarray(0, 4).toString('latin1') === 'GIF8' ? 'image/gif' : '';
 async function paper(q, r) {
   const cors = { 'access-control-allow-origin': SITE, vary: 'origin' }, no = (c, error) => { r.writeHead(c, { ...cors, 'content-type': 'application/json' }); r.end(JSON.stringify({ error })); };
   if (q.headers.origin !== SITE) return no(403, 'origin');
-  const now = Date.now(); while (got.length && got[0] < now - 36e5) got.shift(); if (got.length >= 60 || live >= 3) return no(429, 'busy'); got.push(now); live++;
+  let u; try { u = new URL(new URL(q.url, 'http://x').searchParams.get('u') || ''); } catch { return no(400, 'host'); }
+  const pic = box(u) && !/\.pdf$/i.test(u.pathname), L = pic ? gotP : got, now = Date.now(); while (L.length && L[0] < now - 36e5) L.shift(); if (L.length >= (pic ? 400 : 60) || live >= 3) return no(429, 'busy'); L.push(now); live++;
   const c = new AbortController(), t = setTimeout(() => c.abort(), 90000); r.on('close', () => c.abort());
   try {
-    let u = new URL(new URL(q.url, 'http://x').searchParams.get('u') || ''), a;
+    let a;
     for (let i = 0; ; i++) {
-      if (u.protocol !== 'https:' || u.port || u.username || !PAPER.test(u.hostname)) return no(400, 'host');
+      if (u.protocol !== 'https:' || u.port || u.username || !(PAPER.test(u.hostname) || box(u))) return no(400, 'host');
       a = await fetch(u, { redirect: 'manual', signal: c.signal, headers: { accept: 'application/pdf,*/*;q=0.5', 'user-agent': `Mozilla/5.0 (compatible; raff-reader/1.0; +${SITE})` } });
       const l = a.status >= 300 && a.status < 400 && a.headers.get('location'); if (!l) break; await a.body?.cancel(); if (i > 5) return no(502, 'redirects'); u = new URL(l, u);
     }
@@ -88,7 +92,7 @@ async function paper(q, r) {
     let n = 0, head = Buffer.alloc(0), on = false;
     for await (const b of a.body) {
       n += b.length; if (n > CAP) throw Error('size');
-      if (!on) { head = Buffer.concat([head, b]); if (head.length < 1024 && n < 1024) continue; if (!head.subarray(0, 1024).includes('%PDF-')) { c.abort(); return no(415, 'not a pdf'); } on = true; r.writeHead(200, { ...cors, 'content-type': 'application/pdf', 'cache-control': 'private, max-age=86400' }); r.write(head); continue; }
+      if (!on) { head = Buffer.concat([head, b]); if (head.length < 1024 && n < 1024) continue; const ty = pic ? picT(head) : head.subarray(0, 1024).includes('%PDF-') ? 'application/pdf' : ''; if (!ty) { c.abort(); return no(415, pic ? 'not a picture' : 'not a pdf'); } on = true; r.writeHead(200, { ...cors, 'content-type': ty, 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=86400' }); r.write(head); continue; }
       if (!r.write(b)) await new Promise(ok => { r.once('drain', ok); r.once('close', ok); });
     }
     if (!on) return no(415, 'not a pdf'); r.end(); console.log('paper', u.hostname, n);
