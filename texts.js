@@ -946,3 +946,227 @@ Knowledge is power|المعرفة قوة||Read the rules first, because knowledg
 Time is money|الوقت ثمين كالمال|الوقت من ذهب|Let us start at once, because time is money.|لنبدأ حالاً، فالوقت من ذهب.`;
 const EXPR = Object.entries({ v: EXPR_V, i: EXPR_I, p: EXPR_P }).flatMap(([k, s]) => s.split('\n').map(l => { const [w, m, n, c, ct] = l.split('|'); return { k, w, m, n, c, ct }; }));
 EXPR.forEach(x => { if (x.k === 'i' && !Object.hasOwn(IDIOM, x.w)) IDIOM[x.w] = x.m; if (x.k === 'v') PHRASAL[x.w] ||= x.m; });
+// C1 words in use: the translated sentence, two usual partners {right/wrong/wrong} with their meaning, and the word family (n, v, adj, adv, opp).
+const COL_ = `acknowledge|قلّما يعترف القادة بأخطائهم علناً.|acknowledge {receipt/reception/receiving} of an email=يؤكد استلام بريد|be {widely/heavily/strongly} acknowledged as an expert=يُعترف به خبيراً على نطاق واسع|acknowledgement/acknowledgment,n,إقرار أو اعتراف
+adverse|أُلغيت الرحلة بسبب سوء الأحوال الجوية.|have an adverse {effect/affect/result} on health=يؤثر سلباً في الصحة|adverse weather {conditions/situations/statuses}=أحوال جوية سيئة|adversity,n,محنة أو شدّة;adversely,adv,سلباً
+advocate|يدعو كثير من الأطباء إلى المشي بانتظام.|advocate {for/to/at} change=يناصر التغيير|a strong advocate {of/to/from} reform=مناصر قوي للإصلاح|advocacy,n,مناصرة
+allocate|يجب أن نخصّص وقتاً أطول للاختبار.|allocate {resources/sources/recourses} fairly=يوزّع الموارد بعدل|allocate money {to/at/from} a project=يخصّص مالاً لمشروع|allocation,n,تخصيص
+ambiguous|في العقد جملة غامضة.|an ambiguous {statement/state/station}=تصريح غامض|{deliberately/strongly/highly} ambiguous=غامض عن قصد|ambiguity,n,غموض;unambiguous,opp,واضح لا لبس فيه
+ample|ثمة أدلة وافرة تدعم هذا القول.|have ample {time/hour/minute}=لديه متّسع من الوقت|ample {evidence/evidences/evident}=أدلة وافرة|amply,adv,على نحو وافٍ
+anticipate|لم نتوقع هذا العدد من الأسئلة.|{eagerly/heavily/hardly} anticipated=منتظَر بشوق|anticipate {problems/to problems/for problems}=يتوقع المشكلات ويستعد لها|anticipation,n,توقّع أو ترقّب
+apprehensive|شعرت بالقلق من المقابلة.|apprehensive {about/from/with} the exam=قلق من الامتحان|feel {slightly/lightly/thinly} apprehensive=يشعر بشيء من القلق|apprehension,n,توجّس
+arbitrary|بدا الموعد النهائي اعتباطياً وغير عادل.|an arbitrary {decision/decisive/deciding}=قرار اعتباطي|{purely/strongly/deeply} arbitrary=اعتباطي تماماً|arbitrarily,adv,اعتباطاً
+assertion|لم تدعم البيانات زعمه.|{make/do/say} an assertion=يطلق زعماً|{support/carry/hold up} an assertion with evidence=يدعم زعمه بالدليل|assert,v,يؤكد أو يجزم;assertive,adj,حازم واثق
+bias|انتُقد الاستطلاع بسبب تحيّزه.|bias {against/from/versus} older workers=تحيّز ضد العمال الأكبر سناً|{show/do/say} bias=يُظهر تحيّزاً|biased,adj,متحيّز;unbiased,adj,محايد
+bolster|تعزّز الأرقام الجديدة حجة الداعين إلى الإصلاح.|bolster {confidence/confident/confidential}=يعزّز الثقة|bolster a {claim/claimer/acclaim}=يدعم زعماً|
+coherent|يقدّم مقالها حجة مترابطة.|a coherent {strategy/strategic/strategist}=استراتيجية متماسكة|{logically/strongly/heavily} coherent=متماسك منطقياً|coherence,n,ترابط أو تماسك;incoherent,opp,مفكّك غير مترابط
+coincide|سيتزامن الاجتماع مع العطلة.|coincide {with/to/by} the holiday=يتزامن مع العطلة|{happen/make/get} to coincide=يصادف أن يتزامن|coincidence,n,مصادفة;coincidental,adj,عرضي من قبيل المصادفة
+commence|سيبدأ العمل يوم الاثنين القادم.|commence legal {proceedings/proceeds/processings}=يباشر إجراءات قضائية|{due/owed/dated} to commence in May=مقرر أن يبدأ في أيار|commencement,n,بدء
+compelling|قدّم سبباً مقنعاً للبقاء.|compelling {evidence/evident/evidently}=دليل مقنع|make a compelling {case/affair/thing} for change=يقدّم حجة مقنعة للتغيير|compel,v,يُجبر أو يُلزم
+comply|يجب أن يلتزم جميع الموظفين بقواعد السلامة.|comply {with/to/by} the law=يمتثل للقانون|{fail/miss/lose} to comply=لا يمتثل|compliance,n,امتثال;compliant,adj,ممتثل
+comprehensive|يقدّم الدليل عرضاً شاملاً.|a comprehensive {review/revise/revived} of the research=مراجعة شاملة للأبحاث|{fully/deeply/strictly} comprehensive=شامل تماماً|comprehensively,adv,على نحو شامل
+concede|اضطر المدير إلى الإقرار بأن الخطة فشلت.|concede {defeat/defeated/loser}=يقرّ بالهزيمة|{reluctantly/hardly/lately} concede=يقرّ على مضض|concession,n,تنازل
+consensus|لا إجماع على الطريقة الأفضل.|{reach/arrive/do} a consensus=يتوصّل إلى إجماع|a {broad/thick/tall} consensus on the issue=توافق واسع على المسألة|
+constraint|كان الوقت هو القيد الرئيس على المشروع.|{financial/finance/financier} constraints=قيود مالية|{impose/do/press} constraints on spending=يفرض قيوداً على الإنفاق|constrain,v,يقيّد
+contradict|يناقض التقريران أحدهما الآخر.|contradict {each other/with each other/to each other}=يناقض أحدهما الآخر|{directly/straightly/heavily} contradict=يناقض مباشرة|contradiction,n,تناقض;contradictory,adj,متناقض
+controversial|ما زال القانون الجديد مثيراً للجدل.|a {highly/heavily/hardly} controversial decision=قرار مثير لجدل شديد|{prove/make/do} controversial=يتبيّن أنه مثير للجدل|controversy,n,جدل
+convey|قد تنقل رسالة قصيرة دفئاً كثيراً.|convey {a message/with a message/about a message}=ينقل رسالة|convey information {to/at/for} the reader=ينقل المعلومة إلى القارئ|
+credible|نحتاج إلى مصدر موثوق لهذا الرقم.|a credible {threat/threaten/threatening}=تهديد جدّي|a credible {source/resource/sauce} of information=مصدر معلومات موثوق|credibility,n,مصداقية
+crucial|النوم حاسم للذاكرة.|{play/do/make} a crucial role=يؤدي دوراً حاسماً|{absolutely/very much/strongly} crucial=حاسم تماماً|crucially,adv,والأهم من ذلك
+curb|تريد المدينة أن تحدّ من ضجيج المرور.|put a curb {on/in/to} spending=يضع حداً للإنفاق|curb {inflation/inflated/inflatable}=يكبح التضخم|
+daunting|قد يبدو تعلّم لغة أمراً مهيباً في البداية.|{face/front/stand} a daunting task=يواجه مهمة مهيبة|seem daunting {at first/at begin/in first}=يبدو مخيفاً في البداية|daunt,v,يُرهب أو يثبّط;undaunted,adj,غير هيّاب
+depict|تسعى الرواية إلى تصوير حياة القرية.|depict him {as/like/to be as} a hero=يصوّره بطلاً|{vividly/livingly/vivid} depict=يصوّر بحيوية|depiction,n,تصوير
+deteriorate|بدأت صحته تتدهور الشتاء الماضي.|{rapidly/fastly/rapid} deteriorate=يتدهور سريعاً|deteriorate {into/at/on} violence=يتدهور إلى عنف|deterioration,n,تدهور
+diminish|لم يخفّ الضجيج حتى منتصف الليل.|diminish {in/at/on} importance=تقلّ أهميته|diminishing {returns/turns/backs}=عوائد متناقصة|
+discrepancy|وجد المدقق تفاوتاً في الحسابات.|a discrepancy {between/of from/inside} the two figures=تفاوت بين الرقمين|{explain/tell/speak} the discrepancy=يفسّر التفاوت|
+disrupt|قد يعطّل إضرابٌ خدمات القطار.|{severely/hardly/thickly} disrupt=يعطّل بشدة|disrupt train {services/servings/servants}=يعطّل خدمات القطارات|disruption,n,تعطيل أو اضطراب;disruptive,adj,مُعطِّل مُربك
+diverse|يجمع الفريق مهارات متنوعة.|a diverse {range/ranger/arrange} of topics=طيف متنوع من الموضوعات|{culturally/culture/cultured} diverse=متنوع ثقافياً|diversity,n,تنوّع;diversify,v,ينوّع
+elaborate|هلّا توسّعت في شرح نقطتك الثانية؟|elaborate {on/to/in} a point=يفصّل في نقطة|{refuse/deny/reject} to elaborate=يرفض ذكر التفاصيل|elaboration,n,تفصيل أو توسّع
+elusive|تبيّن أن الحل البسيط صعب المنال.|{remain/stay on/rest} elusive=يظل صعب المنال|an elusive {goal/goalie/aiming}=هدف بعيد المنال|elude,v,يفلت من أو يستعصي على
+emerge|بدأت أنماط واضحة تظهر من البيانات.|emerge {from/of/off} the crisis=يخرج من الأزمة|emerge {as/like/to} a leader=يبرز قائداً|emergence,n,ظهور;emerging,adj,ناشئ صاعد
+emphasise|يشدّد المعلمون على قيمة التدريب.|emphasise {the need/on the need/about the need} for change=يشدّد على الحاجة إلى التغيير|emphasise the importance {of/from/to} sleep=يشدّد على أهمية النوم|emphasis,n,تشديد أو تركيز;emphatic,adj,حازم قاطع
+encounter|كثيراً ما يواجه المستخدمون الجدد الخطأ نفسه.|encounter {difficulties/with difficulties/to difficulties}=يواجه صعوبات|a {chance/hazard/suddenly} encounter=لقاء بالمصادفة|
+endeavour|تأليف كتاب مسعى يعيشه المرء وحده.|an {ambitious/ambition/ambitiously} endeavour=مسعى طموح|endeavour {to/for/in} help=يسعى إلى المساعدة|
+enhance|الإضاءة الجيدة تحسّن أي غرفة.|enhance the {quality/qualify/equality} of life=يحسّن جودة الحياة|{greatly/highly/strong} enhance=يحسّن كثيراً|enhancement,n,تحسين
+erratic|أظهر الخادم سلوكاً متقلباً طوال اليوم.|erratic {behaviour/behave/behaving}=سلوك متقلب|an erratic sleep {pattern/patron/model}=نمط نوم غير منتظم|erratically,adv,بصورة متقلبة
+exacerbate|لن يفعل الصراخ سوى أن يفاقم المشكلة.|{further/farther/furthest} exacerbate the problem=يزيد المشكلة تفاقماً|exacerbate {tensions/tensed/tensely}=يؤجّج التوترات|exacerbation,n,تفاقم
+exceed|يجب ألا تتجاوز التكاليف الميزانية.|exceed {expectations/expecting/expectancy}=يفوق التوقعات|exceed the speed {limit/limitation/border}=يتجاوز السرعة المسموحة|excess,n,فائض أو إفراط;excessive,adj,مفرط
+explicit|أعطت الفريق تعليمات صريحة.|explicit {instructions/instructors/constructions}=تعليمات صريحة|be explicit {about/from/at} the goal=يكون صريحاً بشأن الهدف|explicitly,adv,صراحةً;implicit,opp,ضمني
+feasible|الخطة طموحة لكنها ممكنة التنفيذ.|{economically/economy/economics} feasible=مجدٍ اقتصادياً|a feasible {solution/solve/solving}=حل قابل للتنفيذ|feasibility,n,جدوى أو قابلية التنفيذ
+fluctuate|تتذبذب الأسعار مع المواسم.|fluctuate {between/among/inside} 10 and 20 degrees=يتذبذب بين 10 و20 درجة|{wildly/strong/highly} fluctuate=يتذبذب بشدة|fluctuation,n,تذبذب
+foster|تنمّي المجموعات الصغيرة نقاشاً صادقاً.|foster a {sense/sensor/sensitive} of community=ينمّي الشعور بالانتماء|foster {cooperation/cooperative/cooperate}=يعزّز التعاون|
+hinder|قد يعيق سوء التخطيط التقدم.|hinder {progress/progressive/progressed}=يعيق التقدم|hinder him {from/of/to} finishing=يعيقه عن الإنهاء|hindrance,n,عائق
+implement|استغرق تطبيق النظام الجديد سنة.|implement a {policy/police/politic}=يطبّق سياسة|{fully/fullness/filled} implement the plan=ينفّذ الخطة كاملة|implementation,n,تنفيذ أو تطبيق
+implication|فكّر في كل تبعة قبل أن تقرر.|{have/do/make} serious implications for=له تبعات خطيرة على|the implications {of/from/to} the decision=تبعات القرار|imply,v,يلمّح إلى أو يعني ضمناً
+incentive|المكافأة حافز قوي للإنهاء مبكراً.|{offer/do/say} an incentive=يقدّم حافزاً|{tax/taxi/taxing} incentives=حوافز ضريبية|incentivise,v,يحفّز
+inevitable|كان بعض التأخير حتمياً.|{almost/most/mostly of} inevitable=شبه حتمي|an inevitable {consequence/sequence/consequent} of growth=عاقبة حتمية للنمو|inevitably,adv,حتماً لا محالة;inevitability,n,حتمية
+inherent|كل استثمار ينطوي على مخاطرة ملازمة له.|inherent {in/at/by} the system=متأصّل في النظام|an inherent {weakness/weaken/weakly}=ضعف متأصّل|inherently,adv,بطبيعته
+integrity|تُحترم لنزاهتها.|{academic/academy/academically} integrity=النزاهة الأكاديمية|a person {of/from/by} integrity=شخص نزيه|
+intricate|كان الباب مغطى بنقوش دقيقة.|intricate {details/detailed/detain}=تفاصيل دقيقة|an intricate {pattern/patron/pattering}=نقش دقيق التفاصيل|intricacy,n,دقة التفاصيل أو تعقيدها
+legitimate|أثاروا مخاوف مشروعة.|{perfectly/perfect/perfection} legitimate=مشروع تماماً|a legitimate {reason/reasoned/reasoner}=سبب مشروع|legitimacy,n,شرعية
+lucrative|ترك وظيفة مُربحة ليعمل في التعليم.|{highly/heavily/deeply} lucrative=مُربح جداً|a lucrative {deal/dealer/dealt}=صفقة مُربحة|
+meticulous|كان التقرير ثمرة بحث شديد الدقة.|meticulous {attention/intention/attendance} to detail=عناية شديدة بالتفاصيل|meticulous {about/from/at} her notes=شديدة العناية بملاحظاتها|meticulously,adv,بعناية شديدة
+mitigate|تساعد الأشجار على تخفيف حر الصيف.|mitigate the {impact/impart/compact} of the crisis=يخفّف أثر الأزمة|mitigate {risks/risky/from risks}=يقلّل المخاطر|mitigation,n,تخفيف
+notion|رفض فكرة أن الموهبة تكفي.|{reject/object/disagree} the notion=يرفض الفكرة|a {vague/vacant/wavy} notion=فكرة غامضة|
+obsolete|ذلك الجهاز متقادم الآن.|{become/make/do} obsolete=يصبح متقادماً|{render/do/bring} the device obsolete=يجعل الجهاز متقادماً|obsolescence,n,تقادم
+outcome|لم يستطع أحد أن يتنبأ بالنتيجة.|the {final/finale/finally} outcome=النتيجة النهائية|{predict/predicate/protect} the outcome=يتنبأ بالنتيجة|
+overlook|يسهل إغفال الأخطاء الصغيرة.|{easily/easy/ease} overlooked=يسهل إغفاله|overlook {a detail/from a detail/on a detail}=يغفل عن تفصيل|
+paramount|النظافة في المستشفى بالغة الأهمية.|of paramount {importance/important/import}=بالغ الأهمية|be paramount {to/at/from} us=بالغ الأهمية عندنا|
+perceive|ينظر الناس إلى الحدث نفسه بطرق مختلفة.|perceive it {as/like/to} a threat=ينظر إليه بوصفه تهديداً|be {widely/wide/width} perceived as fair=يراه كثيرون عادلاً|perception,n,إدراك أو نظرة;perceptive,adj,نافذ البصيرة
+persistent|ينبغي فحص السعال المستمر.|persistent {in/on/of} his efforts=مثابر في جهوده|a persistent {problem/problematic/probably}=مشكلة مستمرة|persist,v,يثابر أو يستمر;persistence,n,مثابرة
+pervasive|أصبحت الهواتف الذكية منتشرة في كل مكان.|{increasingly/increase/increased of} pervasive=يزداد انتشاراً|a pervasive {influence/influenza/fluency}=تأثير منتشر|pervade,v,ينتشر في أو يعمّ
+pragmatic|نحتاج إلى نهج عملي في هذه المسألة.|{take/do/go} a pragmatic approach=يتبع نهجاً عملياً|pragmatic {about/from/for} the cost=عملي في مسألة التكلفة|pragmatism,n,الواقعية العملية
+preliminary|تبدو النتائج الأولية واعدة.|preliminary {findings/founders/foundings}=نتائج أولية|a preliminary {stage/stadium/stair}=مرحلة تمهيدية|
+prevalent|هذا الخطأ شائع بين المبتدئين.|prevalent {among/between/inside of} teenagers=شائع بين المراهقين|become {more/most of/very more} prevalent=يزداد شيوعاً|prevalence,n,انتشار أو شيوع;prevail,v,يسود
+profound|ترك الكتاب أثراً عميقاً فيّ.|a profound {impact/impacted/compact} on society=أثر عميق في المجتمع|profound {changes/chances/changed}=تغيّرات عميقة|profoundly,adv,بعمق
+prompt|قد يدفع الخبر إلى نقاش عام.|prompt him {to/for/in} act=يدفعه إلى التحرك|take prompt {action/act/actor}=يتخذ إجراءً سريعاً|promptly,adv,على الفور
+reluctant|كان متردداً في طلب المساعدة.|reluctant {to/for/from} speak=متردد في الكلام|{understandably/understanding/understood} reluctant=متردد لأسباب مفهومة|reluctance,n,تردّد;reluctantly,adv,على مضض
+resolve|تمكنوا من حل الخلاف بهدوء.|resolve a {conflict/conflicted/conflicting}=يحلّ نزاعاً|resolve {to/for/at} try again=يعقد العزم على المحاولة مجدداً|resolution,n,حلّ أو قرار;unresolved,adj,لم يُحلّ بعد
+robust|يحتاج البرنامج إلى نظام متين للنسخ الاحتياطي.|a robust {defence/defend/defensive} of the plan=دفاع قوي عن الخطة|{prove/do/make} robust=يثبت أنه متين|robustness,n,متانة
+scrutiny|خضع القرار لتدقيق الرأي العام.|come {under/to/below} scrutiny=يخضع للتدقيق|{withstand/understand/outstand} close scrutiny=يصمد أمام التدقيق|scrutinise,v,يدقّق في
+stem from|ينبع معظم هذه الأخطاء من ضعف التواصل.|stem {directly/direct/director} from=ينبع مباشرة من|stem from a {lack/luck/leak} of sleep=ينبع من قلة النوم|
+subtle|ثمة فرق دقيق بين الكلمتين.|a subtle {difference/differ/different}=فرق دقيق|a subtle {hint/hunt/hinge}=تلميح خفيّ|subtlety,n,دقة أو خفاء;subtly,adv,بخفاء
+surpass|يُتوقع أن تتخطى المبيعات رقم العام الماضي القياسي.|{far/long/wide} surpass=يفوق بكثير|surpass all {expectations/excepting/expecting}=يفوق كل التوقعات|unsurpassed,adj,لا يُضاهى
+sustain|يصعب الحفاظ على الانتباه ساعات.|sustain {growth/grown/grower}=يحافظ على النمو|sustain an {injury/injured/injure}=يُصاب بجرح|sustainable,adj,مستدام;sustainability,n,استدامة
+tangible|أثمر المشروع فوائد ملموسة.|tangible {evidence/evident/evidences}=دليل ملموس|{produce/product/productive} tangible results=يُثمر نتائج ملموسة|intangible,opp,غير ملموس
+undermine|قد يقوّض النقد المستمر الثقة.|undermine {confidence/confident/confidential}=يقوّض الثقة|{seriously/serious/seriousness} undermine=يقوّض بشدة|
+unprecedented|سبّبت العاصفة أضراراً غير مسبوقة.|{on/at/by} an unprecedented scale=على نطاق غير مسبوق|an unprecedented {rise/arise/arouse} in prices=ارتفاع غير مسبوق في الأسعار|precedent,n,سابقة
+versatile|هي مهندسة متعددة المهارات.|a versatile {tool/toll/tall}=أداة متعددة الاستخدامات|{extremely/extreme/extremity} versatile=متعدد الاستخدامات إلى حد بعيد|versatility,n,تعدّد المهارات أو الاستخدامات
+viable|الطاقة الشمسية الآن خيار قابل للنجاح.|a viable {alternative/alternation/altering}=بديل قابل للنجاح|{financially/finance/financial} viable=قابل للنجاح مالياً|viability,n,قابلية النجاح
+vulnerable|الأنظمة القديمة معرّضة للهجوم.|vulnerable {to/from/for} attack=معرّض للهجوم|{particularly/particular/participating} vulnerable=معرّض للخطر بوجه خاص|vulnerability,n,هشاشة أو قابلية التعرّض للخطر
+warrant|تستدعي هذه الأعراض زيارة الطبيب.|warrant {further/farther/furthest} investigation=يستدعي مزيداً من التحقيق|warrant {attention/attentive/intention}=يستحق الانتباه|unwarranted,adj,لا مبرّر له
+widespread|حظيت الفكرة بتأييد واسع.|{gain/beat/arrive} widespread support=يحظى بتأييد واسع|widespread {use/used/useful}=استخدام واسع|
+yield|لم تُثمر التجربة نتائج واضحة.|yield {results/to results/with results}=يُثمر نتائج|yield {to/for/at} pressure=يرضخ للضغط|`;
+const COL = new Map(COL_.split('\n').map(l => { const [w, ct, a, b, f] = l.split('|'); return [w, { ct, co: [a, b].map(x => x.split('=')), fa: f ? f.split(';').map(x => x.split(',')) : [] }]; }));
+PACK.forEach(x => x.ct = COL.get(x.w)?.ct || '');
+// A situation for every idiom and proverb: the learner picks or writes what fits it.
+const SIT = new Map(`break the ice|اجتمعتَ بزملاء جدد، والجميع صامت محرَج، فتروي طرفة ليبدأ الحديث.
+a piece of cake|يسألك صديقك عن امتحان أنهيته في عشر دقائق دون عناء.
+hit the nail on the head|لخّص زميلك سبب المشكلة في جملة واحدة، فإذا هي الوصف الدقيق الذي غاب عن الجميع.
+once in a blue moon|يسألك أحدهم كم مرة تذهب إلى السينما، وآخر مرة ذهبت فيها كانت قبل سنتين.
+under the weather|استيقظت مزكوماً وبك صداع خفيف، فتعتذر عن الخروج مساءً.
+cost an arm and a leg|أصلحت سيارتك، فجاءت الفاتورة أضعاف ما توقعت.
+bite the bullet|تؤجّل خلع ضرسك منذ أشهر خوفاً من الألم، ثم تقرر أن تذهب اليوم.
+burn the midnight oil|موعد التسليم غداً، وما زلت تعمل على المشروع في الثالثة فجراً.
+hit the books|انتهت العطلة والامتحانات قريبة، فتترك اللعب وتجلس إلى دروسك.
+cut corners|استعمل المقاول مواد رديئة وتخطّى خطوات مهمة لينتهي بسرعة.
+get the ball rolling|الجميع ينتظر من يبدأ المشروع، فتتولى أنت أول مهمة.
+on the same page|قبل توزيع المهام، تريد أن تتأكد أن الفريق كله فهم الخطة بالطريقة نفسها.
+back to square one|رُفض التصميم كله بعد شهر من العمل، وعليكم أن تبدؤوا من جديد.
+the ball is in your court|أرسلت عرضك إلى العميل، ولم يبقَ إلا أن يقرر هو.
+think outside the box|فشلت كل الحلول المعتادة، ويطلب المدير أفكاراً لم يجرّبها أحد.
+go the extra mile|بقيت الممرضة بعد دوامها لتطمئن على مريض، ولم يطلب منها أحد ذلك.
+call it a day|عملتم تسع ساعات، فتقترح أن تتوقفوا الآن وتكملوا غداً.
+kill two birds with one stone|تزور عمّك في مدينة أخرى، وتشتري من سوقها ما تحتاج إليه في الرحلة نفسها.
+let the cat out of the bag|كنتم تحضّرون حفلة مفاجئة، فذكرها أخوك سهواً أمام صاحبها.
+spill the beans|يخفي صديقك خبراً، وأنت تلحّ عليه أن يقوله لك.
+beat around the bush|يطيل زميلك المقدمات، ولا يذكر ما يريده منك.
+bite off more than you can chew|وافق صديقك على ثلاث وظائف جزئية مع دراسته، فلم يستطع أن يتمّ أياً منها.
+a blessing in disguise|فاتتك الطائرة فحزنت، ثم قابلت في المطار من عرض عليك وظيفة أحلامك.
+by the skin of your teeth|علامة النجاح ستون، وحصلت على ستين بالضبط.
+keep an eye on|ستترك حقيبتك دقيقة، وتطلب من صديقك أن ينتبه إليها.
+get out of hand|بدأ الخلاف بمزحة، ثم ارتفعت الأصوات حتى لم يعد أحد يقدر على تهدئته.
+in hot water|حذف موظف ملفات مهمة، فاستدعاه المدير غاضباً ليحاسبه.
+cut to the chase|لديك دقيقتان فقط مع المدير، فتترك المقدمات وتذكر طلبك فوراً.
+hang in there|صديقك متعب في الأسبوع الأخير من تدريب شاق، وتريد أن تشجّعه على الصبر.
+miss the boat|ظل التسجيل مفتوحاً شهراً كاملاً، وتذكّرته بعد إغلاقه بيوم.
+on thin ice|تأخّر الموظف مرتين، وقيل له إن المرة الثالثة تعني الفصل.
+pull your leg|أخبرك أخوك بأن هاتفك انكسر، ثم ضحك وأخرجه سليماً من جيبه.
+play it by ear|لا تعرفون كيف سيكون الطقس، فتقررون أن تختاروا وجهتكم في الطريق.
+rule of thumb|لا تملك ميزاناً، فتقدّر الأرز بكأس لكل شخصين كما يفعل معظم الناس.
+see eye to eye|يوافقك شريكك في كل قرار تقريباً، ونادراً ما تختلفان.
+sit on the fence|طلبتَ رأي زميلك في الخلاف، فرفض أن ينحاز إلى أي طرف.
+with a grain of salt|يبالغ صديقك في قصصه دائماً، فلا تصدّق كل ما يرويه.
+the last straw|تحمّلت إزعاج جارك شهوراً، ثم جاء موقف صغير لم تستطع بعده أن تسكت.
+the tip of the iceberg|اكتشف المدقق خطأين، ويتوقع أن المخفيّ أكبر بكثير.
+turn a blind eye|رأى المراقب طالباً يغش، فتظاهر بأنه لم يره.
+up in the air|لم يُحدَّد موعد السفر ولا مكانه حتى الآن.
+weather the storm|مرّت الشركة بسنة خسائر قاسية، لكنها صمدت حتى تحسّن السوق.
+a drop in the ocean|جمعتم مئة دينار، والمستشفى يحتاج إلى مليون.
+learn the ropes|بدأت وظيفة جديدة، وتقضي أسبوعك الأول في معرفة كيف تسير الأمور فيها.
+out of the blue|اتصل بك زميل لم تسمع عنه شيئاً منذ عشر سنوات، ودون أي مقدمات.
+raise the bar|كان عرض زميلتك رائعاً، حتى صار الجميع مطالَباً بمستوى أعلى.
+ring a bell|سمعت اسماً تشعر أنه مرّ بك من قبل، لكنك لا تذكر أين.
+touch base|تريد مكالمة قصيرة مع زميلك يوم الأحد، لتعرفا أين وصل كل منكما.
+the elephant in the room|يعرف الجميع أن الشركة على وشك الإفلاس، ولا أحد يذكر ذلك في الاجتماع.
+a double-edged sword|يعينك الهاتف على الدراسة، ويشتّتك عنها في الوقت نفسه.
+in the long run|الحذاء الجيد أغلى اليوم، لكنه يوفّر عليك المال بعد سنوات.
+food for thought|طرح المحاضر سؤالاً ظل يشغل ذهنك أياماً.
+a steep learning curve|البرنامج الجديد صعب في أسابيعه الأولى، وعليك أن تتعلم الكثير بسرعة.
+jump on the bandwagon|افتتح جارك مقهى لأن الجميع يفتتحون مقاهي، لا لأنه يحب هذا العمل.
+read between the lines|كتب لك صديقك «كل شيء بخير»، لكنك فهمت من أسلوبه أنه منزعج.
+Actions speak louder than words|وعدك زميلك بالمساعدة عشر مرات، ولم يساعدك مرة واحدة.
+Better late than never|وصلتك تهنئة صديقك بالتخرج بعد شهر كامل، ففرحت بها مع ذلك.
+Practice makes perfect|يشكو أخوك من بطئه في الطباعة، فتنصحه بأن يتمرّن كل يوم حتى يتقنها.
+The early bird catches the worm|وصلت قبل أن يفتح المتجر بساعة، فحصلت على آخر قطعة مخفّضة.
+Don't judge a book by its cover|ترددت أمام مطعم قديم الواجهة، وصديقك يعرف أن طعامه ممتاز.
+A bird in the hand is worth two in the bush|لديك عرض عمل مؤكد، وتفكر في رفضه انتظاراً لعرض أفضل قد لا يأتي.
+Birds of a feather flock together|لاحظت أن محبي البرمجة في صفك يجلسون معاً دائماً.
+When in Rome, do as the Romans do|سافرت إلى اليابان، ورأيت الناس يخلعون أحذيتهم عند الباب، ففعلت مثلهم.
+There is no smoke without fire|كثر الكلام عن إفلاس الشركة، وترى أنه لا ينتشر من فراغ.
+Don't count your chickens before they hatch|أجرى صديقك مقابلة عمل أمس، وبدأ اليوم يخطط كيف ينفق الراتب.
+Don't put all your eggs in one basket|يريد صديقك أن يضع كل مدخراته في شركة واحدة.
+Rome wasn't built in a day|تشعر بالإحباط لأنك لم تتقن الفرنسية بعد شهرين فقط.
+Strike while the iron is hot|أُعجب المدير بفكرتك اليوم، وهذا أنسب وقت لتطلب ميزانيتها قبل أن يبرد حماسه.
+Necessity is the mother of invention|انقطعت الكهرباء ولا شموع في البيت، فصنع جدّك مصباحاً من علبة وفتيل.
+Too many cooks spoil the broth|يعدّل ستة أشخاص التصميم نفسه، وكل واحد يغيّر ما فعله الآخر، فساء العمل.
+Look before you leap|يريد صديقك أن يترك وظيفته غداً، ولم يدرس ما سيحدث بعد ذلك.
+Honesty is the best policy|كسرت شيئاً لصديقك، وتفكر: هل تخفي الأمر أم تخبره؟
+All that glitters is not gold|يعد إعلان بربح كبير دون تعب، ويبهرك شكله، لكنك تشك فيه.
+Every cloud has a silver lining|أُلغيت رحلتك، لكنك قضيت بسبب ذلك أسبوعاً جميلاً مع عائلتك.
+The pen is mightier than the sword|غيّرت مقالة صحفي رأي الناس، بعد أن عجزت القوة عن ذلك.
+Slow and steady wins the race|يحفظ زميلك نصف صفحة كل يوم دون انقطاع، فسبق من كان يسرع ثم يتوقف.
+Out of sight, out of mind|كان صديقك يتصل بك يومياً، ثم انتقل إلى بلد آخر ونسيك.
+Absence makes the heart grow fonder|سافر أخوك للدراسة، ومنذ سفره ازداد تعلّقكم به.
+No pain, no gain|تؤلمك عضلاتك بعد التمرين، فيذكّرك مدربك بأن النتيجة لا تأتي دون تعب.
+You reap what you sow|أهمل الطالب دروسه طوال السنة، فرسب في آخرها.
+Prevention is better than cure|تغيّر زيت السيارة في موعده كي لا يتعطل محركها.
+Once bitten, twice shy|خدعك بائع على الإنترنت مرة، فصرت تخاف الشراء من أي موقع.
+Easy come, easy go|ربح جارك مبلغاً في مسابقة، وأنفقه كله في أسبوع.
+It takes two to tango|تشاجر أخواك، وكل منهما يلوم الآخر، وأنت ترى أنهما مسؤولان معاً.
+Two heads are better than one|عجزت عن حل المسألة وحدك، فاقترح زميلك أن تفكرا فيها معاً.
+Many hands make light work|نظّف عشرون متطوعاً الحديقة كلها في نصف ساعة.
+Don't cry over spilt milk|انكسر كوبك المفضّل قبل أسبوع، وما زلت حزيناً عليه ولا سبيل إلى إصلاحه.
+A friend in need is a friend indeed|مرضت أسبوعاً، فلم يبقَ إلى جانبك إلا صديق واحد.
+When the cat's away, the mice will play|خرج المعلم من الصف، فترك الطلاب كتبهم وبدؤوا يلعبون.
+Don't bite the hand that feeds you|يسخر الموظف علناً من الشركة التي درّبته ودفعت تكاليف دراسته.
+Beggars can't be choosers|استعار صديقك سيارتك لأنه لا يملك غيرها، ثم اشتكى من لونها.
+If it ain't broke, don't fix it|يريد زميلك أن يعيد كتابة برنامج يعمل بلا مشكلات منذ سنوات.
+The grass is always greener on the other side|يظن صديقك أن كل وظيفة أخرى أفضل من وظيفته.
+Curiosity killed the cat|فتحت أختك رسالة ليست لها، فوقعت في مشكلة كبيرة.
+Where there's a will, there's a way|تعلّم رجل كفيف البرمجة رغم كل الصعوبات، لأنه أصرّ على ذلك.
+You can't teach an old dog new tricks|حاولت مراراً أن تقنع جدّك بالدفع عبر الهاتف، ويعود في كل مرة إلى النقد.
+Don't look a gift horse in the mouth|أهداك عمّك ساعة، فبدأت تبحث عن عيوبها.
+Better safe than sorry|السماء صافية، ومع ذلك تأخذ المظلة احتياطاً.
+Haste makes waste|كتبت التقرير على عجل، فامتلأ بالأخطاء واضطررت إلى كتابته من جديد.
+Knowledge is power|قرأت قانون العمل قبل توقيع العقد، فاستطعت أن تفاوض وأنت واثق.
+Time is money|تأخر الاجتماع نصف ساعة، والمدير منزعج لأن كل دقيقة تكلّف الشركة.`.split('\n').map(l => l.split('|')));
+// Expressions that could fit the same situation are never offered against each other.
+const SIMX = `let the cat out of the bag;spill the beans
+burn the midnight oil;hit the books;go the extra mile
+beat around the bush;cut to the chase
+in hot water;on thin ice;get out of hand
+break the ice;get the ball rolling
+on the same page;see eye to eye;touch base
+play it by ear;up in the air
+hang in there;weather the storm;bite the bullet
+learn the ropes;a steep learning curve;bite off more than you can chew
+go the extra mile;raise the bar
+the elephant in the room;turn a blind eye;the tip of the iceberg
+get out of hand;the last straw
+a blessing in disguise;a double-edged sword
+with a grain of salt;read between the lines
+by the skin of your teeth;miss the boat
+Look before you leap;Better safe than sorry;Prevention is better than cure;Haste makes waste;Once bitten, twice shy;Don't count your chickens before they hatch
+Slow and steady wins the race;Rome wasn't built in a day;Haste makes waste;Practice makes perfect;No pain, no gain;Where there's a will, there's a way
+Two heads are better than one;Many hands make light work
+A bird in the hand is worth two in the bush;Don't count your chickens before they hatch;Don't put all your eggs in one basket;Look before you leap;The grass is always greener on the other side
+Don't judge a book by its cover;All that glitters is not gold;There is no smoke without fire
+Strike while the iron is hot;The early bird catches the worm;Time is money
+Beggars can't be choosers;Don't look a gift horse in the mouth;Don't bite the hand that feeds you
+You reap what you sow;No pain, no gain;Practice makes perfect;Actions speak louder than words
+Every cloud has a silver lining;Don't cry over spilt milk;Better late than never
+Knowledge is power;The pen is mightier than the sword;Look before you leap
+Honesty is the best policy;Actions speak louder than words
+Necessity is the mother of invention;Where there's a will, there's a way
+Curiosity killed the cat;Look before you leap;You reap what you sow`.split('\n').map(l => new Set(l.split(';')));
