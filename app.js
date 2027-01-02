@@ -365,8 +365,8 @@ const V = {
     <section><div class="sec-h"><h2 class="sp">مقترحة لك</h2><button class="sec" data-a="dlg" data-v="tops">المواضيع</button></div>
     <div class="chips stp" role="group" aria-label="الموضوع"><button data-a="stp" data-q="" aria-pressed="${!tp}">الكل</button>${s.tp.map(t => `<button data-a="stp" data-q="${esc(t.q)}" aria-pressed="${tp === t.q}"><bdi>${esc(t.n)}</bdi></button>`).join('')}</div>
     <div class="seg2" role="group" aria-label="الترتيب"><button data-a="sm" data-m="new" aria-pressed="${m === 'new'}">الأحدث</button><button data-a="sm" data-m="top" aria-pressed="${m === 'top'}">الأكثر استشهاداً</button></div>
-    ${sciE && !sciB ? `<p class="mut">${sciE}</p>` : ''}${l.map(sciRow).join('') || `<p class="mut" role="status">${!s.tp.length ? 'اختر موضوعاً واحداً على الأقل.' : sciB ? 'تُجلب الأوراق…' : navigator.onLine === false ? 'تظهر الأوراق المقترحة عند الاتصال بالإنترنت.' : sciE ? '' : 'لا أوراق جديدة في هذا الموضوع الآن.'}</p>`}
-    ${l.length && !sciB ? '<button class="sec" style="margin-top:12px" data-a="feed">حدّث القائمة</button>' : ''}</section>`}</div>`;
+    ${sciE && !sciB ? `<p class="mut">${sciE}</p>` : ''}${l.slice(0, F.smo ? 99 : 20).map(sciRow).join('') || `<p class="mut" role="status">${!s.tp.length ? 'اختر موضوعاً واحداً على الأقل.' : sciB ? 'تُجلب الأوراق…' : navigator.onLine === false ? 'تظهر الأوراق المقترحة عند الاتصال بالإنترنت.' : sciE ? '' : 'لا أوراق جديدة في هذا الموضوع الآن.'}</p>`}
+    ${l.length && !sciB ? `<div class="row" style="margin-top:12px">${l.length > 20 && !F.smo ? '<button class="sec" data-a="smo">اعرض المزيد</button>' : ''}<button class="sec" data-a="feed">حدّث القائمة</button></div>` : ''}</section>`}</div>`;
   },
   sci() {
     const p = R.p; if (!p) return V.papers(); const b = mine(p), ok = p.ax || p.pdf?.length, u = sciLink(p);
@@ -1150,7 +1150,7 @@ addEventListener('pagehide', () => { keepPos(); punch(); });
 const OAW = 'https://api.openalex.org/works', OASEL = 'id,doi,ids,display_name,publication_date,cited_by_count,authorships,primary_location,locations,abstract_inverted_index,language';
 const TP0 = [
   { n: 'موثوقية السحابة', cs: 1, q: '("cloud systems" OR "cloud services" OR "cloud infrastructure") AND (reliability OR incidents OR failures)' },
-  { n: 'أعطال الذاكرة والتخزين', cs: 1, q: '"DRAM errors" OR "DRAM failures" OR "SSD failures" OR "disk failures" OR "storage reliability" OR "memory reliability"' },
+  { n: 'أعطال الذاكرة والتخزين', cs: 1, q: '(DRAM OR SSD OR "storage systems" OR "erasure coding") AND (failures OR errors)' },
   { n: 'الأنظمة الموزعة', cs: 1, q: '"distributed systems" AND (consensus OR "fault tolerance" OR consistency)' },
   { n: 'وكلاء الذكاء وRAG', cs: 1, q: '"retrieval-augmented generation" AND (agents OR evaluation)' }];
 const sst = () => ({ tp: TP0, hide: [], ...(D.state.get('sci') || {}) }), bks = () => all('books').filter(b => !b.sci), paps = () => all('books').filter(b => b.sci);
@@ -1166,7 +1166,7 @@ async function oaGet(path, q, again) {
   } finally { clearTimeout(t); }
 }
 const sciErr = e => e?.st === 404 ? 'لم أجد هذه الورقة. جرّب البحث بعنوانها.' : e?.st === 429 ? 'بلغت حد البحث المجاني لهذا اليوم. يتجدد غداً.' : navigator.onLine === false ? 'لا يوجد اتصال الآن.' : 'تعذّر الوصول إلى فهرس الأوراق. حاول بعد قليل.';
-const noTags = s => new DOMParser().parseFromString(String(s || ''), 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+const noTags = s => new DOMParser().parseFromString(String(s || ''), 'text/html').body.textContent.replace(/\$([^$]{1,80})\$/g, (m, x) => x.replace(/\\(?:mathcal|mathbf|mathrm|mathbb|mathit|text[a-z]*)\b/g, '').replace(/[{}\\]/g, '').trim()).replace(/\s+/g, ' ').trim();
 function sciOf(w) {
   const L = w.locations || [], src = l => l?.source?.display_name || '', a = []; for (const [k, v] of Object.entries(w.abstract_inverted_index || {})) for (const i of v) if (i < 2000) a[i] = k;
   const ax = axOf(w.ids?.arxiv) || axOf(w.doi) || L.map(l => axOf(l.landing_page_url)).find(Boolean) || '', jr = [w.primary_location, ...L].find(l => l?.source && l.source.type !== 'repository');
@@ -1175,7 +1175,7 @@ function sciOf(w) {
     pdf: [...new Set(L.filter(l => l.is_oa && /^https?:/.test(l.pdf_url || '') && !/\/\/arxiv\.org/.test(l.pdf_url)).map(l => l.pdf_url.replace(/^http:/, 'https:')))].slice(0, 4), abs: a.filter(Boolean).join(' ').replace(/^\s*abstract[:.]?\s+/i, '').slice(0, 3500) };
   SP.set(p.oa, p); return p;
 }
-const sciWho = p => p.n > 2 ? `${p.au[0]} وآخرون` : p.au.join('، '), sciMeta = p => [sciWho(p), p.d.slice(0, 4), p.ven, p.c ? `استشهادات: ${p.c}` : ''].filter(Boolean).map(x => `<bdi>${esc(x)}</bdi>`).join('، ');
+const sciMeta = p => [p.au[0] && `<bdi>${esc(p.au[0])}</bdi>${p.n > 2 ? ' وآخرون' : p.au[1] ? `، <bdi>${esc(p.au[1])}</bdi>` : ''}`, p.d.slice(0, 4), p.ven && `<bdi>${esc(p.ven)}</bdi>`, p.c ? `استشهادات: ${p.c}` : ''].filter(Boolean).join('، ');
 /* suggestions: refreshed once a day, kept for reading offline */
 let sciB = null, sciE = '';
 const feedK = (t, m) => `${m}|${t.q}`, sciM = () => ui.sm === 'top' ? 'top' : 'new';
@@ -1184,7 +1184,7 @@ async function feedT(t, m) {
   for (const mo of m === 'top' ? [240] : [6, 18, 60]) { // a narrow subject looks further back
     const d = new Date(); d.setMonth(d.getMonth() - mo); l = (await oaGet('', { filter: `${f}from_publication_date:${dayKey(d)},${s}`, per_page: 25, select: OASEL, ...(m === 'top' && { sort: 'cited_by_count:desc' }) })).results.map(sciOf).filter(p => p.ax); if (l.length >= 8) break;
   }
-  if (m === 'new') l.sort((a, b) => b.d.localeCompare(a.d)); sciC[feedK(t, m)] = { at: Date.now(), l: l.slice(0, 20) };
+  if (m === 'new') l = l.slice(0, 12).sort((a, b) => b.d.localeCompare(a.d)); sciC[feedK(t, m)] = { at: Date.now(), l: l.slice(0, 20) };
 }
 async function feed(force) {
   const m = sciM(), tp = sst().tp, old = t => { const c = sciC[feedK(t, m)]; return !c || dayKey(new Date(c.at)) !== dayKey(); }, l = tp.filter(t => force || old(t)); if (!l.length || sciB || navigator.onLine === false) return;
@@ -1784,7 +1784,7 @@ const ACT = {
     if (R !== me) return; if (!t) { el.disabled = false; el.textContent = 'ترجم الملخص'; return toast('تعذّرت الترجمة. تحقّق من الاتصال ثم أعد المحاولة.'); } o.textContent = t; o.hidden = false; el.remove(); if (b) { const n = one('books', b.id); if (n) save('books', b.id, { ...n, sci: { ...n.sci, ar: t } }); } else p.ar = t;
   },
   sciask(d) { const b = d.k === 'b' ? one('books', R.id) : null, p = b ? { ...b.sci, t: b.title } : R.p; openChat({ k: 'p', t: p.t, full: `ورقة علمية بعنوان: ${p.t}\nالملخص:\n${p.abs}`, pk: 'sci|' + (p.oa || p.t) }); },
-  sqx() { F.sq = null; render(); }, sall() { F.sall = 1; render(); }, feed: () => feed(true), stp(d) { F.tp = d.q; const x = $('.stp').scrollLeft; render(); $('.stp').scrollLeft = x; $('.stp [aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, sm(d) { ui.sm = d.m; ls('raff-ui', ui); render(); },
+  sqx() { F.sq = null; render(); }, sall() { F.sall = 1; render(); }, smo() { F.smo = 1; const y = $('#main').scrollTop; render(); $('#main').scrollTop = y; }, feed: () => feed(true), stp(d) { F.tp = d.q; const x = $('.stp').scrollLeft; render(); $('.stp').scrollLeft = x; $('.stp [aria-pressed=true]')?.scrollIntoView({ inline: 'nearest', block: 'nearest' }); }, sm(d) { ui.sm = d.m; ls('raff-ui', ui); render(); },
   libgo(d) { F.st = d.v; F.q = ''; go('lib'); },
   vw(d) { const id = X.id, b = one('books', id); if (!b || X.vw === d.v) return; keepPos(); punch(); hide(); X.ro?.disconnect(); X.doc?.destroy?.(); save('books', id, { ...one('books', id), vw: d.v }); openBook(id); },
   vwp(d) { const id = X.id, n = +d.p; ACT.vw({ v: 'pdf' }); const t0 = Date.now(), go1 = () => { if (X?.id !== id || Date.now() - t0 > 20000) return; if (X.doc) { X.p = clamp(n, 1, X.doc.numPages); drawPdf(); } else setTimeout(go1, 60); }; go1(); },
