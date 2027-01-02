@@ -80,7 +80,7 @@
   .written > div { min-width:0; flex:1; }
   h1 { font:400 2.5rem/1.2 Lalezar, Readex, sans-serif; }
   #thumb { width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:3px; background:var(--track); flex:none; }
-  #title { text-align:right; font-size:1rem; font-weight:600; line-height:1.5; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  #title { text-align:right; font:600 1rem/1.5 Readex, Tahoma, sans-serif; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   #meta { color:var(--paper-muted); font-size:.85rem; display:flex; flex-wrap:wrap; column-gap:14px; }
   .stripes { background:var(--track); }
   .stripes div { clip-path:inset(0 0 0 calc((1 - var(--p, 1)) * 100%)); transition:clip-path .6s linear; }
@@ -118,24 +118,35 @@
   .still .stripes div, .still .reel { animation:none; }
   @keyframes fill { from { clip-path:inset(0 0 0 100%); } to { clip-path:inset(0 0 0 0); } }
 
-  form { display:grid; gap:10px; }
+  /* First screen: one box to search or paste into, then what to do with a copied link, then the history. */
+  #gear { position:absolute; left:4px; top:50%; width:48px; min-height:48px; margin-top:-24px; padding:0; background:none; color:var(--paper-muted); }
+  .written { position:relative; }
+  main:is(.focused, .finding) #gear { display:none; }
+  .launching #gear { opacity:0; }
+  .landing #gear { transition:opacity .35s .12s; }
+  form { display:grid; gap:16px; }
   .field { position:relative; }
-  #url { width:100%; height:58px; direction:ltr; padding:0 14px 0 54px; font:inherit; color:inherit; background:var(--field); border:1.5px solid var(--edge); border-radius:10px; }
+  .glass { position:absolute; right:15px; top:18px; color:var(--muted); pointer-events:none; }
+  #url { width:100%; height:58px; direction:ltr; padding:0 48px 0 54px; font:inherit; color:inherit; background:var(--field); border:1.5px solid var(--edge); border-radius:10px; }
   #url:focus { border-color:var(--blue); outline:none; box-shadow:0 0 0 1.5px var(--blue); }
-  #url:placeholder-shown { direction:rtl; padding:0 14px; }
+  #url:placeholder-shown { direction:rtl; padding:0 48px 0 14px; }
   #url::placeholder { color:var(--muted); opacity:1; }
   #clear { position:absolute; left:5px; top:5px; width:48px; min-height:48px; padding:0; background:none; color:var(--muted); }
   .big { min-height:66px; font-size:1.2rem; }
+  #kinds button { flex-direction:column; line-height:1.35; }
+  #kinds small { font-size:.8rem; font-weight:400; opacity:.85; }
+  #kinds small:empty { display:none; }
   #start { display:grid; gap:10px; }
   #ask { margin:0; font-weight:600; }
   .pair.one > * { grid-column:1 / -1; }
-  main.focused #start, main.focused .home { display:none; }
+  main.focused form { display:none; }
   /* The box takes a link or words to look for on YouTube. */
   #url.words { direction:rtl; }
-  main.finding .window, main.finding .home, main.finding:not(.retyped) #start { display:none; }
-  main.finding .written { min-height:64px; }
-  main.finding form { position:sticky; top:0; z-index:1; margin:-8px 0; padding:calc(8px + env(safe-area-inset-top)) 0 8px; background:var(--page); }
-  #results { display:grid; gap:14px; }
+  /* Results take the whole screen; the box stays in reach on top. */
+  main.finding { padding-top:0; }
+  main.finding .tape, main.finding:not(.retyped) #start { display:none; }
+  main.finding form { position:sticky; top:0; z-index:1; gap:10px; padding:calc(12px + env(safe-area-inset-top)) 0 8px; background:var(--page); }
+  #results { display:grid; gap:14px; margin-top:-8px; }
   .found { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0, 1fr); gap:6px; }
   .found .hit { width:100%; min-height:0; padding:6px 0; display:grid; grid-template-columns:136px minmax(0, 1fr); gap:12px; align-items:start; justify-content:stretch; background:none; color:inherit; font-weight:400; text-align:start; border-radius:8px; }
   .still-frame { position:relative; display:block; aspect-ratio:16/9; border-radius:6px; background:var(--track); overflow:hidden; }
@@ -143,44 +154,54 @@
   .still-frame i { position:absolute; left:5px; bottom:5px; padding:0 6px; border-radius:4px; background:#0d0e22d9; color:#fff; font:600 .78rem/1.6 Readex, sans-serif; font-variant-numeric:tabular-nums; direction:ltr; }
   .hit b { font-weight:600; font-size:.97rem; line-height:1.5; text-align:right; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .hit small { display:block; color:var(--muted); font-size:.85rem; line-height:1.55; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .take { display:grid; gap:4px; padding:4px 0 10px; }
-  .take a { min-height:44px; display:flex; align-items:center; justify-content:center; color:var(--muted); text-underline-offset:4px; }
+  .line { display:flex; gap:10px; }
+  .line small:last-child { flex:none; }
+  /* What can be done with one result or one tape of the history, unfolded under it. */
+  .take { display:grid; gap:2px; padding:6px 0 10px; }
+  .links { display:flex; justify-content:center; gap:24px; white-space:nowrap; }
+  .link { width:auto; min-height:44px; padding:0 4px; display:flex; align-items:center; background:none; color:var(--muted); font:400 .95rem/1.4 Readex, Tahoma, sans-serif; text-decoration:underline; text-underline-offset:4px; }
   .waiting .still-frame, .waiting b, .waiting small { animation:breathe 1.2s ease-in-out infinite alternate; }
   .waiting b, .waiting small { background:var(--track); border-radius:4px; height:1em; margin-top:6px; }
   .waiting small { width:55%; }
   @keyframes breathe { to { opacity:.45; } }
   #openYT { min-height:44px; display:flex; align-items:center; justify-content:center; text-underline-offset:4px; }
 
-  .home { border-bottom:1.5px solid var(--edge); }
-  .home + .home { border-top:0; margin-top:-16px; }
-  .home[open] { padding-bottom:16px; }
-  .home fieldset + fieldset { margin-top:16px; }
-  .home ol + .hint, .home .hint + button { margin-top:10px; }
-  #copyBase { margin-top:8px; font-size:.85rem; overflow-wrap:anywhere; }
-
   .say { padding:12px 14px; border-radius:10px; background:var(--badbg); color:var(--bad); }
   .hint { color:var(--muted); font-size:.92rem; }
 
   fieldset { border:0; padding:0; margin:0; min-width:0; }
-  legend, h3 { padding:0; font:400 1.45rem/1.3 Lalezar, Readex, sans-serif; }
-  .options { margin-top:8px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
-  .options.two { grid-template-columns:1fr 1fr; }
-  .options.four { grid-template-columns:repeat(4, 1fr); }
-  .options + .hint { margin-top:8px; }
+  h2, h3 { font:400 1.6rem/1.3 Lalezar, Readex, sans-serif; }
+  legend { padding:0; font-weight:600; }
+  /* One choice out of a few: the same strip everywhere. */
+  .options { margin-top:8px; padding:4px; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:4px; border-radius:10px; background:var(--field); box-shadow:inset 0 0 0 1.5px var(--edge); }
+  .options + .hint { margin-top:6px; }
   .options label { position:relative; cursor:pointer; }
   .options input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
-  .options span { display:flex; align-items:center; justify-content:center; min-height:50px; padding:4px 6px; border-radius:8px; background:var(--field); box-shadow:inset 0 0 0 1.5px var(--edge); text-align:center; }
-  .options input:checked + span { background:var(--blue); box-shadow:none; color:#fff; font-weight:600; }
-  .options.two input:checked + span { background:var(--ink); color:var(--page); }
+  .options span { display:flex; align-items:center; justify-content:center; min-height:44px; padding:4px 6px; border-radius:7px; text-align:center; }
+  .options input:checked + span { background:var(--ink); color:var(--page); font-weight:600; }
   .options input:focus-visible + span { outline:3px solid var(--orange); outline-offset:2px; }
 
-  #card { flex:1; display:flex; flex-direction:column; gap:16px; }
+  /* Settings: a sheet from the bottom edge. */
+  html:has(#settings[open]) { overflow:hidden; }
+  #settings { width:100%; max-width:500px; max-height:calc(100dvh - 40px - env(safe-area-inset-top)); margin:auto auto 0; padding:0 16px calc(20px + env(safe-area-inset-bottom)); border:0; border-radius:16px 16px 0 0; background:var(--page); color:inherit; overflow-y:auto; overscroll-behavior:contain; }
+  #settings[open] { animation:rise .26s cubic-bezier(.3, .9, .3, 1); }
+  @keyframes rise { from { transform:translateY(60%); } }
+  #settings::backdrop { background:#090a1f99; }
+  #settings .bar { position:sticky; top:0; z-index:1; padding:12px 0 8px; background:var(--page); }
+  #settings .bar button { color:var(--ink); font-weight:600; font-size:1rem; text-decoration:none; padding:0 10px; margin-inline-end:-10px; }
+  #prefs { display:grid; gap:18px; margin-bottom:20px; }
+  #settings details > :last-child { margin-bottom:16px; }
+  #copyBase { margin-top:8px; font-size:.85rem; overflow-wrap:anywhere; }
+
+  /* While something is being handled: the news under the tape, the buttons by the thumb. */
+  #card, #phone { flex:1; display:flex; flex-direction:column; gap:16px; }
+  .now { display:grid; gap:2px; }
+  #percent { font:400 4rem/1 Lalezar, Readex, sans-serif; direction:ltr; text-align:right; font-variant-numeric:tabular-nums; }
   .action { position:sticky; bottom:0; margin:auto -16px 0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:var(--page); display:grid; gap:10px; }
-  .status { display:flex; justify-content:space-between; gap:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .status { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-weight:600; font-variant-numeric:tabular-nums; }
   progress { position:absolute; width:1px; height:1px; opacity:0; }
 
-  #phone { display:grid; gap:14px; }
-  #phone a:not(.btn) { font-weight:600; text-underline-offset:4px; }
+  ol a { font-weight:600; text-underline-offset:4px; }
   details { border-top:1.5px solid var(--edge); }
   summary { min-height:52px; display:flex; align-items:center; cursor:pointer; font-weight:600; list-style:none; }
   summary::-webkit-details-marker { display:none; }
@@ -190,16 +211,14 @@
 
   /* The history: a shelf of tapes seen from the side. */
   .bar { display:flex; align-items:center; justify-content:space-between; }
-  .bar button { min-height:44px; padding:0 4px; background:none; color:var(--muted); font-weight:400; font-size:.92rem; text-decoration:underline; text-underline-offset:4px; }
   .shelf { list-style:none; margin:4px 0 0; padding:0; display:grid; grid-template-columns:minmax(0, 1fr); gap:3px; }
-  .shelf li { display:flex; align-items:stretch; background:var(--plastic); border-radius:5px; padding:6px 8px 6px 0; box-shadow:inset 0 0 0 1px var(--plastic-edge); }
-  .shelf .spine { flex:1; min-width:0; min-height:56px; padding:0; border-radius:3px; background:var(--paper); color:var(--paper-ink); font-weight:400; text-align:start; justify-content:flex-start; gap:10px; overflow:hidden; }
+  .case { background:var(--plastic); border-radius:5px; padding:6px 8px; box-shadow:inset 0 0 0 1px var(--plastic-edge); }
+  .shelf .spine { width:100%; min-width:0; min-height:56px; padding:0; border-radius:3px; background:var(--paper); color:var(--paper-ink); font-weight:400; text-align:start; justify-content:flex-start; gap:10px; overflow:hidden; }
   .spine::before { content:""; align-self:stretch; width:9px; flex:none; background:var(--band); }
   .spine img { width:72px; aspect-ratio:16/9; object-fit:cover; border-radius:2px; background:var(--track); flex:none; }
   .spine span { min-width:0; flex:1; padding:6px 0 6px 10px; }
   .spine b { display:block; font-weight:600; font-size:.95rem; line-height:1.5; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .spine small { display:flex; gap:12px; font-size:.82rem; color:var(--paper-muted); }
-  .shelf .drop { width:46px; min-height:0; padding:0; background:none; color:#fff; }
+  .spine small { display:block; font-size:.82rem; color:var(--paper-muted); }
   .shelf li.leaving { opacity:0; transform:translateX(-24px); transition:.18s; }
 </style>
 </head>
@@ -215,6 +234,7 @@
           <h2 id="title" dir="auto" hidden></h2>
           <p id="meta" hidden></p>
         </div>
+        <button id="gear" type="button" aria-label="الإعدادات"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
       </div>
       <div class="stripes"><div><i></i><i></i><i></i><i></i></div></div>
     </div>
@@ -265,17 +285,18 @@
   </script>
 
   <form id="form" novalidate>
+    <div class="field">
+      <svg class="glass" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5L20 20"/></svg>
+      <input id="url" type="text" enterkeyhint="search" placeholder="ابحث في YouTube، أو ضع رابطًا" aria-label="كلمات للبحث في YouTube، أو رابط فيديو" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <button id="clear" type="button" aria-label="مسح" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+    </div>
     <div id="start">
       <p id="ask"></p>
       <div id="kinds" class="pair">
-        <button id="goVideo" class="big" type="button">فيديو</button>
-        <button id="goAudio" class="big plain" type="button">صوت فقط</button>
+        <button id="goVideo" class="big" type="button">فيديو<small id="videoAs"></small></button>
+        <button id="goAudio" class="big plain" type="button">صوت فقط<small id="audioAs"></small></button>
       </div>
       <button id="goSearch" class="big wide" type="submit" hidden>بحث في YouTube</button>
-    </div>
-    <div class="field">
-      <input id="url" type="text" enterkeyhint="search" placeholder="ضع الرابط، أو ابحث في YouTube" aria-label="رابط الفيديو، أو كلمات للبحث في YouTube" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <button id="clear" type="button" aria-label="مسح" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
     </div>
   </form>
 
@@ -288,22 +309,93 @@
   </section>
   <section id="phone" hidden>
     <fieldset id="scope" hidden>
-      <legend>ماذا تريد؟</legend>
-      <div class="options two">
+      <legend>ماذا تريد من هذا الرابط؟</legend>
+      <div class="options">
         <label><input type="radio" name="scope" value="one" checked><span>هذا الفيديو</span></label>
         <label><input type="radio" name="scope" value="all"><span>القائمة كاملة</span></label>
       </div>
     </fieldset>
-    <p id="launched" class="hint" role="status" hidden>بدأ التحميل في a-Shell mini. إذا لم يُفتح، فاضغط الزر.</p>
-    <div id="iosRun" class="pair one" hidden>
-      <a id="iosVideo" class="btn">تحميل الفيديو</a>
-      <a id="iosAudio" class="btn">تحميل الصوت</a>
+    <div class="now" role="status"><h3 id="phoneHead"></h3><p id="iosWhere" class="hint"></p></div>
+    <div id="phoneSteps"></div>
+    <div class="action">
+      <a id="iosVideo" class="btn wide"></a>
+      <a id="iosAudio" class="btn wide"></a>
+      <button id="androidRun" class="wide" type="button">إرسال إلى YTDLnis</button>
+      <button id="leave" class="wide" type="button"></button>
+      <button id="howto" class="link" type="button">خطوات تجهيز الهاتف</button>
     </div>
-    <button id="androidRun" class="wide" type="button" hidden>إرسال إلى YTDLnis</button>
-    <p id="iosWhere" class="hint" hidden>يتم التحميل داخل a-Shell mini. تجد الملف في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.</p>
-    <button id="toResults" class="plain wide" type="button" hidden>رجوع إلى النتائج</button>
-    <details id="setup">
-      <summary>تجهيز الهاتف أول مرة</summary>
+  </section>
+
+  <section id="card" hidden>
+    <div id="working" class="now" role="status">
+      <progress id="bar" max="100" value="0" aria-label="تقدم التحميل"></progress>
+      <b id="percent" aria-hidden="true" hidden></b>
+      <div class="status"><span id="status"></span><span id="speed" dir="ltr"></span></div>
+    </div>
+    <div id="done" class="now" hidden><div class="status"><h3>جاهز للحفظ</h3><span id="size" dir="ltr"></span></div><p id="saveHint" class="hint"></p></div>
+    <div class="action">
+      <button id="cancel" class="plain wide" type="button">إلغاء</button>
+      <a id="save" class="btn wide big" hidden>حفظ على الهاتف</a>
+      <div id="next" class="pair" hidden>
+        <button id="again" class="plain" type="button">الصق رابطًا آخر</button>
+        <button id="home" class="plain" type="button">رجوع</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" hidden>
+    <div class="bar"><h3>السجل</h3><button id="wipe" class="link" type="button">مسح الكل</button></div>
+    <ul class="shelf" id="shelf"></ul>
+    <p id="noHistory" class="hint">ما تحمّله يظهر هنا، لتعيد تحميله بلمسة.</p>
+    <button id="toShare" class="link" type="button">أضف زر التحميل إلى قائمة المشاركة</button>
+  </section>
+
+  <p id="tip" class="hint" hidden></p>
+</main>
+
+<dialog id="settings" aria-labelledby="settingsHead">
+  <div class="bar"><h2 id="settingsHead">الإعدادات</h2><button id="settingsDone" class="link" type="button">تم</button></div>
+  <div id="prefs">
+    <fieldset>
+      <legend>جودة الفيديو</legend>
+      <div class="options">
+        <label><input type="radio" name="quality" value="best" checked><span>الأفضل</span></label>
+        <label><input type="radio" name="quality" value="1080"><span>1080p</span></label>
+        <label><input type="radio" name="quality" value="720"><span>720p</span></label>
+        <label><input type="radio" name="quality" value="480"><span>480p</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>صيغة الفيديو</legend>
+      <div class="options">
+        <label><input type="radio" name="video" value="mp4" checked><span>MP4</span></label>
+        <label><input type="radio" name="video" value="mov"><span>MOV</span></label>
+      </div>
+      <p id="videoHint" class="hint"></p>
+    </fieldset>
+    <fieldset>
+      <legend>صيغة الصوت</legend>
+      <div class="options">
+        <label><input type="radio" name="audio" value="m4a" checked><span>M4A</span></label>
+        <label><input type="radio" name="audio" value="mp3"><span>MP3</span></label>
+      </div>
+      <p id="audioHint" class="hint"></p>
+    </fieldset>
+    <p id="ytNote" class="hint" hidden>فيديوهات YouTube تُحفظ دائمًا بأفضل جودة: MP4 للفيديو وM4A للصوت.</p>
+  </div>
+  <details id="shareSetup" hidden>
+    <summary>التحميل من زر المشاركة</summary>
+    <ol>
+      <li>انسخ هذا العنوان: <button id="copyBase" class="plain wide" type="button" dir="ltr"></button></li>
+      <li>افتح <a href="shortcuts://create-shortcut">Shortcuts</a>، وابحث عن إجراء Open URLs وأضفه.</li>
+      <li>الصق العنوان في خانة URL، ثم اختر Shortcut Input من الشريط فوق لوحة المفاتيح ليأتي بعده مباشرة.</li>
+      <li>من زر التفاصيل (i) فعّل Show in Share Sheet، وسمّ الاختصار "تحميل".</li>
+    </ol>
+    <p class="hint">بعدها، من أي تطبيق: مشاركة، ثم "تحميل"، ثم اختر فيديو أو صوت.</p>
+  </details>
+  <details id="setupBox" hidden>
+    <summary>تجهيز الهاتف لتحميل YouTube</summary>
+    <div id="setupHome"><div id="setup">
       <ol id="iosSteps" hidden>
         <li>ثبّت <a href="https://apps.apple.com/app/a-shell-mini/id1543537943" target="_blank" rel="noopener">a-Shell mini</a> من App Store.</li>
         <li>ارجع إلى هنا واضغط زر التحميل، ثم وافق على فتح التطبيق.</li>
@@ -313,84 +405,23 @@
         <li>ثبّت تطبيق <a href="https://ytdlnis.org/download" target="_blank" rel="noopener">YTDLnis</a> من موقعه الرسمي.</li>
         <li>ارجع إلى هنا واضغط "إرسال إلى YTDLnis"، ثم اختره من القائمة.</li>
       </ol>
-    </details>
-  </section>
-
-  <section id="card" hidden>
-    <div class="action">
-      <div id="working" role="status">
-        <progress id="bar" max="100" value="0" aria-label="تقدم التحميل"></progress>
-        <div class="status"><span id="status"></span><span id="speed" dir="ltr"></span></div>
-      </div>
-      <button id="cancel" class="plain wide" type="button">إلغاء</button>
-      <p id="saveHint" class="hint" hidden></p>
-      <a id="save" class="btn wide big" hidden>حفظ على الهاتف</a>
-      <div id="next" class="pair" hidden>
-        <button id="again" class="plain" type="button">الصق رابطًا آخر</button>
-        <button id="home" class="plain" type="button">رجوع</button>
-      </div>
-    </div>
-  </section>
-
-  <details id="prefs" class="home">
-    <summary><span id="prefsNow"></span></summary>
-    <fieldset>
-      <legend>صيغة الفيديو</legend>
-      <div class="options two">
-        <label><input type="radio" name="video" value="mp4" checked><span>MP4</span></label>
-        <label><input type="radio" name="video" value="mov"><span>MOV</span></label>
-      </div>
-      <p id="videoHint" class="hint"></p>
-    </fieldset>
-    <fieldset>
-      <legend>جودة الفيديو</legend>
-      <div class="options four">
-        <label><input type="radio" name="quality" value="best" checked><span>الأفضل</span></label>
-        <label><input type="radio" name="quality" value="1080"><span>1080p</span></label>
-        <label><input type="radio" name="quality" value="720"><span>720p</span></label>
-        <label><input type="radio" name="quality" value="480"><span>480p</span></label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>صيغة الصوت</legend>
-      <div class="options two">
-        <label><input type="radio" name="audio" value="m4a" checked><span>M4A</span></label>
-        <label><input type="radio" name="audio" value="mp3"><span>MP3</span></label>
-      </div>
-      <p id="audioHint" class="hint"></p>
-    </fieldset>
+    </div></div>
   </details>
-
-  <details id="shareSetup" class="home" hidden>
-    <summary>حمّل من زر المشاركة دون نسخ الرابط</summary>
-    <ol>
-      <li>انسخ هذا العنوان: <button id="copyBase" class="plain wide" type="button" dir="ltr"></button></li>
-      <li>افتح <a href="shortcuts://create-shortcut">Shortcuts</a>، وابحث عن إجراء Open URLs وأضفه.</li>
-      <li>الصق العنوان في خانة URL، ثم اختر Shortcut Input من الشريط فوق لوحة المفاتيح ليأتي بعده مباشرة.</li>
-      <li>من زر التفاصيل (i) فعّل Show in Share Sheet، وسمّ الاختصار "تحميل".</li>
-    </ol>
-    <p class="hint">بعدها، من أي تطبيق: مشاركة، ثم "تحميل"، ثم اختر فيديو أو صوت.</p>
-    <button id="hideShare" class="plain wide" type="button">أضفته، أخفِ هذه الخطوات</button>
-  </details>
-
-  <section id="history" hidden>
-    <div class="bar"><h3>السجل</h3><button id="wipe" type="button">مسح الكل</button></div>
-    <ul class="shelf" id="shelf"></ul>
-  </section>
-
-  <p id="tip" class="hint" hidden></p>
-</main>
+</dialog>
 <script>
 const $ = (id) => document.getElementById(id);
 const store = {
   get(key) { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } },
   set(key, value) { try { value == null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch {} },
 };
+const LRI = '\u2066', PDI = '\u2069'; // keeps numbers and Latin letters together inside Arabic text
 const CURRENT = 'current-download', HISTORY = 'history', SETUP = 'phone-setup-seen';
 const ANDROID = /Android/i.test(navigator.userAgent);
 const IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // On a hosting server YouTube always refuses, so the phone does the work. A copy running at home is plain http.
 const HOSTED = location.protocol === 'https:';
+// The iPhone Shortcut that sends links here needs the real address.
+const CAN_SHARE_IN = IOS && HOSTED;
 let video = null, jobId = null, search = 0;
 let finding = null; // the YouTube search on screen, or the one to come back to: { words, page, items, more, open, top }
 
@@ -474,16 +505,41 @@ function when(at) {
   if (days > -7) return new Intl.RelativeTimeFormat('ar-u-nu-latn', { numeric:'auto' }).format(days, 'day');
   return new Intl.DateTimeFormat('ar-u-nu-latn', { day:'numeric', month:'long' }).format(at);
 }
+// Opens the choices under one row, and closes those under the others.
+function unfold(trigger, panel, on) {
+  trigger.closest('ul').querySelectorAll('.take').forEach((other) => { other.hidden = true; });
+  trigger.closest('ul').querySelectorAll('[aria-expanded]').forEach((other) => other.setAttribute('aria-expanded', false));
+  panel.hidden = !on;
+  trigger.setAttribute('aria-expanded', on);
+  if (on) panel.scrollIntoView({ block:'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+}
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+// The choices for one video: take it as video or as sound, or look at it where it came from.
+function takePanel(url, known, before) {
+  const panel = document.createElement('div');
+  panel.className = 'take';
+  panel.hidden = true;
+  panel.innerHTML = '<div class="pair"><button type="button">فيديو</button><button type="button" class="plain">صوت فقط</button></div><div class="links"><a class="link" target="_blank" rel="noopener"></a></div>';
+  panel.querySelectorAll('.pair button').forEach((button, i) => { button.onclick = () => { before?.(); download(url, i ? 'audio' : 'video', known); }; });
+  const look = panel.querySelector('a');
+  look.href = url;
+  look.textContent = `مشاهدته في ${youtube(url) ? 'YouTube' : siteOf(url)}`;
+  return panel;
+}
 function drawHistory() {
   const list = listed();
-  $('history').hidden = !list.length || /focused|finding/.test($('main').className);
+  $('history').hidden = /focused|finding/.test($('main').className);
+  $('wipe').hidden = !list.length;
+  $('noHistory').hidden = Boolean(list.length);
+  $('toShare').hidden = Boolean(list.length) || !CAN_SHARE_IN;
   $('shelf').replaceChildren(...list.map((item) => {
-    const row = document.createElement('li'), spine = document.createElement('button'), drop = document.createElement('button');
+    const row = document.createElement('li'), box = document.createElement('div'), spine = document.createElement('button');
     const text = document.createElement('span'), title = document.createElement('b'), small = document.createElement('small');
     row.style.setProperty('--band', `var(${BANDS[[...item.url].reduce((n, c) => n + c.charCodeAt(0), 0) % BANDS.length]})`);
-    spine.type = drop.type = 'button';
+    box.className = 'case';
+    spine.type = 'button';
     spine.className = 'spine';
-    spine.setAttribute('aria-label', `إعادة تحميل ${item.title}`);
+    spine.setAttribute('aria-expanded', false);
     if (item.thumbnail) {
       const image = new Image();
       Object.assign(image, { alt:'', loading:'lazy', referrerPolicy:'no-referrer', src:item.thumbnail, onerror:() => image.remove() });
@@ -491,18 +547,22 @@ function drawHistory() {
     }
     title.textContent = item.title;
     title.dir = 'auto';
-    for (const part of [(item.list ? 'قائمة ' : '') + (item.kind === 'audio' ? 'صوت' : 'فيديو'), when(item.at)]) small.append(Object.assign(document.createElement('i'), { textContent:part, style:'font-style:normal' }));
+    small.textContent = `${item.list ? 'قائمة ' : ''}${item.kind === 'audio' ? 'صوت' : 'فيديو'}، ${when(item.at)}`;
     text.append(title, small);
     spine.append(text);
-    spine.onclick = () => ask(item.url);
-    drop.className = 'drop';
-    drop.setAttribute('aria-label', `حذف ${item.title} من السجل`);
-    drop.innerHTML = '<svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg>';
+    const known = youtube(item.url) && !item.list ? { title: item.title, thumbnail: item.thumbnail } : undefined;
+    const panel = takePanel(item.url, known), drop = document.createElement('button');
+    spine.onclick = () => unfold(spine, panel, panel.hidden);
+    drop.type = 'button';
+    drop.className = 'link';
+    drop.textContent = 'حذفه من السجل';
     drop.onclick = () => {
       row.classList.add('leaving');
       setTimeout(() => { store.set(HISTORY, listed().filter((other) => other.url !== item.url || other.kind !== item.kind)); drawHistory(); }, 180);
     };
-    row.append(spine, drop);
+    panel.querySelector('.links').append(drop);
+    box.append(spine);
+    row.append(box, panel);
     return row;
   }));
 }
@@ -527,7 +587,12 @@ function showGo() {
   $('goSearch').hidden = !words;
   $('main').classList.toggle('retyped', Boolean(finding) && tidy($('url').value) !== finding.words);
   $('clear').hidden = !$('url').value;
-  $('ask').textContent = words ? 'ابحث عن فيديو بهذه الكلمات:' : $('url').value ? 'كيف تريد تحميله؟' : CAN_PASTE ? 'انسخ رابط الفيديو، ثم اختر:' : 'ضع رابط الفيديو في الخانة، ثم اختر:';
+  $('ask').textContent = words ? 'ابحث عن هذه الكلمات:' : $('url').value ? 'حمّل هذا الرابط:' : CAN_PASTE ? 'حمّل الرابط الذي نسخته:' : 'ضع رابطًا في الخانة، ثم اختر:';
+  // What each button will give. On a phone YouTube goes to another app, with its own fixed formats.
+  const away = HOSTED && (IOS || ANDROID) && youtube(findLink($('url').value) || '');
+  const quality = picked('quality');
+  $('videoAs').textContent = away ? (IOS ? 'MP4، أفضل جودة' : '') : `${picked('video').toUpperCase()}، ${quality === 'best' ? 'أفضل جودة' : `حتى ${LRI}${quality}p${PDI}`}`;
+  $('audioAs').textContent = away ? (IOS ? 'M4A' : '') : picked('audio').toUpperCase();
 }
 // A link that arrives by itself waits here: nothing starts before video or sound is chosen.
 function ask(url) {
@@ -539,8 +604,21 @@ function ask(url) {
 function focused(on) { $('main').classList.toggle('focused', on); drawHistory(); }
 function view(name) {
   $('working').hidden = $('cancel').hidden = name !== 'working';
-  $('saveHint').hidden = name !== 'done' || !$('saveHint').textContent;
-  $('save').hidden = $('next').hidden = name !== 'done';
+  $('done').hidden = $('save').hidden = $('next').hidden = name !== 'done';
+}
+const megabytes = (n) => `${n < 1e7 ? Math.max(.1, n / 1e6).toFixed(1) : Math.round(n / 1e6)} MB`;
+// yt-dlp says "3.10MiB/s"; people know MB.
+function rate(text) {
+  const [, n, unit] = text?.match(/^([\d.]+)([KMG]?)iB\/s$/) || [];
+  return n ? `${megabytes(n * { '': 1, K: 1024, M: 1024 ** 2, G: 1024 ** 3 }[unit])}/s` : '';
+}
+// The news under the tape: what is happening, and how far it is.
+function tell(text, percent = null, speed = '') {
+  $('status').textContent = text;
+  $('speed').textContent = speed;
+  $('percent').hidden = percent == null;
+  $('percent').textContent = `${Math.min(100, Math.round(percent))}%`;
+  $('bar').value = percent ?? 0;
 }
 
 /* ---------- formats and quality are remembered; video or sound is asked every time ---------- */
@@ -553,10 +631,9 @@ const FORMATS = {
 };
 const picked = (name) => document.querySelector(`[name=${name}]:checked`).value;
 function showPrefs() {
-  const format = picked('video'), sound = picked('audio'), quality = picked('quality');
-  $('videoHint').textContent = FORMATS[format];
-  $('audioHint').textContent = FORMATS[sound];
-  $('prefsNow').textContent = `الصيغ: ${format.toUpperCase()} ${quality === 'best' ? 'بأفضل جودة' : `بجودة \u2066${quality}p\u2069`}، والصوت ${sound.toUpperCase()}`;
+  $('videoHint').textContent = FORMATS[picked('video')];
+  $('audioHint').textContent = FORMATS[picked('audio')];
+  showGo();
 }
 {
   const { format, ...prefs } = store.get(PREFS) || {};
@@ -569,6 +646,20 @@ function showPrefs() {
 }
 showPrefs();
 $('prefs').addEventListener('change', () => { store.set(PREFS, { video: picked('video'), audio: picked('audio'), quality: picked('quality') }); showPrefs(); });
+$('ytNote').hidden = !(HOSTED && IOS);
+$('shareSetup').hidden = !CAN_SHARE_IN;
+$('setupBox').hidden = !(IOS || ANDROID);
+$('iosSteps').hidden = !IOS;
+$('androidSteps').hidden = !ANDROID;
+function openSettings(section) {
+  for (const part of [$('shareSetup'), $('setupBox')]) part.open = part === section;
+  $('settings').showModal();
+  if (section) section.scrollIntoView({ block:'start' }); else $('settings').scrollTop = 0;
+}
+$('gear').addEventListener('click', () => openSettings());
+$('toShare').addEventListener('click', () => openSettings($('shareSetup')));
+$('settingsDone').addEventListener('click', () => $('settings').close());
+$('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').close(); });
 
 function forgetJob() {
   if (jobId) api(`/api/jobs/${jobId}`, { method:'DELETE' }).catch(() => {});
@@ -579,9 +670,9 @@ function forgetJob() {
 }
 function clearScreen() {
   showError();
-  $('tip').hidden = $('card').hidden = $('phone').hidden = $('launched').hidden = $('results').hidden = true;
+  $('tip').hidden = $('card').hidden = $('phone').hidden = $('results').hidden = true;
+  $('setupHome').append($('setup'));
   $('main').classList.remove('finding');
-  $('form').hidden = false;
   video = null;
   writeLabel(null);
   tape('idle');
@@ -631,28 +722,46 @@ function offerPhone(url, kind, known) {
     showError(video.unreadable ? 'لا يمكن قراءة هذه القائمة. إذا كانت خاصة، فغيّرها في YouTube إلى غير مدرجة (Unlisted)، ثم أعد المحاولة.' : '');
     $('iosVideo').href = phoneCommand('video', video);
     $('iosAudio').href = phoneCommand('audio', video);
-    $('iosWhere').textContent = video.list
-      ? 'تُحمّل الفيديوهات بالتتابع داخل a-Shell mini، فاتركه مفتوحًا. إذا توقف، فاضغط الزر نفسه ليكمل من حيث وصل. تجد الملفات في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos، في مجلد باسم القائمة.'
-      : `${yt ? 'يتم التحميل' : 'هذا الموقع رفض الخادم، فيتم التحميل من هاتفك'} داخل a-Shell mini. تجد الملف في تطبيق Files، ثم On My iPhone، ثم a-Shell mini، ثم Videos.`;
+    phoneNews(false);
   }
   $('scope').hidden = !(choices.one && choices.all);
   document.querySelector('[name=scope][value=one]').checked = true;
   $('scope').onchange = (e) => pick(e.target.value);
-  $('iosRun').hidden = $('iosSteps').hidden = $('iosWhere').hidden = !IOS;
-  $('iosVideo').hidden = kind !== 'video';
-  $('iosAudio').hidden = kind !== 'audio';
-  $('androidRun').hidden = $('androidSteps').hidden = !ANDROID;
-  $('toResults').hidden = !finding;
-  $('setup').open = !store.get(SETUP);
+  $('iosVideo').hidden = !IOS || kind !== 'video';
+  $('iosAudio').hidden = !IOS || kind !== 'audio';
+  $('androidRun').hidden = !ANDROID;
+  $('leave').textContent = finding ? 'رجوع إلى النتائج' : 'رجوع';
+  if (!store.get(SETUP)) showSteps();
   $('phone').hidden = false;
   focused(true);
   pick(choices.one ? 'one' : 'all');
 }
+const showSteps = () => { $('phoneSteps').append($('setup')); $('howto').hidden = true; };
+// Before the other app opens, its button leads. Afterwards the download goes on there, so the way back leads.
+function phoneNews(sent) {
+  const first = Boolean($('phoneSteps').firstChild), yt = youtube(video.url);
+  const where = video.list ? 'تجد الملفات بعدها في تطبيق Files، داخل a-Shell mini، في مجلد باسم القائمة.' : 'تجد الملف بعدها في تطبيق Files، داخل a-Shell mini، في مجلد Videos.';
+  $('phoneHead').textContent = sent ? 'يكتمل التحميل في a-Shell mini'
+    : first ? 'جهّز هاتفك، مرة واحدة فقط'
+      : !yt ? 'حمّله من هاتفك' : video.list ? 'القائمة كاملة' : 'جاهز للتحميل';
+  if (sent) $('scope').hidden = true;
+  $('phoneHead').hidden = !first && !$('scope').hidden; // the question is the headline then
+  $('iosWhere').hidden = !IOS;
+  $('iosWhere').textContent = sent ? `ابقَ هناك حتى تظهر كلمة DONE. ${where}${video.list ? ' إذا توقف، فأعد المحاولة ليكمل من حيث وصل.' : ''}`
+    : `${yt ? '' : 'هذا الموقع رفض الخادم. '}يتم التحميل في تطبيق a-Shell mini. ${where}`;
+  $('iosVideo').textContent = sent ? 'لم يبدأ؟ أعد المحاولة' : video.list ? 'تحميل الفيديوهات' : 'تحميل الفيديو';
+  $('iosAudio').textContent = sent ? 'لم يبدأ؟ أعد المحاولة' : 'تحميل الصوت';
+  for (const id of ['iosVideo', 'iosAudio', 'androidRun']) { $(id).classList.toggle('plain', sent); $(id).style.order = sent ? 1 : 0; }
+  $('leave').classList.toggle('plain', !sent);
+  $('howto').style.order = 2;
+  $('howto').hidden = !sent || first;
+}
+$('howto').addEventListener('click', showSteps);
 // Go straight to a-Shell mini when it is known to be there and nothing is left to choose.
 function launchPhone(kind) {
   if (!IOS || !store.get(SETUP) || $('phone').hidden || !$('scope').hidden) return;
   record(kind);
-  $('launched').hidden = false;
+  phoneNews(true);
   location.href = phoneCommand(kind, video);
 }
 // Opens a-Shell mini and runs phone.py there. The link travels as base64, so nothing in it can act as a command.
@@ -663,8 +772,8 @@ function phoneCommand(mode, { url, list }) {
   const file = '$HOME/Documents/.video-downloader.py';
   return 'ashellmini:' + encodeURIComponent(`curl -fsSL -m 20 ${SCRIPT} -o ${file}\npython3 ${file} ${mode} ${encoded}${list ? ' list' : ''}`);
 }
-$('iosVideo').addEventListener('click', () => { store.set(SETUP, 1); record('video'); });
-$('iosAudio').addEventListener('click', () => { store.set(SETUP, 1); record('audio'); });
+$('iosVideo').addEventListener('click', () => { store.set(SETUP, 1); record('video'); phoneNews(true); });
+$('iosAudio').addEventListener('click', () => { store.set(SETUP, 1); record('audio'); phoneNews(true); });
 $('androidRun').addEventListener('click', async () => {
   store.set(SETUP, 1);
   record('video');
@@ -689,7 +798,7 @@ async function download(text, kind, known) {
   $('card').hidden = false;
   focused(true);
   searching();
-  const slow = setTimeout(() => { $('status').textContent = 'الخادم يستيقظ الآن. قد يستغرق ذلك دقيقة.'; }, 8000);
+  const slow = setTimeout(() => { tell('الخادم يستيقظ الآن. قد يستغرق ذلك دقيقة.'); }, 8000);
   try {
     const { id } = await post('/api/jobs', { url, format: picked(kind), quality: picked('quality') });
     if (mine !== search) return api(`/api/jobs/${id}`, { method:'DELETE' }).catch(() => {});
@@ -699,9 +808,7 @@ async function download(text, kind, known) {
   finally { clearTimeout(slow); }
 }
 function searching() {
-  $('bar').value = 0;
-  $('status').textContent = 'جارٍ البحث عن الفيديو';
-  $('speed').textContent = '';
+  tell('جارٍ البحث عن الفيديو');
   view('working');
   tape('busy');
 }
@@ -731,9 +838,9 @@ let ready = null;
 function finished(id, job) {
   jobId = id;
   ready = null;
-  $('form').hidden = true;
-  if (job.picture && video.title) writeLabel(Object.assign(video, { picture: job.picture }));
+  if (video.title) writeLabel(Object.assign(video, { picture: job.picture }));
   $('save').href = `/api/jobs/${id}/file`;
+  $('size').textContent = megabytes(job.size);
   $('saveHint').textContent = job.playable === false ? 'الموقع الأصلي لا يوفر هذا الفيديو بترميز يدعمه iPhone. احفظه في Files وافتحه بتطبيق VLC.' : '';
   $('card').hidden = false;
   if (SHARES && job.size < SHARE_LIMIT) return bring(id, job);
@@ -762,16 +869,14 @@ function bring(id, job) {
     if (file && navigator.userActivation?.isActive) navigator.share({ files:[file] }).catch(() => {});
   };
   view('working');
-  $('speed').textContent = '';
-  $('status').textContent = 'جارٍ نقل الملف إلى هاتفك';
+  tell('جارٍ نقل الملف إلى هاتفك', 0);
   tape('rolling', 0);
   request.open('GET', `/api/jobs/${id}/file`);
   request.responseType = 'blob';
   request.onprogress = (e) => {
     if (id !== jobId) return request.abort();
     const share = e.loaded / (job.size || e.total || 1);
-    $('bar').value = share * 100;
-    $('status').textContent = `جارٍ نقل الملف إلى هاتفك \u2066${Math.min(100, Math.round(share * 100))}%\u2069`;
+    tell('جارٍ نقل الملف إلى هاتفك', share * 100);
     tape('rolling', Math.min(1, share));
   };
   request.onload = () => {
@@ -801,18 +906,16 @@ async function poll(id, automatic) {
       return;
     }
     if (job.phase === 'search') { searching(); return void setTimeout(poll, 1000, id, automatic); }
-    $('bar').value = job.percent;
     tape('rolling', job.percent / 100);
     const preparing = job.phase === 'process';
     since = preparing ? since || Date.now() : 0;
-    $('status').textContent = preparing ? (video.kind === 'audio' && Date.now() - since > 6000 ? 'جارٍ تحويل الصوت. المقاطع الطويلة تأخذ وقتًا أطول.' : 'جارٍ تجهيز الملف') : `جارٍ التحميل \u2066${Math.round(job.percent)}%\u2069`;
-    $('speed').textContent = preparing ? '' : job.speed;
+    if (preparing) tell(video.kind === 'audio' && Date.now() - since > 6000 ? 'جارٍ تحويل الصوت. المقاطع الطويلة تأخذ وقتًا أطول.' : 'جارٍ تجهيز الملف');
+    else tell('جارٍ التحميل', job.percent, rate(job.speed));
   } catch (err) {
     if (id !== jobId) return;
     // Phones drop the connection when the screen locks: keep trying.
     if (err instanceof NetworkError) {
-      $('status').textContent = 'انقطع الاتصال، جارٍ إعادة المحاولة';
-      $('speed').textContent = '';
+      tell('انقطع الاتصال، جارٍ إعادة المحاولة');
     } else return failed(err.message);
   }
   setTimeout(poll, 1000, id, automatic);
@@ -834,8 +937,9 @@ async function find(words) {
 async function nextPage() {
   const mine = finding;
   $('more').disabled = true;
+  $('more').textContent = 'جارٍ البحث';
+  $('found').ariaBusy = 'true';
   showError();
-  tape('busy');
   try {
     const { items, more } = await post('/api/search', { words: mine.words, page: mine.page + 1 });
     if (mine !== finding) return;
@@ -848,7 +952,7 @@ async function nextPage() {
     if (!mine.page) $('found').replaceChildren();
     if (!$('results').hidden) showError(err.message);
   } finally {
-    if (mine === finding) { $('more').disabled = false; if (!$('results').hidden) tape('idle'); }
+    if (mine === finding) { $('more').disabled = false; $('more').textContent = 'المزيد من النتائج'; $('found').ariaBusy = 'false'; }
   }
 }
 // The results as they were, also after coming back from a download.
@@ -871,37 +975,22 @@ function drawFound(focusOn) {
   if (focusOn) $('found').querySelector(`[data-id="${focusOn}"]`)?.focus({ preventScroll:true });
 }
 function foundRow(item) {
-  const row = document.createElement('li'), hit = document.createElement('button'), take = document.createElement('div');
+  const row = document.createElement('li'), hit = document.createElement('button');
   const url = `https://www.youtube.com/watch?v=${item.id}`, thumbnail = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`;
   hit.type = 'button';
   hit.className = 'hit';
   hit.dataset.id = item.id;
-  hit.innerHTML = '<span class="still-frame"><img alt="" loading="lazy" referrerpolicy="no-referrer"></span><span><b dir="auto"></b><small dir="auto"></small><small></small></span>';
+  hit.innerHTML = '<span class="still-frame"><img alt="" loading="lazy" referrerpolicy="no-referrer"></span><span><b dir="auto"></b><span class="line"><small dir="auto"></small><small></small></span></span>';
   hit.querySelector('img').src = thumbnail;
   hit.querySelector('b').textContent = item.title;
   const [channel, count] = hit.querySelectorAll('small');
   channel.textContent = item.channel;
   count.textContent = item.views == null ? '' : views(item.views);
   if (item.duration) { const time = document.createElement('i'); time.textContent = clock(item.duration); hit.firstChild.append(time); }
-  take.className = 'take';
-  take.innerHTML = '<div class="pair"><button type="button">فيديو</button><button type="button" class="plain">صوت فقط</button></div><a target="_blank" rel="noopener">مشاهدته في YouTube</a>';
-  const open = (on) => { take.hidden = !on; hit.setAttribute('aria-expanded', on); };
-  open(finding.open === item.id);
-  hit.onclick = () => {
-    const on = take.hidden;
-    $('found').querySelectorAll('.take').forEach((other) => { other.hidden = true; });
-    $('found').querySelectorAll('.hit').forEach((other) => other.setAttribute('aria-expanded', false));
-    finding.open = on ? item.id : null;
-    open(on);
-    if (on) take.scrollIntoView({ block:'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-  };
-  take.querySelector('a').href = url;
-  take.querySelectorAll('button').forEach((button, i) => {
-    button.onclick = () => {
-      finding.top = scrollY;
-      download(url, i ? 'audio' : 'video', { title: item.title, source: item.channel || 'YouTube', thumbnail, duration: item.duration });
-    };
-  });
+  const take = takePanel(url, { title: item.title, source: item.channel || 'YouTube', thumbnail, duration: item.duration }, () => { finding.top = scrollY; });
+  take.hidden = finding.open !== item.id;
+  hit.setAttribute('aria-expanded', !take.hidden);
+  hit.onclick = () => { finding.open = take.hidden ? item.id : null; unfold(hit, take, take.hidden); };
   row.append(hit, take);
   return row;
 }
@@ -929,7 +1018,7 @@ $('url').addEventListener('input', showGo);
 $('url').addEventListener('paste', () => setTimeout(() => { const link = findLink($('url').value); if (link) { setUrl(link); $('url').blur(); showError(); } }));
 $('clear').addEventListener('click', reset);
 $('cancel').addEventListener('click', reset);
-$('toResults').addEventListener('click', reset);
+$('leave').addEventListener('click', reset);
 $('home').addEventListener('click', reset);
 $('again').addEventListener('click', async () => {
   const text = CAN_PASTE ? await pasted() : '';
@@ -943,14 +1032,11 @@ $('again').addEventListener('click', async () => {
 $('thumb').addEventListener('error', () => { $('thumb').hidden = true; });
 
 /* ---------- the share button of other apps (iPhone Shortcut) ---------- */
-const SHARE_DONE = 'share-setup-done';
-$('shareSetup').hidden = !IOS || !HOSTED || Boolean(store.get(SHARE_DONE));
 $('copyBase').textContent = `${location.origin}/#`;
 $('copyBase').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(`${location.origin}/#`); $('copyBase').textContent = 'copied'; } catch { return; }
   setTimeout(() => { $('copyBase').textContent = `${location.origin}/#`; }, 1500);
 });
-$('hideShare').addEventListener('click', () => { store.set(SHARE_DONE, 1); $('shareSetup').hidden = true; });
 
 /* ---------- pull down to refresh: an app on the iPhone's Home Screen has no such gesture of its own ---------- */
 const TYPED = 'typed', READY = 64, HELD = 52;
@@ -1002,6 +1088,7 @@ if (navigator.standalone) {
   };
   addEventListener('touchstart', (e) => {
     const starting = $('main').classList.contains('focused') && !jobId && $('phone').hidden; // a request is on its way
+    if ($('settings').open) { from = null; return; }
     const typing = e.target === document.activeElement && e.target === $('url');
     from = !refreshing && !starting && !typing && e.touches.length === 1 && scrollY <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
     far = 0;
@@ -1026,7 +1113,7 @@ showGo();
 fetch('/healthz').catch(() => {}); // wakes the server while the link is being pasted
 if ('serviceWorker' in navigator && HOSTED) {
   // When a new version has been saved, show it at once, unless something is in progress.
-  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing && !search && !jobId && !$('url').value) location.reload(); });
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing && !search && !jobId && !$('url').value && !$('settings').open) location.reload(); });
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 
@@ -1052,6 +1139,7 @@ else if (saved?.id && saved.video) {
     if (video.title) writeLabel(video);
     setUrl(video.url);
     focused(true);
+    view('working');
     if (job.status === 'done') finished(saved.id, job); else track(saved.id);
   }).catch((err) => { if (!(err instanceof NetworkError)) store.set(CURRENT, null); });
 } else if (typed && !findLink(typed)) find(typed);
