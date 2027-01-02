@@ -1197,7 +1197,7 @@ const sciMeta = p => [p.au[0] && `<bdi>${esc(p.au[0])}</bdi>${p.n > 2 ? ' وآخ
 let sciB = null, sciE = '';
 const feedK = (t, m) => `${m}|${t.q}`, sciM = () => ui.sm === 'top' ? 'top' : 'new';
 async function feedP(t, m) {
-  const ok = ` AND OPEN_ACCESS:y AND HAS_ABSTRACT:y AND LANG:eng AND FIRST_PDATE:[1950-01-01 TO ${dayKey()}]`, qs = t.q.split(' | '), mix = a => { const o = new Map(); for (let i = 0; i < 30; i++) for (const l of a) if (l[i]?.pmcid) o.set(l[i].pmcid, l[i]); return [...o.values()].map(epOf); };
+  const ok = ` AND OPEN_ACCESS:y AND HAS_ABSTRACT:y AND LANG:eng AND FIRST_PDATE:[1950-01-01 TO ${dayKey()}] NOT PUB_TYPE:"case reports" NOT PUB_TYPE:"retracted publication" NOT TITLE:(retraction OR retracted OR corrigendum OR erratum OR correction)`, qs = t.q.split(' | '), mix = a => { const o = new Map(); for (let i = 0; i < 30; i++) for (const l of a) if (l[i]?.pmcid) o.set(l[i].pmcid, l[i]); return [...o.values()].map(epOf); };
   let l = mix(await Promise.all(qs.map(q => epGet(`(${q})${ok}`, { pageSize: Math.ceil(24 / qs.length), sort: m === 'top' ? 'CITED desc' : 'FIRST_PDATE_D desc' }))));
   if (l.length < 6 && t.w) { const have = new Set(l.map(p => p.oa)); l = [...l, ...mix([await epGet(`(TITLE:"${t.w}" OR ABSTRACT:"${t.w}")${ok}`, { pageSize: 20 })]).filter(p => !have.has(p.oa))]; } // a rare phrase in titles is also looked up in summaries
   l = l.slice(0, 20); if (m === 'top') l.sort((a, b) => b.c - a.c); sciC[feedK(t, m)] = { at: Date.now(), l: m === 'top' ? l : l.slice(0, 12) };
@@ -1255,8 +1255,9 @@ async function pdfOf(p, say) {
 }
 async function axText(ax) { try { const { b, u } = await getB(`https://arxiv.org/html/${ax}`, 45000, { credentials: 'omit' }); return axDoc(await b.text(), u || `https://arxiv.org/html/${ax}`); } catch { return null; } }
 async function pmText(pm) { try { const { b } = await getB(`https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?${new URLSearchParams({ db: 'pmc', id: pm.slice(3), tool: 'raff-reader' })}`, 60000, { credentials: 'omit' }), d = pmDoc(await b.text(), pm); if (d) await picSize(d); return d; } catch { return null; } }
-async function picSize(d) { // this source does not give the size of its pictures, and pages are cut by it
-  const z = await Promise.all(d.im.map(u => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(), 12000); i.referrerPolicy = 'no-referrer'; i.onload = () => { clearTimeout(t); ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = () => { clearTimeout(t); ok(); }; i.src = u; })));
+async function picSize(d) { // this source does not give the size of its pictures, and pages are cut by it; when a name has no ending, or a different one in the archive, the others are tried
+  const one1 = u => new Promise(ok => { const i = new Image(), t = setTimeout(() => ok(0), 12000); i.referrerPolicy = 'no-referrer'; i.onload = () => { clearTimeout(t); ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = () => { clearTimeout(t); ok(); }; i.src = u; });
+  const z = await Promise.all(d.im.map(async (u, i) => { const b = u.replace(/\.\w+$/, ''); for (const x of [u, ...['.jpg', '.webp', '.png', '.gif'].map(e => b + e).filter(x => x !== u)]) { const r = await one1(x); if (r) d.im[i] = x; if (r !== undefined) return r; } }));
   for (const c of d.ch) for (const p of c.p) if (p[2]?.includes('data-i=')) p[2] = p[2].replace(/data-i="(\d+)" width="\d+" height="\d+"/g, (m, i) => z[i]?.[0] ? `data-i="${i}" width="${z[i][0]}" height="${z[i][1]}"` : m);
 }
 async function sciGet(p, later) {
@@ -1353,7 +1354,7 @@ function pmDoc(xml, pm) {
   const html = e => e ? [...e.childNodes].map(x => inl(x)).join('').replace(/\s+/g, ' ').trim() : '';
   const open = (t, z) => { cur = { t: t.slice(0, 120) || `القسم ${ch.length + 1}`, p: [] }; if (z) cur.z = 1; ch.push(cur); };
   const put = (k, h, t) => { if (!cur) open('Introduction'); h = k === 6 ? h : h.trim(); t ??= txt(h); if (!t && ![2, 3, 5].includes(k)) return; cur.p.push(/[<&]/.test(h) ? [k, t, h] : [k, t]); const nt = notes; notes = []; nt.forEach(x => cur.p.push([7, txt(x), x])); };
-  const pic = e => { let f = href(e).split('/').pop(); if (!f) return ''; f = f.replace(/\.(tiff?|eps|svg|bmp)$/i, '.jpg'); if (!/\.(jpe?g|png|gif)$/i.test(f)) f += '.jpg'; if (im.length > 150) return ''; im.push(`${PMCB}${ver}/${encodeURIComponent(f)}`); return `<img data-i="${im.length - 1}" width="800" height="560" alt="شكل">`; };
+  const pic = e => { let f = href(e).split('/').pop(); if (!f) return ''; f = f.replace(/\.(tiff?|eps|svg|bmp)$/i, '.jpg'); if (!/\.(jpe?g|png|gif|webp)$/i.test(f)) f += '.jpg'; if (im.length > 150) return ''; im.push(`${PMCB}${ver}/${encodeURIComponent(f)}`); return `<img data-i="${im.length - 1}" width="800" height="560" alt="شكل">`; };
   const pics1 = e => [...e.querySelectorAll('graphic')].filter(g => { const a = g.parentElement; return a.localName !== 'alternatives' || a.querySelector('graphic') === g; }).map(pic).filter(Boolean);
   const head = e => { const l = tidy1(up(e, 'label')?.textContent || ''), c = up(e, 'caption'), ttl = html(up(c, 'title') || up(e, 'title')), ps = c ? [...c.children].filter(x => x.localName === 'p').map(html).join(' ') : ''; return [l && `<b>${esc(l)}</b>`, ttl, ps].filter(Boolean).join(' '); };
   const tab = e => `<table>${[...e.querySelectorAll('tr')].map(r => `<tr>${[...r.children].map(c => { const s = a => { const v = num(c.getAttribute(a)); return v > 1 && v < 60 ? ` ${a}="${v}"` : ''; }, t = c.localName === 'th' ? 'th' : 'td'; return `<${t}${s('colspan')}${s('rowspan')}>${html(c)}</${t}>`; }).join('')}</tr>`).join('')}</table>`;

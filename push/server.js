@@ -73,8 +73,8 @@ const body = q => new Promise((ok, no) => { let s = ''; q.on('data', c => { s +=
 const PAPER = /(^|\.)(arxiv\.org|usenix\.org|aclanthology\.org|openreview\.net|mlr\.press|neurips\.cc|nips\.cc|jmlr\.org|vldb\.org|cidrdb\.org|ceur-ws\.org|thecvf\.com|aaai\.org|ijcai\.org|isca-archive\.org|ndss-symposium\.org|iacr\.org|dagstuhl\.de|scitepress\.org|plos\.org|mdpi\.com|mdpi-res\.com|frontiersin\.org|nature\.com|springer\.com|springeropen\.com|biomedcentral\.com|hindawi\.com|wiley\.com|peerj\.com|elifesciences\.org|ieee\.org|acm\.org|sciencedirect\.com|tandfonline\.com|sagepub\.com|iop\.org|zenodo\.org|hal\.science|osf\.io|preprints\.org|techrxiv\.org|biorxiv\.org|medrxiv\.org|europepmc\.org|nih\.gov|semanticscholar\.org|core\.ac\.uk|edu|ac\.[a-z]{2}|edu\.[a-z]{2})$/;
 const CAP = 40e6, got = []; let live = 0;
 // PubMed Central's open files: only the articles' own pictures and PDFs, from this one address.
-const BOX = 'pmc-oa-opendata.s3.amazonaws.com', box = u => u.hostname === BOX && /^\/PMC\d+\.\d+\/[\w.%+-]+\.(?:jpe?g|png|gif|pdf)$/i.test(u.pathname), gotP = [];
-const picT = h => h[0] === 0xff && h[1] === 0xd8 ? 'image/jpeg' : h.subarray(0, 4).toString('latin1') === '\x89PNG' ? 'image/png' : h.subarray(0, 4).toString('latin1') === 'GIF8' ? 'image/gif' : '';
+const BOX = 'pmc-oa-opendata.s3.amazonaws.com', box = u => u.hostname === BOX && /^\/PMC\d+\.\d+\/[\w.%+-]+\.(?:jpe?g|png|gif|webp|pdf)$/i.test(u.pathname), gotP = [];
+const picT = h => h[0] === 0xff && h[1] === 0xd8 ? 'image/jpeg' : h.subarray(0, 4).toString('latin1') === '\x89PNG' ? 'image/png' : h.subarray(0, 4).toString('latin1') === 'GIF8' ? 'image/gif' : h.subarray(8, 12).toString('latin1') === 'WEBP' ? 'image/webp' : '';
 async function paper(q, r) {
   const cors = { 'access-control-allow-origin': SITE, vary: 'origin' }, no = (c, error) => { r.writeHead(c, { ...cors, 'content-type': 'application/json' }); r.end(JSON.stringify({ error })); };
   if (q.headers.origin !== SITE) return no(403, 'origin');

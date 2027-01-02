@@ -26,7 +26,7 @@ const FILES = [
   "icons/512.png"
 ];
 // The app itself. SUM is the digest of these files together; tools/stamp.py writes it, so run that before every commit.
-const SHELL = ['index.html', 'app.js', 'texts.js', 'manifest.webmanifest'], SUM = '24104eaf8b20', S = 'raff-s-' + SUM;
+const SHELL = ['index.html', 'app.js', 'texts.js', 'manifest.webmanifest'], SUM = 'bad007988f1e', S = 'raff-s-' + SUM;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(V); await Promise.all(FILES.map(async f => { if (!await c.match(f)) await c.add(f); }));
   const r = await Promise.all(SHELL.map(f => fetch(f, { cache: 'reload' }))), b = await Promise.all(r.map(x => { if (!x.ok) throw Error(x.status); return x.clone().arrayBuffer(); }));
